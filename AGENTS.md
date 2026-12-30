@@ -1,5 +1,7 @@
 # Repository guidance
 
+Fork branch, pull request, worktree, and merge rules are in [BUILDER.md](BUILDER.md). Read it before you change tracked files.
+
 ## Communication
 
 Use ASD-STE100 Simplified Technical English for all text you write. Be concise. Keep quotations, code, commands, paths, identifiers, and technical terms unchanged.
