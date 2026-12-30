@@ -246,6 +246,13 @@ adapter: Graph only sends, and only when SMTP is off.
 - A list without search fetches the UIDs and flags of the newest 50 messages by sequence number, not
   `SEARCH ALL`. A search or a filter still uses `SEARCH`. When the pooled connection already has the
   folder open, a `NOOP` comes first, so the message count includes the changes of other connections.
+- Some servers do not search mail text. After the first text search on a connection, the service
+  checks the server one time for ASCII text and one time for other text, with a limit of 5 s. When the
+  search found no mail, `searchesText` searches for text that is in the folder. When it found mail,
+  `textSearchOf` searches for a random text: a server that finds mail for it ignores the search text.
+  If each key alone works, the service searches subject, sender and body one at a time. Else the page
+  is empty with `EmailListPage.unsearchable`. A check that fails or is too slow gives no verdict, and
+  the result of the search stays.
 - Throttle: `ETHROTTLE`, the response codes `THROTTLED` and `UNAVAILABLE`, and server text
   such as "too many connections" or "rate limit" start a cooldown of the account (`email-throttle.ts`).
   The cooldown is 1 minute, or the wait that the server gives, and it doubles at each new throttle up

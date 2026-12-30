@@ -120,11 +120,14 @@ import {
 import {
   type CachedListing,
   type ListedPage,
+  type ListSearch,
   listMessages,
   locateThreadMessages,
   messageIdOf,
   searchesText,
+  type TextSearch,
   textKind,
+  textSearchOf,
   withoutFlags,
 } from "./email-list";
 import {
@@ -1033,51 +1036,70 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     } satisfies EmailListPage;
   });
 
-  const cannotSearchText = Effect.fn("EmailService.cannotSearchText")(function* (input: EmailListInput) {
-    const query = input.query?.trim() ?? "";
-    if (query === "" || input.before !== undefined) return false;
-    if (slowTextChecks.has(input.accountId)) return false;
+  const checkText = Effect.fn("EmailService.checkText")(function* <A>(
+    input: EmailListInput,
+    check: (session: ImapSession) => Effect.Effect<A, EmailError>,
+    unknown: A,
+  ) {
+    if (slowTextChecks.has(input.accountId)) return unknown;
     const access = yield* requireAccess(input.accountId);
     return yield* pool
       .use(
         access,
-        (session) =>
-          slowTextChecks.has(input.accountId)
-            ? Effect.succeed(true)
-            : searchesText(session, input.folderPath, textKind(query)),
+        (session) => (slowTextChecks.has(input.accountId) ? Effect.succeed(unknown) : check(session)),
         input.folderPath,
       )
       .pipe(
-        Effect.map((searches) => !searches),
         Effect.catch((error: EmailError) =>
           Effect.sync(() => {
             if (error.code === "timeout") slowTextChecks.add(input.accountId);
-            return false;
+            return unknown;
           }),
         ),
       );
   });
 
+  const textSearchFor = Effect.fn("EmailService.textSearchFor")(function* (
+    input: EmailListInput,
+    search: ListSearch,
+    isEmpty: boolean,
+  ) {
+    const query = input.query?.trim() ?? "";
+    if (query === "" || (isEmpty && input.before !== undefined)) return "combined";
+    if (!isEmpty)
+      return yield* checkText(input, (session) => textSearchOf(session, input.folderPath, search), "combined");
+    const searches = yield* checkText(
+      input,
+      (session) => searchesText(session, input.folderPath, textKind(query)),
+      true,
+    );
+    return searches ? "combined" : "none";
+  });
+
   const listPage = Effect.fn("EmailService.listPage")(function* (input: EmailListInput) {
     const generation = listGenerations.get(input.accountId) ?? 0;
     const version = sync.cachedFolders(input.accountId)?.versions[input.folderPath] ?? null;
-    const page = yield* withSession(input.accountId, (session) =>
-      Effect.andThen(
-        knownFolders(session, input.accountId, [input.folderPath]),
-        listMessages(
-          session,
-          { accountId: input.accountId, folderPath: input.folderPath },
-          { query: input.query, before: input.before, tagId: input.tagId, flag: input.flag },
-          listings,
+    const search: ListSearch = { query: input.query, before: input.before, tagId: input.tagId, flag: input.flag };
+    const pageWith = (textSearch: TextSearch) =>
+      withSession(input.accountId, (session) =>
+        Effect.andThen(
+          knownFolders(session, input.accountId, [input.folderPath]),
+          listMessages(
+            session,
+            { accountId: input.accountId, folderPath: input.folderPath },
+            search,
+            listings,
+            textSearch,
+          ),
         ),
-      ),
-    );
+      );
+    const page = yield* pageWith("combined");
     const key = morePageKey(input);
     if (key !== null && caching() && (listGenerations.get(input.accountId) ?? 0) === generation)
       morePages.set(key, { page, version, at: Date.now() });
-    if (page.messages.length === 0 && (yield* cannotSearchText(input)))
-      return { ...page, unsearchable: true } satisfies ListedPage;
-    return page;
+    const textSearch = yield* textSearchFor(input, search, page.messages.length === 0);
+    if (textSearch === "none") return { messages: [], next: null, unsearchable: true } satisfies ListedPage;
+    return textSearch === "keyed" ? yield* pageWith("keyed") : page;
   });
 
   const morePage = Effect.fn("EmailService.morePage")(function* (input: EmailListInput) {

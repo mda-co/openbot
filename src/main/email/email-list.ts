@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { EmailListFlag, EmailPerson } from "@openbot/contracts/ipc";
 import { EMAIL_LIMITS } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
@@ -5,6 +6,7 @@ import type { FetchMessageObject, FetchQueryObject, MailboxObject, MessageAddres
 import { type BoundedCache, type MessageCacheScope, mailboxKey, messageKey } from "./email-cache";
 import { emailError } from "./email-errors";
 import type { ImapSession } from "./email-imap";
+import type { EmailError } from "./email-operations";
 import { hasAttachments, partText, type TextPart, textPart } from "./email-structure";
 import { messageIds, parseHeaderBlock, previewText } from "./email-text";
 import type { ListedMessage } from "./email-threads";
@@ -79,25 +81,38 @@ function listing(folderPath: string, message: FetchMessageObject, preview: strin
   };
 }
 
-function searchCriteria(
-  query: string | undefined,
-  before: number | undefined,
-  tagId: string | undefined,
-  flag: EmailListFlag | undefined,
-): SearchObject | null {
-  const trimmed = query?.trim();
-  const range: SearchObject = {
+export interface ListSearch {
+  query: string | undefined;
+  before: number | undefined;
+  tagId: string | undefined;
+  flag: EmailListFlag | undefined;
+}
+
+export type TextSearch = "combined" | "keyed" | "none";
+
+function filterCriteria({ before, tagId, flag }: ListSearch): SearchObject {
+  return {
     ...(before === undefined ? {} : { uid: `1:${before - 1}` }),
     ...(tagId === undefined ? {} : { keyword: tagId }),
     ...(flag === "starred" ? { flagged: true } : {}),
     ...(flag === "unread" ? { seen: false } : {}),
   };
-  if (trimmed) return { ...range, ...textCriteria(trimmed) };
-  return Object.keys(range).length === 0 ? null : range;
+}
+
+function textKeys(text: string): SearchObject[] {
+  return [{ subject: text }, { from: text }, { body: text }];
 }
 
 function textCriteria(text: string): SearchObject {
-  return { or: [{ subject: text }, { from: text }, { body: text }] };
+  return { or: textKeys(text) };
+}
+
+function searchCriteria(search: ListSearch, textSearch: TextSearch): SearchObject[] {
+  const filters = filterCriteria(search);
+  const text = search.query?.trim();
+  if (!text) return Object.keys(filters).length === 0 ? [] : [filters];
+  const keys = textSearch === "keyed" ? textKeys(text) : [textCriteria(text)];
+  return keys.map((key) => ({ ...filters, ...key }));
 }
 
 export type TextKind = "ascii" | "unicode";
@@ -158,15 +173,44 @@ const findsKnownText = Effect.fn("EmailList.findsKnownText")(function* (
   return false;
 });
 
+const textSearches = new WeakMap<ImapSession["client"], Map<TextKind, TextSearch>>();
+
+const textSearchWith = Effect.fn("EmailList.textSearchWith")(function* (session: ImapSession, search: ListSearch) {
+  const kind = textKind(search.query ?? "");
+  const answers = textSearches.get(session.client) ?? new Map<TextKind, TextSearch>();
+  textSearches.set(session.client, answers);
+  const known = answers.get(kind);
+  if (known !== undefined) return known;
+  const random = randomUUID().replaceAll("-", "");
+  const nowhere = kind === "unicode" ? `${random}\u00e9` : random;
+  const filters = filterCriteria(search);
+  const finds = (criteria: SearchObject) =>
+    session
+      .call((client) => client.search({ ...filters, ...criteria }, { uid: true }))
+      .pipe(Effect.flatMap((found) => (found ? Effect.succeed(found.length > 0) : Effect.fail(emailError("server")))));
+  let answer: TextSearch = "combined";
+  if (yield* finds(textCriteria(nowhere))) {
+    answer = "keyed";
+    for (const key of textKeys(nowhere)) if (answer === "keyed" && (yield* finds(key))) answer = "none";
+  }
+  answers.set(kind, answer);
+  return answer;
+});
+
+function withinTextCheckTime<A>(check: Effect.Effect<A, EmailError>): Effect.Effect<A, EmailError> {
+  return check.pipe(
+    Effect.timeoutOrElse({ duration: TEXT_CHECK_TIMEOUT_MS, orElse: () => Effect.fail(emailError("timeout")) }),
+  );
+}
+
 export function searchesText(session: ImapSession, folderPath: string, kind: TextKind) {
-  return session
-    .withMailbox(folderPath, (mailbox) => findsKnownText(session, mailbox.exists, kind))
-    .pipe(
-      Effect.timeoutOrElse({
-        duration: TEXT_CHECK_TIMEOUT_MS,
-        orElse: () => Effect.fail(emailError("timeout")),
-      }),
-    );
+  return withinTextCheckTime(
+    session.withMailbox(folderPath, (mailbox) => findsKnownText(session, mailbox.exists, kind)),
+  );
+}
+
+export function textSearchOf(session: ImapSession, folderPath: string, search: ListSearch) {
+  return withinTextCheckTime(session.withMailbox(folderPath, () => textSearchWith(session, search)));
 }
 
 const fetchPreviews = Effect.fn("EmailList.previews")(function* (
@@ -278,35 +322,33 @@ const newestUids = Effect.fn("EmailList.newest")(function* (
 
 const searchedUids = Effect.fn("EmailList.searched")(function* (
   session: ImapSession,
-  criteria: SearchObject,
+  searches: readonly SearchObject[],
   before: number | undefined,
 ) {
-  const found = yield* session.call((client) => client.search(criteria, { uid: true }));
-  if (found === false) return yield* Effect.fail(emailError("server"));
-  const uids = [...(found ?? [])]
-    .filter((uid) => before === undefined || uid < before)
-    .sort((left, right) => right - left);
+  const matched = new Set<number>();
+  for (const criteria of searches) {
+    const found = yield* session.call((client) => client.search(criteria, { uid: true }));
+    if (found === false) return yield* Effect.fail(emailError("server"));
+    for (const uid of found ?? []) matched.add(uid);
+  }
+  const uids = [...matched].filter((uid) => before === undefined || uid < before).sort((left, right) => right - left);
   return { uids: uids.slice(0, LIST_PAGE_SIZE), more: uids.length > LIST_PAGE_SIZE, flags: null } satisfies PageUids;
 });
 
 export const listMessages = Effect.fn("EmailList.messages")(function* (
   session: ImapSession,
   scope: MessageCacheScope,
-  search: {
-    query: string | undefined;
-    before: number | undefined;
-    tagId: string | undefined;
-    flag: EmailListFlag | undefined;
-  },
+  search: ListSearch,
   cache: BoundedCache<CachedListing>,
+  textSearch: TextSearch = "combined",
 ) {
   if (search.before !== undefined && search.before <= 1) return { messages: [], next: null } satisfies ListedPage;
   const openBefore = session.client.mailbox ? session.client.mailbox.path : null;
   return yield* session.withMailbox(scope.folderPath, (mailbox) =>
     Effect.gen(function* () {
-      const criteria = searchCriteria(search.query, search.before, search.tagId, search.flag);
-      const listed = criteria
-        ? yield* searchedUids(session, criteria, search.before)
+      const searches = searchCriteria(search, textSearch);
+      const listed = searches.length
+        ? yield* searchedUids(session, searches, search.before)
         : yield* newestUids(session, mailbox, openBefore === mailbox.path);
       const page = listed.uids;
       if (page.length === 0) return { messages: [], next: null } satisfies ListedPage;
