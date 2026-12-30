@@ -162,9 +162,9 @@ checks.push({ name: "an answer that stops before its end is completed from the c
 const MOON =
   "The Moon is about 3,474 kilometers across, roughly a quarter of Earth's width, and its gravity is about one sixth of Earth's, which is why astronauts could bounce across its surface. Because the Moon has almost no atmosphere, its surface temperature swings from about 127 degrees Celsius in daylight to about minus 173 degrees Celsius at night. Its gravity also pulls on Earth's oceans and creates the tides, while the Moon itself slowly drifts away from us by about 3.8 centimeters each year.";
 
-function listen(answer: string, charactersPerSecond: number, slowness: number) {
+function listen(answer: string, charactersPerSecond: number, slowness: number, onWatch: boolean) {
   let now = 0;
-  const pace = createSpeechPace("supertonic", () => now);
+  const pace = createSpeechPace("supertonic", onWatch, () => now);
   const feed = createSpeechFeed(600, true);
   let silent = 0;
   let playedUntil = 0;
@@ -195,14 +195,15 @@ function listen(answer: string, charactersPerSecond: number, slowness: number) {
 }
 
 const heardGaps: string[] = [];
-for (const slowness of [1, 2, 3, 4])
-  for (const charactersPerSecond of [80, 200, 600])
-    for (const answer of [MOON, ANSWERS[0] ?? "", ANSWERS[1] ?? ""]) {
-      const { silent, parts, firstSound } = listen(answer, charactersPerSecond, slowness);
-      const detail = `${slowness}x, ${charactersPerSecond} characters/s: ${silent.toFixed(2)} s silent, first sound ${firstSound.toFixed(2)} s, ${parts.map((part) => part.length).join("+")}`;
-      heardGaps.push(detail);
-      assert.ok(silent < 0.05, detail);
-    }
+for (const onWatch of [false, true])
+  for (const slowness of [1, 2, 3, 4])
+    for (const charactersPerSecond of [80, 200, 600])
+      for (const answer of [MOON, ANSWERS[0] ?? "", ANSWERS[1] ?? ""]) {
+        const { silent, parts, firstSound } = listen(answer, charactersPerSecond, slowness, onWatch);
+        const detail = `${onWatch ? "watch" : "phone"} ${slowness}x, ${charactersPerSecond} characters/s: ${silent.toFixed(2)} s silent, first sound ${firstSound.toFixed(2)} s, ${parts.map((part) => part.length).join("+")}`;
+        heardGaps.push(detail);
+        assert.ok(silent < 0.05, detail);
+      }
 checks.push({ name: "the voice does not stop between the parts of a reply", detail: heardGaps.join("; ") });
 
 mkdirSync(OUT, { recursive: true });

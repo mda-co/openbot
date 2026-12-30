@@ -5,7 +5,8 @@ const SHORTEST_PART = 40;
 const LONGEST_PART = 180;
 const OPENING_MINIMUM = 12;
 const OPENING_MAXIMUM = 60;
-const MARGIN_SECONDS = 0.25;
+const PHONE_MARGIN_SECONDS = 0.25;
+const WATCH_MARGIN_SECONDS = 0.9;
 const FAST_SHARE = 0.6;
 const EASING = 0.3;
 const FASTEST = 0.25;
@@ -25,15 +26,16 @@ const clock = () => performance.now() / 1_000;
 
 export type SpeechStep = { part: string } | { waitSeconds: number | null } | "end";
 
-export function createSpeechPace(engine: SpeechEngine, now: () => number = clock) {
+export function createSpeechPace(engine: SpeechEngine, onWatch = false, now: () => number = clock) {
   const making = MAKING[engine];
+  const margin = onWatch ? WATCH_MARGIN_SECONDS : PHONE_MARGIN_SECONDS;
   let slowness = learned.get(engine) ?? making.slowness;
   let playsUntil = 0;
   let asked: { at: number; seconds: number } | null = null;
   const reference = (length: number) => making.start + making.character * length;
   const makingSeconds = (length: number) => slowness * reference(length);
   const left = () => Math.max(0, playsUntil - now());
-  const hurryAt = () => makingSeconds(SHORTEST_PART) + MARGIN_SECONDS;
+  const hurryAt = () => makingSeconds(SHORTEST_PART) + margin;
 
   return {
     left,
@@ -43,11 +45,11 @@ export function createSpeechPace(engine: SpeechEngine, now: () => number = clock
     },
     partLength(): number {
       if (making.character === 0) return left() > hurryAt() ? LONGEST_PART : SHORTEST_PART;
-      const fits = ((left() - MARGIN_SECONDS) / slowness - making.start) / making.character;
+      const fits = ((left() - margin) / slowness - making.start) / making.character;
       return Math.min(LONGEST_PART, Math.max(SHORTEST_PART, Math.floor(fits)));
     },
-    hurryIn: () => left() - hurryAt() - MARGIN_SECONDS,
-    isTight: (length: number) => left() < makingSeconds(length) + MARGIN_SECONDS,
+    hurryIn: () => left() - hurryAt() - margin,
+    isTight: (length: number) => left() < makingSeconds(length) + margin,
     ask(length: number, fast: boolean): void {
       asked = { at: now(), seconds: reference(length) * (fast ? FAST_SHARE : 1) };
     },

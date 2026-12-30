@@ -16,8 +16,8 @@ final class VoiceAudio: @unchecked Sendable {
   private static let replyRate = 24_000.0
   private static let microphoneFrame = 1_600
   private static let meterFrame: AVAudioFrameCount = 2_400
-  private static let prebuffer = 4_800
-  private static let prebufferLimit = 0.2
+  private static let prebuffer = 12_000
+  private static let prebufferLimit = 0.4
   private static let echoTail = 0.25
   private static let heartbeat = 1.0
 

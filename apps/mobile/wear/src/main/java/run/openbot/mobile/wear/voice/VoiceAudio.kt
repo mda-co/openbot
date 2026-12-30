@@ -20,8 +20,8 @@ import kotlin.math.sqrt
 private const val MICROPHONE_RATE = 16_000
 private const val MICROPHONE_FRAME = MICROPHONE_RATE / 10
 private const val REPLY_RATE = 24_000
-private const val PRIME_SAMPLES = REPLY_RATE / 5
-private const val PRIME_LIMIT_MS = 200L
+private const val PRIME_SAMPLES = REPLY_RATE / 2
+private const val PRIME_LIMIT_MS = 400L
 private const val START_THRESHOLD = REPLY_RATE / 50
 private const val PLAYED_EVERY_MS = 200L
 private const val ALIVE_EVERY_MS = 1_000L

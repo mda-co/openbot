@@ -70,6 +70,8 @@ A frame is one tag byte and its body. Numbers are little-endian. Each frame has 
 
 - On Wear OS, the frames go through one channel of the Wearable Data Layer (`/openbot/watch/voice`).
 - The phone keeps up to 8 seconds of the reply on the way to the watch, so a slow link does not stop the voice.
+  The watch starts to play when it has half a second of sound. For a watch call, the phone makes the first part of
+  the reply longer and keeps more sound in reserve (`speech-pace.ts`), because the link adds a delay.
 - On Apple, each `sendMessageData` carries all frames that wait, up to 48 KB (`VoiceOutbox`). It gathers frames for
   30 ms first, because a new part of the reply comes as many frames at the same time. At most 2 messages
   are on the way: the next one goes when the other side answers, or after 3 seconds. WatchConnectivity limits

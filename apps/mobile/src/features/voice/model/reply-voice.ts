@@ -22,6 +22,7 @@ import { createSpeechPace, nextSpeechStep } from "./speech-pace";
 import { supertonicModel, useSupertonicModel } from "./supertonic-model";
 import { useVoiceServer, VoiceServerError, voiceServerSpeech } from "./voice-server";
 import { type ElevenLabsVoice, readElevenLabsKey, useVoiceSettings } from "./voice-settings";
+import { watchAudioActive } from "./watch-audio";
 
 const SUPERTONIC_THREADS = 4;
 const SYNTHESIS_LEAD_CHARACTERS = 320;
@@ -258,7 +259,7 @@ export function streamReply(
   };
   const settings = useVoiceSettings.getState();
   const engine = choice?.engine ?? settings.engine;
-  const pace = createSpeechPace(engine);
+  const pace = createSpeechPace(engine, watchAudioActive());
   const elevenLabsVoice = choice?.engine === "elevenlabs" ? choice.elevenLabsVoice : settings.elevenLabsVoice;
   const elevenLabsModel = settings.elevenLabsModel;
   const supertonicVoice = choice?.engine === "supertonic" ? choice.supertonicVoice : settings.supertonicVoice;
