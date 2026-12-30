@@ -1262,6 +1262,13 @@ card and the report are one database write. With `thread`, the card is the only 
 thread, so the host also records it as due and tries again when the database is busy, as it does for a
 report. A card that the user deleted does not come back in that conversation.
 
+An ACP agent such as OpenCode can also start a turn of its own when its background work ends, but it does not say which
+work ended. `AcpAgentClient` keeps the turn that last started background work and sends it as `backgroundOrigin` on
+`turn/started`. `TurnLifecycle` uses it only in a routine thread: the answer is then a later report of that run, or ends
+quiet when the run was quiet or a later report came before it (#45996). In other chats it is not used, because a wrong guess could send a result or an old request to
+the wrong place. A `routine_no_update` call can arrive before the first update of such a turn, so the client waits up to one
+second for the turn. `scripts/opencode-background-turn-e2e.ts` checks the report.
+
 The host selects the destination when it posts a report or a failed run (`RoutineCards.openRoute`, #44220). When the
 source thread is archived, the host opens it again, so the user sees the report in that thread. When the user deleted the
 source thread, or the agent has no free thread place, the card and the report of that run go to the main chat. The host
@@ -2844,8 +2851,15 @@ in its session too, from any sender, also a person: the channel keeps the task's
 so a routine set to skip at a limit keeps its run. Only a turn of one request runs again this way.
 When a backup model would take the turn in the agent's own chat, the run again is on that backup.
 Before, the task stopped until the person clicked Continue (#11425). The turn did no step, so it
-repeats nothing. A second empty run, or an empty turn from the person outside a channel, shows the
-error. A Codex channel task shows `error.provider.channelNoAnswer`, which names Continue and Reassign
+repeats nothing. A second empty run shows the error.
+A person's message in an agent chat also runs once more after an empty turn, on the same model and
+before a backup model, because an empty turn can be an intentional silence (#17446). A note asks the
+agent to answer, or to answer only `[[no-update]]` when the message needs no reply. The marker stays
+out of the chat, also while it streams and when OpenBot reads the provider history at a start, and the
+turn ends quietly. A second empty run shows the error or moves to the backup model. This does not apply
+to external chats, slash commands, a message that continues earlier work, a message that already ran
+again in a new session, or a turn that the provider failed with no reason (#30743).
+A Codex channel task shows `error.provider.channelNoAnswer`, which names Continue and Reassign
 on its card.
 A channel turn that did steps and then ends with no answer does not run again, because its steps can
 repeat. The task fails with `error.provider.channelStepsWithoutAnswer`, and a lead that waits for it

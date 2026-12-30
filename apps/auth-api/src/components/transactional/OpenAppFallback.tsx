@@ -5,7 +5,6 @@ import { OPENBOT_DOWNLOAD_LINKS } from "../../lib/landing-links";
 import { LandingIcon } from "../landing/LandingIcon";
 import { Button } from "../ui/button";
 import type { OpenAppFallbackText } from "./page-text";
-import "./OpenAppFallback.css";
 
 const OPEN_APP_HINT_DELAY_MS = 1200;
 

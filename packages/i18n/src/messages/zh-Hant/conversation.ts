@@ -201,6 +201,8 @@ export const messages = {
   "conversation.voice.wordsKept": "助手沒有收到你最後說的話。這些話在其聊天的訊息框中。",
   "conversation.voice.notSent": "訊息未傳送。請再說一遍。",
   "conversation.voice.openSettings": "語音設定",
+  "conversation.voice.chooseAccountLink": "選擇其他帳號",
+  "conversation.voice.signInAgainLink": "再次登入",
   "conversation.voice.replyFailed": "助手無法回答。聊天中顯示了原因。",
   "conversation.voice.offline": "伺服器未連線。重新連線後，對話將繼續。",
   "conversation.speech.label": "{name} 會朗讀回覆",

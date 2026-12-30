@@ -61,7 +61,7 @@ import {
 } from "@/features/voice/model/voice-call";
 import { useVoiceSettings } from "@/features/voice/model/voice-settings";
 import { ConnectionStatus } from "@/features/workspace/components/connection-status";
-import { useTurnStepLinesOf } from "@/features/workspace/components/use-agent-activity";
+import { useTurnStepLinesOf, useWaitsForBackgroundWork } from "@/features/workspace/components/use-agent-activity";
 import {
   useBrowserRequests,
   useOwnedBrowserPermissionRequests,
@@ -391,8 +391,10 @@ export function ChatView({
     "accent-foreground",
   ]);
   const [replyTarget, setReplyTarget] = useState<ChatBubbleMessage | null>(null);
-  const [selection, setSelection] = useState<{ message: ChatBubbleMessage; selected: string } | null>(null);
-  const selectionQuote = selection ? selection.selected.trim() || markdownPlainText(selection.message.body) : "";
+  const [selection, setSelection] = useState<{ message: ChatBubbleMessage; shown: string; selected: string } | null>(
+    null,
+  );
+  const selectionQuote = selection ? selection.selected.trim() || markdownPlainText(selection.shown) : "";
   const [replyFocusVersion, setReplyFocusVersion] = useState(0);
   const draftChat = useMemo(
     () => ({ kind: target.kind, serverId: target.serverId, id: target.id }),
@@ -733,6 +735,7 @@ export function ChatView({
   }, [isFocused, composerFocus, target.kind, target.serverId, target.id]);
   const lastUserId =
     messages.findLast((message) => message.kind === "message" && message.author === "user")?.id ?? null;
+  const waitsForBackgroundWork = useWaitsForBackgroundWork(target.serverId, target.id, null);
   const [awaitingTurn, setAwaitingTurn] = useState(false);
   const startingDeliveryId =
     target.kind === "agent" && activeTurnId === null
@@ -1309,9 +1312,9 @@ export function ChatView({
         : undefined,
     [stillWorkingMessageIds, messageAliases],
   );
-  const selectText = useCallback((message: ChatBubbleMessage) => {
+  const selectText = useCallback((message: ChatBubbleMessage, shown: string) => {
     Keyboard.dismiss();
-    setSelection((current) => (current?.message.id === message.id ? null : { message, selected: "" }));
+    setSelection((current) => (current?.message.id === message.id ? null : { message, shown, selected: "" }));
   }, []);
   const changeSelection = useCallback(
     (selected: string) =>
@@ -1387,6 +1390,7 @@ export function ChatView({
                   online={serverOnline}
                   activity={activity}
                   activities={activities}
+                  waitsForBackgroundWork={waitsForBackgroundWork}
                   historyState={
                     ready
                       ? "ready"

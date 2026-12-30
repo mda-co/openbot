@@ -211,6 +211,8 @@ export const messages = {
   "conversation.voice.wordsKept": "Ajan son sözlerinizi almadı. Sözleriniz ajanın sohbetindeki mesaj kutusunda.",
   "conversation.voice.notSent": "Mesaj gönderilmedi. Yeniden konuş.",
   "conversation.voice.openSettings": "Ses ayarları",
+  "conversation.voice.chooseAccountLink": "Başka bir hesap seçin",
+  "conversation.voice.signInAgainLink": "tekrar oturum açın",
   "conversation.voice.replyFailed": "Ajan yanıt veremedi. Nedeni sohbette görünüyor.",
   "conversation.voice.offline": "Sunucu bağlı değil. Yeniden bağlandığında konuşma devam eder.",
   "conversation.speech.label": "{name} yanıtı sesli okuyor",

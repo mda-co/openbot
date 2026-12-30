@@ -46,7 +46,7 @@ export const messages = {
   "error.voice.live.hostFailed":
     "伺服器無法啟動即時語音。如果伺服器使用的是舊版 OpenBot，請讓所有者更新那台電腦上的 OpenBot，然後重試。或者在 設定 中關閉即時語音以用語音對話。",
   "error.voice.live.signIn": "請用 ChatGPT 帳號登入 Codex 以使用即時語音。",
-  "error.voice.live.chooseAccount": "此 ChatGPT 帳號無法使用即時語音。請在「設定 → 語音」中選擇方案包含語音的帳號。",
+  "error.voice.live.chooseAccount": "OpenAI 拒絕了此 ChatGPT 帳號。請選擇其他帳號或再次登入。",
   "error.voice.live.unavailable":
     "OpenAI 無法啟動即時語音。原因可能是 ChatGPT 帳號，也可能是 OpenAI 一方的問題。請稍後重試，或在 設定 中關閉即時語音以用語音對話。",
   "error.voice.live.refused": "OpenAI 拒絕啟動即時語音。請稍後重試，或在 設定 中關閉即時語音以用語音對話。",
