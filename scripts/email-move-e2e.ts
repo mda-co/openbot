@@ -338,6 +338,13 @@ try {
     assert.equal(await readText(mixed(plainPart(page), plainPart(footer))), withFooter);
     const quoted = page.replace("<p>", '<p style="color:red"">');
     assert.equal(await readText(plainPart(quoted)), words);
+    const closed = "<button><b>Track</b></button><video><source src=v.mp4></video><form>";
+    assert.equal(
+      await readText(plainPart(`${pageOf(`<p>${words}</p>${closed}`)}\n${footer}`)),
+      `${words}\nTrack\n\n${footer}`,
+    );
+    const openAtEnd = pageOf(`<p>${words}</p><video>`);
+    assert.equal(await readText(plainPart(openAtEnd)), words);
     const question = "Ann <ann@host.test> says that </html> is missing.";
     assert.equal(await readText(plainPart(`<body><p>Shop</p></body>\n${question}`)), `Shop\n\n${question}`);
     assert.equal(
@@ -370,6 +377,9 @@ try {
       `<html><body>${"<!doctype ".repeat(19_000)}end`,
       ...['<script src="a.js">', "<style>.a {}", "<title>Shop", "<!-- note", '<a href="x>link'].map(
         (open) => `<html><body><h1>Shop</h1>${open}</body></html>\nWhy is it empty? Do I need </style> or -->?`,
+      ),
+      ...["<button>", "<video><div></video>", "<object><p>", "<noscript><p></noscript>", "<head>", "< style>"].map(
+        (open) => `<html><body><h1>Shop</h1>${open}</body></html>\nWhy is it empty?`,
       ),
     ])
       assert.equal(await readText(plainPart(text)), text);

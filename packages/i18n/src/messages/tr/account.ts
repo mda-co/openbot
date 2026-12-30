@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "Havuz açık",
   "account.usage.poolOff": "Havuz kapalı",
   "account.usage.sameAccount": "{name} ile aynı hesap",
+  "account.usage.accountsLeftOut":
+    "Bu sohbeti başka kişiler de açabilir, bu yüzden bazı hesaplar burada gösterilmiyor. Ana pencerenin kenarındaki kullanım halkaları görebildiğin tüm hesapları gösterir.",
   "account.usage.session": "Oturum",
   "account.usage.windowLeft": "Kalan · {window}",
   "account.usage.resetsIn": "Sıfırlamaya",
@@ -64,6 +66,7 @@ export const messages = {
   "account.update.downloadingLabel": "Güncelleme indiriliyor (%{percent})",
   "account.update.restartingLabel": "Güncelleme için yeniden başlıyor",
   "account.update.retryLabel": "Güncellemeyi yeniden dene. {reason}",
+  "account.update.manualDownloadLabel": "OpenBot’u indir. {reason}",
   "account.update.restartLabel": "Güncellemek için yeniden başlatın. Güncelleme hazır.",
   "account.update.downloadLabel": "Güncellemeyi indir. Yeni güncelleme var.",
   "account.update.available": "Yeni güncelleme var",

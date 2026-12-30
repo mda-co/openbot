@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "已启用账号池",
   "account.usage.poolOff": "已关闭账号池",
   "account.usage.sameAccount": "与 {name} 是同一账户",
+  "account.usage.accountsLeftOut":
+    "其他人也可以打开此聊天，因此这里没有显示部分账户。主窗口边缘的用量圆环会显示你可以查看的所有账户。",
   "account.usage.session": "会话",
   "account.usage.windowLeft": "{window}剩余",
   "account.usage.resetsIn": "距重置",
@@ -63,6 +65,7 @@ export const messages = {
   "account.update.downloadingLabel": "更新下载中，{percent}%",
   "account.update.restartingLabel": "正在重新启动以完成更新",
   "account.update.retryLabel": "重新尝试更新。{reason}",
+  "account.update.manualDownloadLabel": "下载 OpenBot。{reason}",
   "account.update.restartLabel": "重新启动即可更新。更新已准备好。",
   "account.update.downloadLabel": "下载更新。已有新的更新。",
   "account.update.available": "有新的更新可用",

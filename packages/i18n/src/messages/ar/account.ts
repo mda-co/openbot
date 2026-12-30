@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "التجميع مفعّل",
   "account.usage.poolOff": "التجميع متوقف",
   "account.usage.sameAccount": "الحساب نفسه مثل {name}",
+  "account.usage.accountsLeftOut":
+    "يمكن لأشخاص آخرين فتح هذه الدردشة، لذلك لا تظهر بعض الحسابات هنا. تعرض حلقات الاستخدام عند حافة النافذة الرئيسية كل الحسابات التي يمكنك رؤيتها.",
   "account.usage.session": "الجلسة",
   "account.usage.windowLeft": "المتبقي من {window}",
   "account.usage.resetsIn": "إعادة الضبط خلال",
@@ -68,6 +70,7 @@ export const messages = {
   "account.update.downloadingLabel": "جارٍ تنزيل التحديث، {percent}%",
   "account.update.restartingLabel": "جارٍ إعادة التشغيل للتحديث",
   "account.update.retryLabel": "إعادة محاولة التحديث. {reason}",
+  "account.update.manualDownloadLabel": "تنزيل OpenBot. {reason}",
   "account.update.restartLabel": "إعادة التشغيل للتحديث. التحديث جاهز.",
   "account.update.downloadLabel": "تنزيل التحديث. يتوفر تحديث جديد.",
   "account.update.available": "يتوفر تحديث جديد",

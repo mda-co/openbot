@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "Penggabungan aktif",
   "account.usage.poolOff": "Penggabungan nonaktif",
   "account.usage.sameAccount": "Akun sama dengan {name}",
+  "account.usage.accountsLeftOut":
+    "Orang lain dapat membuka obrolan ini, jadi beberapa akun tidak ditampilkan di sini. Cincin penggunaan di tepi jendela utama menampilkan semua akun yang dapat Anda lihat.",
   "account.usage.session": "Sesi",
   "account.usage.windowLeft": "Sisa {window}",
   "account.usage.resetsIn": "Direset dalam",
@@ -61,6 +63,7 @@ export const messages = {
   "account.update.downloadingLabel": "Mengunduh pembaruan, {percent}%",
   "account.update.restartingLabel": "Memulai ulang untuk memperbarui",
   "account.update.retryLabel": "Coba perbarui lagi. {reason}",
+  "account.update.manualDownloadLabel": "Unduh OpenBot. {reason}",
   "account.update.restartLabel": "Mulai ulang untuk memperbarui. Pembaruan siap.",
   "account.update.downloadLabel": "Unduh pembaruan. Pembaruan baru tersedia.",
   "account.update.available": "Pembaruan baru tersedia",

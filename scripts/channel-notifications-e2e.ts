@@ -37,6 +37,7 @@ import {
   CHANNEL_SEEN_SUBTASKS_CAPABILITY,
   CHANNEL_TASK_WAITS_CAPABILITY,
   CHANNEL_TASK_WAITS_V3_CAPABILITY,
+  CHANNEL_TASK_WAITS_V4_CAPABILITY,
   TEAM_CHANNEL_ATTENTION_CAPABILITY,
   teamCapabilityHeaders,
 } from "@openbot/contracts/team-protocol/current";
@@ -61,6 +62,7 @@ import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { StorageUsageScanner, StorageUsageService } from "../src/backend/storage-usage";
+import type { StoredPushRegistration } from "../src/main/push-notification-store";
 import { decodeNotificationOpenedEvent } from "../src/preload/app-decoding";
 import { channelAssignment, channelTask } from "./channel-service-e2e-support";
 import { type E2eStep, makeStep } from "./e2e-report";
@@ -377,6 +379,7 @@ try {
       getFormat: () => createFormat("en"),
       desktopNotificationsEnabled: () => true,
       notificationPreviewEnabled: () => false,
+      agentPicture: () => null,
       ownAgentNotificationLevels: () => new Map(),
       ownNotificationRules: () => ownRules,
     });
@@ -852,11 +855,18 @@ try {
     assert.ok(agents);
     const secret = randomBytes(LIVE_ACTIVITY_SECRET_BYTES);
     const pushes: { title: string; body: string; threadId: string | null }[] = [];
+    let savedPhones: readonly StoredPushRegistration[] = [];
     const phones = new PushNotificationService({
       agents,
       channelFailures: agents,
       failedChannelWork: (failure) => host.failedChannelWork(failure),
-      store: { list: () => [], replace: () => Effect.void },
+      store: {
+        list: () => [...savedPhones],
+        replace: (registrations) =>
+          Effect.sync(() => {
+            savedPhones = registrations;
+          }),
+      },
       send: (request) =>
         Effect.sync(() => {
           const opened = openPushNotification(request.push.sealed, "phone-server", pushNotificationKeys(secret));
@@ -1020,6 +1030,26 @@ try {
     );
     endTurn(failing.id, reply.turnId);
     assert.deepEqual(await since(failing.id), none, "A failed reply that its parent takes back notified.");
+
+    const stopPush = { title, body: english("notification.workStopped"), threadId: threadOf(failing.id) };
+    startWork(failing.id);
+    await runCauseEffect(channels.recover());
+    const cut = await since(failing.id);
+    assert.deepEqual(cut, { shown: [[title, stopPush.body]], pushes: [stopPush] });
+    await runCauseEffect(channels.recover());
+    assert.deepEqual(await since(failing.id), none, "The same stop notified again.");
+    await Effect.runPromise(phones.dispose());
+    startWork(failing.id);
+    const resumed = startWork(failing.id);
+    await runCauseEffect(channels.recover());
+    await cancel(failing.id, resumed.task.id);
+    assert.deepEqual((await since(failing.id)).pushes, [], "A phone got a push before the service started.");
+    phones.start();
+    assert.deepEqual(
+      (await since(failing.id)).pushes,
+      [stopPush],
+      "The stop before the start did not reach the phone.",
+    );
     await Effect.runPromise(phones.dispose());
     channels.store.update(channels.store.get(failing.id), {
       tasks: channels.store.tasks(failing.id).map((task) => ({ ...task, state: "cancelled" as const })),
@@ -1027,7 +1057,7 @@ try {
         .assignments(failing.id)
         .map((assignment) => ({ ...assignment, state: "interrupted" as const })),
     });
-    return { turn, sideThread, sent, cancelled };
+    return { turn, sideThread, sent, cancelled, cut };
   });
 
   const codec = teamSideRouteCodec(CHANNEL_ROUTES.command);
@@ -1627,6 +1657,57 @@ try {
           assignments: [{ ...assignment, state: "completed" }],
         });
         await runCauseEffect(mailbox.cancel(agent.id, deliveryId));
+      }
+    },
+  );
+
+  await step(
+    "A running request whose model service is silent names the service, only with channel-task-waits-v4 (#43602)",
+    async () => {
+      const current = teamCapabilitiesForProtocol(TEAM_PROTOCOL_V10);
+      assert.ok(current.includes(CHANNEL_TASK_WAITS_V4_CAPABILITY), "A protocol 10 peer lacks it.");
+      const turnId = randomUUID();
+      const task = newTask("Write the launch post", { state: "running" });
+      const assignment = newAssignment(task, { turnId, state: "running" });
+      const released: TeamSideRouteOptions = {
+        channelAttention: true,
+        channelTaskWaits: true,
+        channelTaskWaitsV2: true,
+        channelTaskWaitsV3: true,
+        channelTaskStarts: true,
+      };
+      const options: TeamSideRouteOptions = { ...released, channelTaskWaitsV4: true };
+      const waitsOf = (body: unknown, codecOptions: TeamSideRouteOptions) =>
+        decodeChannelPage(codec.response(CHANNEL_ROUTES.read, 200, body, codecOptions)).waits ?? null;
+      const releasedNames = current.filter((item) => item !== CHANNEL_TASK_WAITS_V4_CAPABILITY);
+      const readAll = async () => ({
+        local: channels.page(channel.id).waits ?? null,
+        current: waitsOf(await readChannel(current, TEAM_PROTOCOL_V10), options),
+        released: waitsOf(await readChannel(releasedNames, TEAM_PROTOCOL_V10), released),
+        protocol9: waitsOf(await readChannel(V9_PEER_CAPABILITIES, TEAM_PROTOCOL_V9), released),
+      });
+      const hooks = channels.hooks;
+      const realService = hooks.silentService;
+      let service: string | null = null;
+      hooks.silentService = (id) => (id === turnId ? service : null);
+      try {
+        channels.store.update(channels.store.get(channel.id), { tasks: [task], assignments: [assignment] });
+        const working = await readAll();
+        service = "AtrNas01";
+        const silent = await readAll();
+        const wait = [{ taskId: task.id, agentId: agent.id, reason: "service-silent", service: "AtrNas01" }];
+        const nothing = { local: null, current: null, released: null, protocol9: null };
+        assert.deepEqual({ working, silent }, { working: nothing, silent: { ...nothing, local: wait, current: wait } });
+        const releasedRefuses = refuses({ ...channels.page(channel.id), waits: wait }, released);
+        assert.equal(releasedRefuses, true, "The released codec must never get this wait.");
+        return { working, silent, releasedRefuses };
+      } finally {
+        if (realService) hooks.silentService = realService;
+        else delete hooks.silentService;
+        channels.store.update(channels.store.get(channel.id), {
+          tasks: [{ ...task, state: "completed" }],
+          assignments: [{ ...assignment, state: "completed" }],
+        });
       }
     },
   );

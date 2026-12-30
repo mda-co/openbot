@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "プール有効",
   "account.usage.poolOff": "プール無効",
   "account.usage.sameAccount": "{name} と同じアカウント",
+  "account.usage.accountsLeftOut":
+    "ほかの人もこのチャットを開けるため、一部のアカウントはここに表示されません。メインウィンドウの端にある使用量リングには、あなたが見られるすべてのアカウントが表示されます。",
   "account.usage.session": "セッション",
   "account.usage.windowLeft": "{window}の残り",
   "account.usage.resetsIn": "リセットまで",
@@ -61,6 +63,7 @@ export const messages = {
   "account.update.downloadingLabel": "アップデートをダウンロード中 ({percent}%)",
   "account.update.restartingLabel": "アップデートのために再起動しています",
   "account.update.retryLabel": "アップデートを再試行します。{reason}",
+  "account.update.manualDownloadLabel": "OpenBot をダウンロード。{reason}",
   "account.update.restartLabel": "再起動してアップデートします。アップデートの準備ができました。",
   "account.update.downloadLabel": "アップデートをダウンロードします。新しいアップデートがあります。",
   "account.update.available": "新しいアップデートがあります",

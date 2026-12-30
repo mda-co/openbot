@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "Пул включён",
   "account.usage.poolOff": "Пул выключен",
   "account.usage.sameAccount": "Тот же аккаунт, что и {name}",
+  "account.usage.accountsLeftOut":
+    "Этот чат могут открыть другие люди, поэтому некоторые аккаунты здесь не показаны. Кольца расхода у края главного окна показывают все аккаунты, которые вам видны.",
   "account.usage.session": "Сеанс",
   "account.usage.windowLeft": "Остаток · {window}",
   "account.usage.resetsIn": "Сброс через",
@@ -66,6 +68,7 @@ export const messages = {
   "account.update.downloadingLabel": "Загружаем обновление, {percent}%",
   "account.update.restartingLabel": "Перезапускаемся ради обновления",
   "account.update.retryLabel": "Повторить попытку обновления. {reason}",
+  "account.update.manualDownloadLabel": "Скачать OpenBot. {reason}",
   "account.update.restartLabel": "Перезапустить и обновить. Обновление готово.",
   "account.update.downloadLabel": "Загрузить обновление. Доступна новая версия.",
   "account.update.available": "Доступно обновление",

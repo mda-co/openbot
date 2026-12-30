@@ -34,6 +34,43 @@ prebuilt AAR of an Expo module and ignores a patch to its Kotlin source, so
 A patch to the native code of another Expo module needs the same entry. iOS also links precompiled
 Expo modules by default, so a patch to Expo Swift code needs `expo.autolinking.ios.buildFromSource`.
 
+expo-sharing 58.0.24 is patched in `patches/expo-sharing@58.0.24.patch` so Android keeps a share that
+starts the app again. When Android stopped the process but the app is still in Recents, the share comes
+through `onNewIntent` while `expo-updates` holds the app load, and `ReactActivityDelegateWrapper` of
+`expo` drops it. The patch also saves the share from the AndroidX new intent listener, which still gets
+it. Remove this part when an Expo release has [#51192](https://github.com/expo/expo/pull/51192). The same
+patch ends a share that stays open and removes OpenBot from its own share sheet.
+
+These patches and config plugins stop crashes and "not responding" reports of Android 1.4.19. They make
+a new runtime version, so they need a store build and cannot go to 1.4.19 as an update:
+
+- `patches/expo-image@58.0.19.patch` limits each picture to the largest bitmap that Android can draw,
+  also with `allowDownscaling={false}` and for placeholders.
+- `patches/expo-modules-core@58.2.1.patch` finds the `copy` function of Compose props one time for each
+  class. Reflection for each property of a widget blocked the main thread.
+- `patches/react-native-screens@4.31.0.patch` also adds the mutations listener on the JavaScript thread
+  after a resume. The main thread waited there for the layout of long text.
+- `patches/react-native-svg@15.16.0.patch` sends no layout event for each SVG shape, so `onLayout` on a
+  shape does nothing on Android. `onLayout` on `Svg` works.
+- `patches/react-native-webview@14.0.1.patch` reports `onRenderProcessGone` when there is not enough
+  memory to load an HTML string, and adds the `menuItems` of a web view to the system text menu. Without it,
+  the items replace that menu, so text fields have no Paste. The added items show only when page text is
+  selected on iOS, and when the menu has no Paste item on Android.
+- `patches/react-native-reanimated@4.7.1.patch` also has upstream
+  [#11090](https://github.com/software-mansion/react-native-reanimated/pull/11090).
+- `plugins/with-android-literal-font.js` sets the font of text views as a literal. With the font from a
+  string resource, AppCompat posts one message to the main thread for each text view.
+- `plugins/with-android-activity-guards.js` restarts the app when Android starts it without its
+  `Application` class during a backup, and ignores the touch error of a text field when Shift goes down
+  during the touch.
+
+`plugins/with-android-input-changes.js` adds `navigation` to `android:configChanges` of `MainActivity`.
+Without it, Android 16 and older can restart the activity when a keyboard with arrow keys connects or
+disconnects, and the app opens Home.
+
+An Expo `AsyncFunction` must take a `ByteArray` on Android, not a `Uint8Array`: it runs on another
+thread, and a read of the typed array there breaks the JavaScript heap.
+
 React Native 0.88.2 is patched in `patches/react-native@0.88.2.patch` so
 `ReactCommon/react/utils/SimpleThreadSafeCache.h` measures text without its lock. On iOS 27 a removed
 search field leaves an observer that makes a text measurement on the JavaScript thread wait for the
@@ -42,10 +79,24 @@ stopped until the user closed it
 ([react/react-native#59613](https://github.com/react/react-native/issues/59613)). The prebuilt React
 Native ignores the patch, so `ios.buildReactNativeFromSource` of `expo-build-properties` in `app.json`
 builds React Native and the precompiled Expo modules from source, and an iOS build takes longer. The
-log of `pod install` must say `[ReactNativeCore] Building from source: true`. Remove the patch and the
-setting when React Native has a release with
+log of `pod install` must say `[ReactNativeCore] Building from source: true`. Remove this part when
+React Native has a release with
 [#60891](https://github.com/react/react-native/pull/60891) or
 [#59614](https://github.com/react/react-native/pull/59614).
+
+The same patch makes the iOS text field ignore the internal `EventEmitter` attribute when it compares
+its text with the text from JavaScript. Without this, the field could write the same text again after
+a typed letter, which stopped a Japanese conversion on keyboards that do not mark the text as being
+converted ([react/react-native#58807](https://github.com/react/react-native/issues/58807)). The merged
+[#59718](https://github.com/react/react-native/pull/59718) covers a different emitter, but not a typed
+letter with no emitter inside other text. This part also needs React Native built from source. Remove
+it when a release covers both cases.
+
+It also gives a letter typed at the edge of a colored part, such as an @ mention, the normal color of
+the field. React Native copies the color of the letter before the cursor, or of the first letter when
+the cursor is at the start. The new letter then had the color of the mention, so the field wrote its
+text again to correct it, and the Japanese conversion stopped. Remove this part when React Native no
+longer copies the color there. Remove the setting when all parts are gone.
 
 @react-native-masked-view/masked-view 0.3.2 is patched in
 `patches/@react-native-masked-view%2Fmasked-view@0.3.2.patch` to change only its TypeScript types. They
@@ -65,6 +116,13 @@ orientation is already allowed.
 The patch also sets `prefersEdgeAttachedInCompactHeight` on iPhone form sheets that allow
 landscape. This keeps the browser tabs and help sheets attached to the bottom when the phone
 turns sideways. Remove this part when the native stack exposes this UIKit option.
+
+expo-widgets 58.0.32 is patched in `patches/expo-widgets@58.0.32.patch` so a Live Activity layout can
+return `narrowCompactLeading` and `narrowCompactTrailing`. iOS 27 shows them in place of the compact
+sections when the Dynamic Island is narrow (`isDynamicIslandLimitedInWidth`), such as the vertical
+island of iPhone Duo. iOS centers a compact section together with its padding there, so padding on
+one side moves the content away from the center. Only the view of a section can read this value, so
+the layout returns both versions. Remove this part when expo-widgets gives the value to the layout.
 
 If a row or pinned avatar is tapped during the native return transition, the app retains that
 tap until the list is focused and `transitionEnd` fires. It then invokes the original Link
@@ -154,7 +212,13 @@ off. You can remove the directory at any time.
 - `xcode/`: the Xcode compilation cache of `bun mobile:ios` (Swift, Objective-C and C++). Prefix
   mapping replaces the checkout path and its real path with `/^openbot` in the cache keys, in the
   debug info and in `__FILE__`. Only the `xcodebuild` build command (with `-destination`) gets these
-  settings. Xcode removes old entries above 20 GB.
+  settings. Xcode removes old entries above 4% of the disk, with a minimum of 5 GB and a maximum of
+  20 GB.
+
+A simulator build on Apple silicon makes only `arm64` code, also in the Release configuration. Xcode
+makes `arm64` and `x86_64` by default there, which doubles the time and the disk space.
+`bun run dev:mobile` builds first and starts the dev stack after the build, so the two do not use the
+memory at the same time.
 
 The local launcher enables RocketSim Connect in the local native project. The config plugin
 loads it before React Native starts, only in Debug builds on the iOS Simulator.
@@ -283,7 +347,8 @@ online. An agent message carries a `clientMessageId` when the host advertises `m
 and a channel message uses the same id as its `operationId`, so a repeat after a lost reply stores
 the message once. A message that the host refused shows `Not sent`, and its menu adds Retry; it holds
 the later messages of its chat, which each show `Waits for the message that was not sent`, also
-while the server is offline. A refused message writes its failure kind,
+while the server is offline. The line under a `Not sent` or `Not confirmed` message shows Edit and
+Don't send, which asks before it deletes the message from the phone. A refused message writes its failure kind,
 its file count and its size to the support log, without the error text, which can name a file. A message that the host may have stored is not repeated when
 the host cannot drop a repeat, or 12 hours after its first attempt; it shows `Not confirmed` and tells
 the user to touch and hold it, where its menu has Edit and Don't send. This
@@ -307,7 +372,7 @@ entry stops timers, and iOS system overlays do not restart them. Ordinary RTC fa
 the directory. Session revocation and membership actions still refresh it. A stored session is shown
 while startup validation runs; an invalid credential clears that login, while network failures retain it.
 
-The app lock (Settings > App lock) uses a 4-digit PIN, the phone's biometrics with the phone
+The app lock (Settings > Privacy and security > App lock) uses a 4-digit PIN, the phone's biometrics with the phone
 passcode as fallback (`expo-local-authentication`, Android strong biometrics only), or both. The
 settings are in the after-first-unlock Keychain items, so a start in the background reads them and
 starts locked. The PIN is stored as a salted PBKDF2-SHA256 hash, and the failed attempts are stored
@@ -358,7 +423,7 @@ chat on screen is not marked as read. A refresh sends no connection analytics.
 
 ## Android digital assistant
 
-In OpenBot, go to Settings > Digital assistant. Tap the picture to select an agent. Tap
+In OpenBot, go to Settings > Widgets and shortcuts > Digital assistant. Tap the picture to select an agent. Tap
 Set as default assistant and select OpenBot in Android. To change the default again, tap
 Open Android settings and select another assistant or None.
 
@@ -414,7 +479,7 @@ panel and ends the call. The report is in `.openbot-build/mobile-assistant-voice
 
 ## iOS shortcuts
 
-Go to Settings > Shortcuts in OpenBot and select an agent. Say “Siri, talk to my agent in
+Go to Settings > Widgets and shortcuts > Shortcuts in OpenBot and select an agent. Say “Siri, talk to my agent in
 OpenBot” or open Shortcuts and select OpenBot. On an iPhone with an Action Button, go to
 Settings > Action Button > Shortcut and select Talk to Agent under OpenBot. To remove the
 shortcut from the button, select another action there. Siri stays the system assistant.
@@ -434,7 +499,7 @@ start, and iOS suspends the app soon after the intent returns.
   (`src/features/shortcuts/model/shortcut-directory.ts`): the agents, the agent of Settings >
   Shortcuts, the app lock and the card text. Sign-out deletes it. The servers with their public
   keys and the agent pictures are the ones that the app writes for the share extension.
-- Settings > Shortcuts shows the chosen agent and lists the shortcuts. A tap on the agent's picture
+- Settings > Widgets and shortcuts > Shortcuts shows the chosen agent and lists the shortcuts. A tap on the agent's picture
   opens the Agent page (`screens/shortcut-agent-picker-screen.tsx`): a search and the agents by
   server. A choice saves and goes back. When the save fails, the previous agent comes back and the
   page shows the error.
@@ -565,8 +630,23 @@ conversation settings and GPT live voice.
   file to `api.groq.com`, as the voice server path does (`src/features/voice/model/groq.ts`).
 - Whisper large-v3 turbo uses the files of the desktop (`WHISPER_TURBO_MODEL_FILES` in
   `@openbot/contracts/speech-models`) through sherpa-onnx (`loadWhisperRecognizer` in `modules/speech`).
-  The language is automatic, and each decode allows 15 tokens per second, as on the desktop, so noise
-  does not make it repeat words. It needs 6 GB of memory or more.
+  Each decode allows 15 tokens per second, as on the desktop. Noise can still make it repeat one phrase, so
+  the app removes the extra copies (`repeat-loop.ts`), also for Lomasub-open, Groq and the voice server.
+  It needs 6 GB of memory or more.
+- Whisper large-v3 turbo, Qwen3-ASR and TinyASR use the Dictation language (`recognition-language.ts`,
+  `setRecognizerLanguage` in `modules/speech`). Automatic, or a language that the model does not know,
+  lets the model find the language. sherpa-onnx stops the app on an unknown Whisper language code, so
+  only codes of `WHISPER_LANGUAGES` go to it. The other models on the phone take no language.
+- TinyASR (`loadTinyAsrRecognizer`) does not use sherpa-onnx. `scripts/prepare-mobile-tinyasr.ts` builds its
+  Rust library from the commit in `tinyasr-runtime.lock.json`, during `pod install` and in the Gradle task
+  `prepareTinyAsr`. The script installs a pinned Rust version in `.openbot-build/`, so the first build needs the
+  network and about one more minute.
+- TinyASR downloads one pack for English and one for each preferred language and the Dictation language
+  (`tinyasr-languages.ts`), and its own Silero VAD, because it cannot read the older version in the app. With
+  more than one language, it also downloads the language detector. When TinyASR is in use and the languages
+  change, the app downloads the missing pack and uses the packs that it has until then. An app start tries a
+  failed download again. A download deletes the packs of languages that are not used any more. The TinyASR
+  grades come from the FLEURS error rates that the TinyASR project publishes.
 - The grades and speeds in `voice-models.ts` are OpenBot's estimates from the published language
   lists of each model, not measurements. Change them there.
 - Preferred languages (`voice-languages-screen.tsx`) are saved in the voice settings

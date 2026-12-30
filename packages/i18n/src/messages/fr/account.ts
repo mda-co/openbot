@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "Pool actif",
   "account.usage.poolOff": "Pool inactif",
   "account.usage.sameAccount": "Même compte que {name}",
+  "account.usage.accountsLeftOut":
+    "D’autres personnes peuvent ouvrir cette discussion, certains comptes ne sont donc pas affichés ici. Les anneaux d’utilisation au bord de la fenêtre principale montrent tous les comptes que vous pouvez voir.",
   "account.usage.session": "Session",
   "account.usage.windowLeft": "Reste · {window}",
   "account.usage.resetsIn": "Réinitialisation dans",
@@ -61,6 +63,7 @@ export const messages = {
   "account.update.downloadingLabel": "Téléchargement de la mise à jour, {percent} %",
   "account.update.restartingLabel": "Redémarrage pour la mise à jour",
   "account.update.retryLabel": "Réessayer la mise à jour. {reason}",
+  "account.update.manualDownloadLabel": "Télécharger OpenBot. {reason}",
   "account.update.restartLabel": "Redémarrer pour mettre à jour. Mise à jour prête.",
   "account.update.downloadLabel": "Télécharger la mise à jour. Nouvelle mise à jour disponible.",
   "account.update.available": "Nouvelle mise à jour disponible",

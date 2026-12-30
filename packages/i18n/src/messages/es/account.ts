@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "Grupo activo",
   "account.usage.poolOff": "Grupo inactivo",
   "account.usage.sameAccount": "Misma cuenta que {name}",
+  "account.usage.accountsLeftOut":
+    "Otras personas pueden abrir este chat, por eso aquí no se muestran algunas cuentas. Los anillos de uso del borde de la ventana principal muestran todas las cuentas que puedes ver.",
   "account.usage.session": "Sesión",
   "account.usage.windowLeft": "{window} restante",
   "account.usage.resetsIn": "Se reinicia en",
@@ -64,6 +66,7 @@ export const messages = {
   "account.update.downloadingLabel": "Descargando actualización, {percent}%",
   "account.update.restartingLabel": "Reiniciando para actualizar",
   "account.update.retryLabel": "Reintentar actualización. {reason}",
+  "account.update.manualDownloadLabel": "Descargar OpenBot. {reason}",
   "account.update.restartLabel": "Reiniciar para actualizar. Actualización lista.",
   "account.update.downloadLabel": "Descargar actualización. Nueva actualización disponible.",
   "account.update.available": "Nueva actualización disponible",

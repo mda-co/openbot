@@ -121,6 +121,7 @@ export function serverSupportsCapability(
       capability === "agent-task-limit-v1" ||
       capability === "agent-plan-card-v1" ||
       capability === "agent-auto-continue-v1" ||
+      capability === "agent-compaction-size-v1" ||
       capability === "agent-email-send-v1" ||
       capability === "agent-builtin-memory-v1" ||
       capability === "agent-defaults-v1" ||
@@ -217,6 +218,7 @@ export function serverSupportsCapability(
       capability === "side-question-v1" ||
       capability === "side-question-threads-v1" ||
       capability === "live-voice-threads-v1" ||
+      capability === "live-voice-languages-v1" ||
       capability === "workflows-github-v1" ||
       capability === "agent-notification-levels-v1" ||
       capability === "notification-rules-v1" ||
@@ -296,6 +298,15 @@ export function serverSetsWebhookSenderSecret(server: ServerSummary | undefined)
 
 export function serverGivesWebhookSecretToAgent(server: ServerSummary | undefined): boolean {
   return serverCanAdminister(server, "webhook-agent-secret-v1");
+}
+
+export function serverHidesWebhookRoutines(server: ServerSummary | undefined): boolean {
+  return (
+    server?.kind === "remote" &&
+    Boolean(server.role) &&
+    !serverRoleCanAdminister(server) &&
+    serverSupportsCapability(server, "events-v1")
+  );
 }
 
 export function serverSetsWebhookDomain(server: ServerSummary | undefined): boolean {

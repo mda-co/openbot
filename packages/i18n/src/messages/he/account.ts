@@ -18,6 +18,8 @@ export const messages = {
   "account.usage.poolOn": "המאגר פעיל",
   "account.usage.poolOff": "המאגר כבוי",
   "account.usage.sameAccount": "אותו חשבון כמו {name}",
+  "account.usage.accountsLeftOut":
+    "אנשים אחרים יכולים לפתוח את הצ'אט הזה, ולכן חלק מהחשבונות לא מוצגים כאן. טבעות השימוש בקצה החלון הראשי מציגות את כל החשבונות שאפשר לך לראות.",
   "account.usage.session": "הפעלה",
   "account.usage.windowLeft": "נותר · {window}",
   "account.usage.resetsIn": "איפוס בעוד",
@@ -61,6 +63,7 @@ export const messages = {
   "account.update.downloadingLabel": "מוריד עדכון, {percent}%",
   "account.update.restartingLabel": "מופעל מחדש לצורך עדכון",
   "account.update.retryLabel": "ניסיון חוזר לעדכון. {reason}",
+  "account.update.manualDownloadLabel": "הורדת OpenBot. {reason}",
   "account.update.restartLabel": "הפעלה מחדש לצורך עדכון. העדכון מוכן.",
   "account.update.downloadLabel": "הורדת העדכון. יש עדכון חדש.",
   "account.update.available": "יש עדכון חדש",

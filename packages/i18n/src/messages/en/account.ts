@@ -17,6 +17,8 @@ export const messages = defineMessages("account", {
   "account.usage.poolOn": "Pooling on",
   "account.usage.poolOff": "Pooling off",
   "account.usage.sameAccount": "Same account as {name}",
+  "account.usage.accountsLeftOut":
+    "Other people can open this chat, so some accounts are not shown here. The usage rings at the edge of the main window show each account you can see.",
   "account.usage.session": "Session",
   "account.usage.windowLeft": "{window} left",
   "account.usage.resetsIn": "Resets in",
@@ -60,6 +62,7 @@ export const messages = defineMessages("account", {
   "account.update.downloadingLabel": "Downloading update, {percent}%",
   "account.update.restartingLabel": "Restarting to update",
   "account.update.retryLabel": "Retry update. {reason}",
+  "account.update.manualDownloadLabel": "Download OpenBot. {reason}",
   "account.update.restartLabel": "Restart to update. Update ready.",
   "account.update.downloadLabel": "Download update. New update available.",
   "account.update.available": "New update available",
