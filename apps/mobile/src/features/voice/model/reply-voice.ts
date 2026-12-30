@@ -1,6 +1,7 @@
 import {
   isSpeechLanguage,
   SPEECH_LIMITS,
+  SPEECH_SPEEDS,
   SPEECH_VOICES,
   type SpeechLanguage,
   type SpeechSpeed,
@@ -12,6 +13,7 @@ import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
 import type { MobileTextKey } from "@openbot/i18n/mobile";
 import { createSpeechFeed, soundsFinished } from "@/features/chat/model/live-conversation";
 import { AUTOMATIC_DICTATION_LANGUAGE, useDictationLanguage } from "@/features/settings/model/dictation-language";
+import { supportLog, supportLogValue } from "@/features/support/model/support-log";
 import { phoneLanguages } from "@/shared/lib/phone-languages";
 import { currentText } from "@/shared/lib/text";
 import { ELEVENLABS_SAMPLE_RATE, ElevenLabsError, elevenLabsSpeech } from "./elevenlabs";
@@ -28,23 +30,32 @@ const SUPERTONIC_THREADS = 4;
 const SYNTHESIS_LEAD_CHARACTERS = 320;
 const STALLED_PLAYBACK_MS = 30_000;
 const FAST_DENOISING_STEPS = 5;
+const SPEAKER_START_LIMIT_MS = 10_000;
+const SYNTHESIS_START_LIMIT_MS = 60_000;
+const SLOWEST_SPEED = Math.min(...SPEECH_SPEEDS);
+const SLOWEST_CHARACTERS_PER_SECOND = 4;
+const PCM_BYTES_PER_SAMPLE = 2;
 
 export type ReplyVoiceFailure =
   | "not-ready"
   | "language"
   | "speech"
+  | "speaker"
   | "invalid-key"
   | "permission"
   | "network"
+  | "timeout"
   | "voice-server";
 
 const REPLY_VOICE_FAILURE_TEXT = {
   "not-ready": "mobile.chat.liveVoice.voiceNotReady",
   language: "mobile.chat.liveVoice.languageUnsupported",
   speech: "mobile.chat.liveVoice.speakFailed",
+  speaker: "mobile.chat.liveVoice.speakerDidNotStart",
   "invalid-key": "mobile.chat.liveVoice.elevenLabsKeyInvalid",
   permission: "mobile.chat.liveVoice.elevenLabsPermission",
   network: "mobile.chat.liveVoice.networkNeeded",
+  timeout: "mobile.chat.liveVoice.elevenLabsTimeout",
   "voice-server": "mobile.chat.liveVoice.voiceServerFailed",
 } as const satisfies Record<ReplyVoiceFailure, MobileTextKey>;
 
@@ -64,6 +75,7 @@ export type ReplyVoiceChoice =
 
 export interface ReplyReading {
   stop: () => void;
+  pause: () => void;
   caughtUp: () => boolean;
   update: (markdown: string, complete: boolean, settled?: boolean) => void;
 }
@@ -109,20 +121,43 @@ type Listener = {
   start: (id: string) => void;
   done: (id: string) => void;
   error: (id: string) => void;
+  interrupted: () => void;
 };
 const listeners = new Set<Listener>();
+let unheardReading: number | null = null;
+
+function stopSound(): void {
+  unheardReading = null;
+  try {
+    speechNative?.stop();
+  } catch (error) {
+    supportLog.add("warn", "app", `Voice: the sound did not stop (${supportLogValue(error)})`);
+  }
+}
+
+function stopsLateSound(id: string): boolean {
+  if (unheardReading === null || !id.startsWith(`${unheardReading}:`)) return false;
+  stopSound();
+  return true;
+}
+
 if (speechNative) {
   speechNative.addListener("onSpeechReady", ({ id, seconds }) => {
     for (const listener of listeners) listener.ready(id, seconds);
   });
   speechNative.addListener("onSpeechStart", ({ id }) => {
+    if (stopsLateSound(id)) return;
     for (const listener of listeners) listener.start(id);
   });
   speechNative.addListener("onSpeechDone", ({ id }) => {
+    if (stopsLateSound(id)) return;
     for (const listener of listeners) listener.done(id);
   });
   speechNative.addListener("onSpeechError", ({ id }) => {
     for (const listener of listeners) listener.error(id);
+  });
+  speechNative.addListener("onInterruption", () => {
+    for (const listener of listeners) listener.interrupted();
   });
 }
 
@@ -138,7 +173,7 @@ applySpeed(useVoiceSettings.getState());
 useVoiceSettings.subscribe(applySpeed);
 
 function elevenLabsFailure(code: ElevenLabsError["code"]): ReplyVoiceFailure {
-  if (code === "invalid-key" || code === "network") return code;
+  if (code === "invalid-key" || code === "network" || code === "timeout") return code;
   return code === "failed" ? "speech" : "permission";
 }
 
@@ -151,7 +186,7 @@ export function replyReadingActive(): boolean {
 registerPhoneAudioUse(replyReadingActive);
 
 export function stopActiveReading(): void {
-  speechNative?.stop();
+  stopSound();
   replaceActive?.();
 }
 
@@ -187,6 +222,26 @@ export function streamReply(
   let lastReady = -1;
   let wake: (() => void) | null = null;
   const streams = new Map<number, { playing: number; ended: boolean }>();
+  let soundQueued = false;
+  let firstSoundSeconds = 0;
+  let speakerTimer: ReturnType<typeof setTimeout> | null = null;
+  const forgetSpeakerLimit = () => {
+    if (speakerTimer) clearTimeout(speakerTimer);
+    speakerTimer = null;
+  };
+  const limitSpeaker = (limitMs: number) => {
+    forgetSpeakerLimit();
+    speakerTimer = setTimeout(() => {
+      supportLog.add("warn", "app", `Voice: no sound from the speaker in ${Math.round(limitMs)} ms`);
+      end("speaker");
+    }, limitMs);
+  };
+  const expectSound = (seconds: number, limitMs: number) => {
+    if (soundQueued) return;
+    soundQueued = true;
+    firstSoundSeconds = seconds;
+    limitSpeaker(limitMs);
+  };
   const idOf = (index: number, chunk = 0) => (chunk === 0 ? `${reading}:${index}` : `${reading}:${index}:${chunk}`);
   const indexOf = (id: string) => {
     const [owner, index] = id.split(":");
@@ -202,6 +257,7 @@ export function streamReply(
   const close = (): boolean => {
     if (ended) return false;
     ended = true;
+    forgetSpeakerLimit();
     if (replaceActive === replace) {
       replaceActive = null;
       returnPhoneAudioSoon();
@@ -214,7 +270,8 @@ export function streamReply(
   const end = (failure?: ReplyVoiceFailure, reason: string | null = null) => {
     if (!close()) return;
     if (failure) {
-      native?.stop();
+      if (failure === "speaker") unheardReading = reading;
+      else stopSound();
       handlers.onError(failure, reason);
     } else handlers.onDone();
   };
@@ -230,7 +287,9 @@ export function streamReply(
     },
     start: (id) => {
       const index = indexOf(id);
-      if (index < 0 || ended || id !== idOf(index)) return;
+      if (index < 0) return;
+      if (speakerTimer) limitSpeaker(SPEAKER_START_LIMIT_MS + (firstSoundSeconds / SLOWEST_SPEED) * 1_000);
+      if (ended || id !== idOf(index)) return;
       if (lengths.has(index)) {
         pace.plays([...lengths].reduce((total, [part, seconds]) => (part < index ? total : total + seconds), 0));
       }
@@ -239,6 +298,7 @@ export function streamReply(
     done: (id) => {
       const index = indexOf(id);
       if (index < 0) return;
+      forgetSpeakerLimit();
       handlers.onPartDone?.();
       const stream = streams.get(index);
       if (stream) {
@@ -250,9 +310,14 @@ export function streamReply(
     error: (id) => {
       if (indexOf(id) >= 0) end("speech");
     },
+    interrupted: forgetSpeakerLimit,
   };
   const stop = () => {
-    if (close()) native?.stop();
+    if (close()) stopSound();
+  };
+  const pause = () => {
+    forgetSpeakerLimit();
+    native?.pausePlayback();
   };
   const replace = () => {
     if (close()) handlers.onDone();
@@ -270,7 +335,7 @@ export function streamReply(
       : replyVoiceReady(engine === "voice-server" ? "voice-server" : "supertonic");
   if (!native || !ready) {
     queueMicrotask(() => end("not-ready"));
-    return { stop, caughtUp: () => true, update: () => undefined };
+    return { stop, pause, caughtUp: () => true, update: () => undefined };
   }
   stopActiveReading();
   replaceActive = replace;
@@ -322,8 +387,9 @@ export function streamReply(
     for await (const pcm of pcmChunks(bytes, sampleRate)) {
       if (ended) return;
       if (chunk === 0) pace.made();
-      pace.queue(pcm.byteLength / 2 / sampleRate / nativeSpeed);
+      pace.queue(pcm.byteLength / PCM_BYTES_PER_SAMPLE / sampleRate / nativeSpeed);
       stream.playing += 1;
+      expectSound(pcm.byteLength / PCM_BYTES_PER_SAMPLE / sampleRate, SPEAKER_START_LIMIT_MS);
       native?.playPcm(idOf(index, chunk), pcm, sampleRate);
       chunk += 1;
     }
@@ -384,6 +450,7 @@ export function streamReply(
       if (ended) return;
       const fast = index === 0 ? opensEarly : pace.isTight(part.length);
       pace.ask(part.length, fast);
+      expectSound(part.length / SLOWEST_CHARACTERS_PER_SECOND, SYNTHESIS_START_LIMIT_MS);
       native?.speak(idOf(index), part, language, speaker, fast ? FAST_DENOISING_STEPS : SUPERTONIC_DENOISING_STEPS);
       await untilReady(index);
     }
@@ -420,5 +487,5 @@ export function streamReply(
     }
     wake?.();
   };
-  return { stop, caughtUp: () => lastDone === parts.length - 1 && !feed.available, update };
+  return { stop, pause, caughtUp: () => lastDone === parts.length - 1 && !feed.available, update };
 }

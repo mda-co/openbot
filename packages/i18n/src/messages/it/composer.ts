@@ -96,6 +96,8 @@ export const messages = {
   "composer.voice.startFailed": "OpenBot non ha potuto avviare la registrazione vocale.",
   "composer.voice.microphoneUnavailable":
     "OpenBot non è riuscito ad aprire il microfono. Chiudi le altre app che lo usano, verifica che sia collegato e consentito nelle impostazioni di sistema, poi riprova.",
+  "composer.voice.microphoneDidNotStart":
+    "Il microfono non si è avviato. Chiudi le altre app che usano il microfono o modificano l’audio di questo computer, poi riprova.",
   "composer.voice.transcribeFailed": "OpenBot non ha potuto trascrivere questa registrazione.",
   "composer.reply.toYou": "In risposta al tuo messaggio",
   "composer.reply.toAgent": "Risposta all’agente",
@@ -144,6 +146,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "La dettatura installa l’inglese e la lingua scelta per impostazione predefinita. Seleziona un’altra lingua per installare il suo piccolo pacchetto ({size}) tra 65 lingue, oppure passa a un modello più grande per altre lingue.",
   "composer.voice.languageNotice.action": "Parlo un’altra lingua",
+  "composer.voice.liveLanguageNotice":
+    "Se la voce dal vivo ha scritto le tue parole nella lingua sbagliata, scegli la lingua che parli. La prossima chiamata se la aspetterà.",
   "composer.voice.gptLiveNotice":
     "Questa conversazione vocale usa la voce di questo computer. La voce dal vivo di GPT può parlare con te in tempo reale con il tuo accesso a ChatGPT. La tua voce, le tue richieste e le risposte dell'agente vanno allora a OpenAI.",
   "composer.voice.gptLiveNotice.server":

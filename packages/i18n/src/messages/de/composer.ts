@@ -97,6 +97,8 @@ export const messages = {
   "composer.voice.startFailed": "OpenBot konnte die Sprachaufnahme nicht starten.",
   "composer.voice.microphoneUnavailable":
     "OpenBot konnte das Mikrofon nicht öffnen. Schließe andere Apps, die es verwenden, prüfe, ob es angeschlossen und in den Systemeinstellungen erlaubt ist, und versuche es erneut.",
+  "composer.voice.microphoneDidNotStart":
+    "Das Mikrofon ist nicht gestartet. Schließe andere Apps, die das Mikrofon verwenden oder den Ton dieses Computers verändern, und versuche es erneut.",
   "composer.voice.transcribeFailed": "OpenBot konnte diese Aufnahme nicht transkribieren.",
   "composer.reply.toYou": "Antwort auf deine Nachricht",
   "composer.reply.toAgent": "Antwort an den Agenten",
@@ -146,6 +148,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "Die Diktierfunktion installiert standardmäßig Englisch und Ihre gewählte Sprache. Wählen Sie eine weitere Sprache, um ihr kleines Paket ({size}) aus 65 Sprachen zu installieren, oder wechseln Sie für andere Sprachen zu einem größeren Modell.",
   "composer.voice.languageNotice.action": "Ich spreche eine andere Sprache",
+  "composer.voice.liveLanguageNotice":
+    "Wenn die Live-Sprache deine Worte in der falschen Sprache geschrieben hat, wähle die Sprache, die du sprichst. Dein nächster Anruf rechnet dann damit.",
   "composer.voice.gptLiveNotice":
     "Dieses Sprachgespräch nutzt die Stimme dieses Computers. GPT-Live-Sprache kann mit deiner ChatGPT-Anmeldung in Echtzeit mit dir sprechen. Deine Stimme, deine Anfragen und die Antworten des Agenten gehen dann an OpenAI.",
   "composer.voice.gptLiveNotice.server":

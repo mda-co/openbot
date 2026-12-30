@@ -85,6 +85,7 @@ export const messages = {
   "composer.voice.startFailed": "OpenBot 无法开始语音录制。",
   "composer.voice.microphoneUnavailable":
     "OpenBot 无法打开麦克风。请关闭正在使用麦克风的其他应用，确认麦克风已连接并在系统设置中允许使用，然后重试。",
+  "composer.voice.microphoneDidNotStart": "麦克风没有启动。请关闭正在使用麦克风或更改此电脑声音的其他应用，然后重试。",
   "composer.voice.transcribeFailed": "OpenBot 无法转写此录音。",
   "composer.reply.toYou": "正在回复你的消息",
   "composer.reply.toAgent": "正在回复助手",
@@ -129,6 +130,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "听写默认安装英语和您选择的语言。选择其他语言可从 65 种语言中安装小型语言包（{size}），其他语言则切换到更大的模型。",
   "composer.voice.languageNotice.action": "我说其他语言",
+  "composer.voice.liveLanguageNotice":
+    "如果实时语音把你的话写成了错误的语言，请选择你说的语言。下次通话会按这种语言来听。",
   "composer.voice.gptLiveNotice":
     "这次语音对话使用本机的声音。GPT 实时语音可以通过你的 ChatGPT 登录与你实时对话。这时你的语音、你的请求和智能体的回复会发送给 OpenAI。",
   "composer.voice.gptLiveNotice.server":

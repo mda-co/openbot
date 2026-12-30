@@ -10,6 +10,7 @@ import { toast } from "@openbot/ui";
 import type { VoicePhase } from "@openbot/ui/features/conversation/VoicePill";
 import { currentText } from "@openbot/ui/text";
 import { createStore, onCleanup } from "solid-js";
+import { geminiLiveLanguages, savedVoiceLanguages } from "../voice-languages";
 import { voiceCaptureError } from "../voice-status";
 import { createTalkControl } from "../voice-talk-mode";
 import { createLiveMicrophone } from "./live-microphone";
@@ -20,6 +21,7 @@ import {
   type LiveState,
   loudness,
   quietLevels,
+  restartLiveCall,
 } from "./live-voice-levels";
 
 const CAPTURE_FRAMES = 4_096;
@@ -30,7 +32,17 @@ export type GeminiLivePort = Pick<
 >;
 
 function geminiLivePort(): GeminiLivePort {
-  return window.openbot.voice;
+  const { voice } = window.openbot;
+  return {
+    startGeminiLive: async (input, serverId) =>
+      voice.startGeminiLive(
+        { ...input, languages: input.languages ?? geminiLiveLanguages(await savedVoiceLanguages(voice)) },
+        serverId,
+      ),
+    askGeminiLive: (input) => voice.askGeminiLive(input),
+    stopGeminiLive: (input) => voice.stopGeminiLive(input),
+    onGeminiLiveEvent: (listener) => voice.onGeminiLiveEvent(listener),
+  };
 }
 
 function downsampled(input: Float32Array, rate: number): Int16Array<ArrayBuffer> {
@@ -69,7 +81,7 @@ export function createGeminiLiveConversation(
 ) {
   const [state, setState] = createStore<LiveState & { ended: boolean }>({
     step: "starting",
-    muted: false,
+    muted: deps.startMuted === true,
     error: null,
     levels: quietLevels(),
     ended: false,
@@ -301,6 +313,8 @@ export function createGeminiLiveConversation(
     agentName: deps.agentName,
     keepWords: deps.keepWords,
     end: deps.end,
+    startMuted: deps.startMuted === true,
+    restart: (start) => restartLiveCall(deps, { disposed: () => disposed, muted: session.muted, start }),
   });
 
   function applyMute(next: boolean): void {

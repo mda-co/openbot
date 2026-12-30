@@ -97,6 +97,8 @@ export const messages = {
   "composer.voice.startFailed": "Ses kaydı OpenBot tarafından başlatılamadı.",
   "composer.voice.microphoneUnavailable":
     "OpenBot mikrofonu açamadı. Mikrofonu kullanan diğer uygulamaları kapatın, bağlı olduğundan ve sistem ayarlarında izin verildiğinden emin olun, sonra tekrar deneyin.",
+  "composer.voice.microphoneDidNotStart":
+    "Mikrofon başlamadı. Mikrofonu kullanan veya bu bilgisayarın sesini değiştiren diğer uygulamaları kapatın, sonra tekrar deneyin.",
   "composer.voice.transcribeFailed": "OpenBot bu kaydı metne dökemedi.",
   "composer.reply.toYou": "Mesajınız yanıtlanıyor",
   "composer.reply.toAgent": "Ajanı yanıtlıyorsunuz",
@@ -143,6 +145,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "Dikte varsayılan olarak İngilizceyi ve seçtiğiniz dili yükler. 65 dil arasından küçük paketini ({size}) yüklemek için başka bir dil seçin veya diğer diller için daha büyük bir modele geçin.",
   "composer.voice.languageNotice.action": "Başka bir dil konuşuyorum",
+  "composer.voice.liveLanguageNotice":
+    "Canlı ses sözlerinizi yanlış dilde yazdıysa konuştuğunuz dili seçin. Sonraki aramanız bu dili bekler.",
   "composer.voice.gptLiveNotice":
     "Bu sesli konuşma bu bilgisayarın sesini kullanıyor. GPT canlı ses, ChatGPT oturumunla seninle gerçek zamanlı konuşabilir. Bu durumda sesin, isteklerin ve ajanın yanıtları OpenAI'ye gider.",
   "composer.voice.gptLiveNotice.server":

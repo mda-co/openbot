@@ -207,6 +207,8 @@ export const messages = {
   "status.agent.meetStepOpen": "De vergadering wordt geopend.",
   "status.agent.meetStepName": "De gastnaam {guest} wordt ingevuld.",
   "status.agent.meetStepRequest": "Toegang tot Google Meet wordt gevraagd als {guest}.",
+  "status.agent.meetRefused":
+    "Google Meet heeft de gast geweigerd zonder een reden te geven. Selecteer ‘Reconnect’ om het opnieuw te proberen.",
   "status.agent.meetNotStarted": "Het Google Meet-gesprek is niet gestart. Probeer het over een paar minuten opnieuw.",
   "status.agent.meetStoppedAt": "Google Meet is gestopt bij deze stap: {detail}",
   "status.agent.meetStoppedWaiting": "Google Meet is gestopt terwijl {guest} wachtte om deel te nemen.",

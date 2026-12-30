@@ -89,6 +89,8 @@ export const messages = {
   "composer.voice.startFailed": "OpenBot לא הצליח להתחיל הקלטת קול.",
   "composer.voice.microphoneUnavailable":
     "OpenBot לא הצליח לפתוח את המיקרופון. יש לסגור אפליקציות אחרות שמשתמשות בו, לוודא שהוא מחובר ומותר בהגדרות המערכת, ולנסות שוב.",
+  "composer.voice.microphoneDidNotStart":
+    "המיקרופון לא הופעל. יש לסגור אפליקציות אחרות שמשתמשות במיקרופון או משנות את הצליל של המחשב הזה, ולנסות שוב.",
   "composer.voice.transcribeFailed": "OpenBot לא הצליח לתמלל את ההקלטה הזו.",
   "composer.reply.toYou": "משיב להודעה שלך",
   "composer.reply.toAgent": "משיב לסוכן",
@@ -134,6 +136,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "ההכתבה מתקינה אנגלית ואת השפה שבחרת כברירת מחדל. בחר שפה נוספת כדי להתקין את החבילה הקטנה שלה ({size}) מתוך 65 שפות, או עבור למודל גדול יותר לשפות אחרות.",
   "composer.voice.languageNotice.action": "שפה אחרת",
+  "composer.voice.liveLanguageNotice":
+    "אם הקול החי כתב את המילים שלך בשפה הלא נכונה, יש לבחור את השפה שבה מדברים. השיחה הבאה תצפה לה.",
   "composer.voice.gptLiveNotice":
     "השיחה הקולית הזו משתמשת בקול של המחשב הזה. הקול החי של GPT יכול לדבר איתך בזמן אמת עם ההתחברות שלך ל-ChatGPT. הקול שלך, הבקשות שלך והתשובות של הסוכן נשלחים אז ל-OpenAI.",
   "composer.voice.gptLiveNotice.server":

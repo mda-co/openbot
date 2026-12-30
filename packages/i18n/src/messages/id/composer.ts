@@ -96,6 +96,8 @@ export const messages = {
   "composer.voice.startFailed": "OpenBot tidak dapat memulai rekaman suara.",
   "composer.voice.microphoneUnavailable":
     "OpenBot tidak dapat mengakses mikrofon. Tutup aplikasi lain yang menggunakannya, pastikan mikrofon terhubung dan diizinkan di pengaturan sistem, lalu coba lagi.",
+  "composer.voice.microphoneDidNotStart":
+    "Mikrofon tidak mulai. Tutup aplikasi lain yang menggunakan mikrofon atau mengubah suara komputer ini, lalu coba lagi.",
   "composer.voice.transcribeFailed": "OpenBot tidak dapat mentranskripsikan rekaman ini.",
   "composer.reply.toYou": "Membalas pesan Anda",
   "composer.reply.toAgent": "Membalas Agen",
@@ -142,6 +144,8 @@ export const messages = {
   "composer.voice.languageNotice":
     "Dikte memasang bahasa Inggris dan bahasa pilihan Anda secara default. Pilih bahasa lain untuk memasang paket kecilnya ({size}) dari 65 bahasa, atau beralih ke model yang lebih besar untuk bahasa lainnya.",
   "composer.voice.languageNotice.action": "Saya menggunakan bahasa lain",
+  "composer.voice.liveLanguageNotice":
+    "Jika suara langsung menulis ucapan Anda dalam bahasa yang salah, pilih bahasa yang Anda gunakan. Panggilan berikutnya akan memperkirakan bahasa itu.",
   "composer.voice.gptLiveNotice":
     "Percakapan suara ini menggunakan suara komputer ini. Suara langsung GPT dapat berbicara dengan Anda secara langsung melalui akun ChatGPT Anda. Suara, permintaan Anda, dan balasan agen kemudian dikirim ke OpenAI.",
   "composer.voice.gptLiveNotice.server":

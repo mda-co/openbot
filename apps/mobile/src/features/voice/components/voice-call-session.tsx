@@ -28,6 +28,7 @@ import type { MobileAgent } from "@/features/workspace/model/workspace-types";
 import { currentText } from "@/shared/lib/text";
 import { useAppForeground } from "@/shared/lib/use-app-foreground";
 import { geminiLivePort } from "../model/gemini-live-port";
+import { offerLiveVoiceLanguage } from "../model/live-voice-language-notice";
 import { replyVoiceReady } from "../model/reply-voice";
 import { replyVoiceMissingText, showReplyVoiceMissing } from "../model/reply-voice-missing";
 import { spokenLanguages } from "../model/spoken-languages";
@@ -284,6 +285,8 @@ function GptVoiceCall({ request, online, source }: RunnerProps) {
   const { serverId, id: agentId } = request.target;
   const keepWords = useKeepWords(serverId, agentId);
   const onPhoneVoice = usePhoneVoiceInstead(request);
+  const car = useCarPlayConnected();
+  const languages = () => spokenLanguages(takesDictationLanguage(recognition));
   const chat = useCallChat(serverId, agentId);
   const live = useGptLiveConversation({
     active: true,
@@ -298,17 +301,17 @@ function GptVoiceCall({ request, online, source }: RunnerProps) {
     voice,
     model,
     serverId,
-    startSession: (input) =>
-      workspace().startLiveVoice(
-        { ...input, languages: spokenLanguages(takesDictationLanguage(recognition)) },
-        serverId,
-      ),
+    startSession: (input) => workspace().startLiveVoice({ ...input, languages: languages() }, serverId),
     stopSession: (sessionId) => workspace().stopLiveVoice(sessionId, serverId),
     chat,
     hostKeepsWords: () => workspace().hostKeepsLiveVoiceWords(serverId),
     keepWords,
     canOpenProviders: () => !request.owner && workspace().canManageProviders(serverId),
     onPhoneVoice,
+    onHeardCallEnd: () => {
+      if (request.owner || car || request.audio === "watch" || !workspace().canGiveLiveVoiceLanguages(serverId)) return;
+      if (languages().length === 0) offerLiveVoiceLanguage();
+    },
   });
   useCallLifecycle(request, live, source.display);
   return null;
@@ -321,7 +324,12 @@ function GeminiVoiceCall({ request, online, source }: RunnerProps) {
   const { serverId, id: agentId } = request.target;
   const keepWords = useKeepWords(serverId, agentId);
   const onPhoneVoice = usePhoneVoiceInstead(request);
-  const [port] = useState(() => geminiLivePort(serverId, workspace));
+  const recognition = useActiveRecognition();
+  const usesDictationLanguage = useRef(false);
+  usesDictationLanguage.current = takesDictationLanguage(recognition);
+  const [port] = useState(() =>
+    geminiLivePort(serverId, workspace, () => spokenLanguages(usesDictationLanguage.current)),
+  );
   const live = useGeminiLiveConversation({
     online,
     foreground,

@@ -224,6 +224,8 @@ export const messages = {
   "status.agent.meetStepOpen": "Otwieranie spotkania.",
   "status.agent.meetStepName": "Wpisywanie nazwy gościa {guest}.",
   "status.agent.meetStepRequest": "Wysyłanie prośby o dostęp do Google Meet jako {guest}.",
+  "status.agent.meetRefused":
+    "Google Meet odrzucił gościa i nie podał powodu. Wybierz „Reconnect”, aby spróbować ponownie.",
   "status.agent.meetNotStarted": "Rozmowa Google Meet się nie rozpoczęła. Spróbuj ponownie za kilka minut.",
   "status.agent.meetStoppedAt": "Połączenie z Google Meet zatrzymało się na tym etapie: {detail}",
   "status.agent.meetStoppedWaiting":
