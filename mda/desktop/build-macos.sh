@@ -41,6 +41,8 @@ for cmd in curl shasum ditto python3 codesign xattr; do
 done
 
 mkdir -p "$OUT_DIR" "$CACHE_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
+CACHE_DIR="$(cd "$CACHE_DIR" && pwd -P)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/openbot-mac-build.XXXXXX")"
 trap 'rm -rf -- "$WORK"' EXIT
 
@@ -106,7 +108,7 @@ PLIST="$APP/Contents/Info.plist"
 mv "$APP" "$WORK/OpenBot MDA.app"
 APP="$WORK/OpenBot MDA.app"
 xattr -cr "$APP"
-codesign --force --deep --sign - --timestamp=none "$APP" >/dev/null
+codesign --force --deep --sign - "$APP" >/dev/null
 codesign --verify --deep --strict --verbose=2 "$APP"
 
 STAGE="$WORK/OpenBot-MDA-${VERSION}-macOS-${ARCH}"

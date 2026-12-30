@@ -37,6 +37,8 @@ for cmd in curl sha256sum jq bash python3 mksquashfs; do
 done
 
 mkdir -p "$OUT_DIR" "$CACHE_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
+CACHE_DIR="$(cd "$CACHE_DIR" && pwd -P)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/openbot-desktop-build.XXXXXX")"
 trap 'rm -rf -- "$WORK"' EXIT
 

@@ -19,6 +19,8 @@ if (-not $CacheDir) {
   $CacheDir = Join-Path $env:TEMP "openbot-mda-cache"
 }
 New-Item -ItemType Directory -Force -Path $OutDir, $CacheDir | Out-Null
+$OutDir = (Resolve-Path $OutDir).Path
+$CacheDir = (Resolve-Path $CacheDir).Path
 
 $DefaultsPath = Join-Path $ScriptDir "defaults.json"
 $Defaults = Get-Content $DefaultsPath -Raw | ConvertFrom-Json
