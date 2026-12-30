@@ -299,7 +299,6 @@ import {
 } from "@/features/voice/model/voice-call";
 import { useWatchAwake } from "@/features/watch/model/watch-awake";
 import { WatchSync } from "@/features/watch/watch-sync";
-import { WatchVoiceSync } from "@/features/watch/watch-voice-sync";
 import { flushWidgets, WidgetSync } from "@/features/widgets/widget-sync";
 import { nativeTeamTransportAvailable } from "@/features/workspace/components/native-team-transport";
 import { OwnerTransferPrompts } from "@/features/workspace/components/owner-transfer-prompts";
@@ -4246,7 +4245,6 @@ export function MobileWorkspaceProvider({ children }: PropsWithChildren) {
             capabilities={serverCapabilities.current}
             teamApi={teamApi}
           />
-          <WatchVoiceSync />
           <CarPlaySync
             servers={orderedServers}
             serversReady={serverDirectoryState === "ready"}
