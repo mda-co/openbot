@@ -28,6 +28,7 @@ import { currentText, useText } from "@/shared/lib/text";
 import { endWatchVoice, sendWatchVoice, setWatchVoiceHandler, watchVoiceSupported } from "./watch-native";
 
 const READY_LIMIT_MS = 15_000;
+const CHANNEL_RETRY_MS = 500;
 
 type StartRequest = Extract<WatchVoiceRequest, { type: "start" }>;
 
@@ -150,19 +151,22 @@ function useChannelKnown(id: string | null, serverId: string, connected: boolean
     () => channelStore.get(serverId),
   );
   const found = state.channels.some((channel) => channel.id === id);
-  const reads = id !== null && !found && connected && state.supported;
   const [read, setRead] = useState(false);
+  const reads = id !== null && !found && !read && connected && state.supported;
   useEffect(() => {
     if (!reads) return;
     let cancelled = false;
-    channelStore.refresh(serverId).then(
-      () => {
-        if (!cancelled) setRead(true);
-      },
-      () => undefined,
-    );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const readList = async () => {
+      const fresh = await channelStore.readFreshList(serverId);
+      if (cancelled) return;
+      if (fresh) setRead(true);
+      else timer = setTimeout(() => void readList(), CHANNEL_RETRY_MS);
+    };
+    void readList();
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [reads, channelStore, serverId]);
   return found || read;
