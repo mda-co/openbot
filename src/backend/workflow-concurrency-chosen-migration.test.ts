@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import { migration as chosenMigration } from "./migrations/0088-workflow-concurrency-chosen";
+import { migration as chosenMigration } from "./migrations/0094-workflow-concurrency-chosen";
 import { LATEST_SCHEMA_VERSION, migrateOpenBotDatabase, NewerDatabaseError } from "./openbot-database-schema";
 
 const PREVIOUS = chosenMigration.version - 1;

@@ -188,16 +188,19 @@ export const OptionIcons: Story = {
   },
 };
 
+export const MultiSelectWithLimit: Story = {
+  args: {
+    questions: multiSelectQuestion.map((question) => ({ ...question, detail: "Choose up to 2.", maxChoices: 2 })),
+    initialPicks: { checks: ["Unit tests", "Type check"] },
+  },
+};
+
 export const MultiSelect: Story = {
   args: { questions: multiSelectQuestion },
 };
 
 export const SecretAnswer: Story = {
   args: { questions: secretQuestion },
-};
-
-export const Sending: Story = {
-  args: { pending: true },
 };
 
 export const Empty: Story = {
@@ -229,6 +232,17 @@ export const PersistedAnswered: Story = {
   },
 };
 
+export const PersistedAnsweredByTeammate: Story = {
+  args: {
+    questions: multiSelectQuestion,
+    resolution: {
+      status: "answered",
+      answeredBy: "Lead",
+      responses: { checks: { status: "answered", answers: ["Unit tests"] } },
+    },
+  },
+};
+
 export const PersistedMultiSelect: Story = {
   args: {
     questions: multiSelectQuestion,
@@ -241,6 +255,22 @@ export const PersistedMultiSelect: Story = {
 
 export const PersistedCancelled: Story = {
   args: { questions: multipleQuestions, resolution: { status: "cancelled" } },
+};
+
+export const PersistedClosedByMessage: Story = {
+  args: { questions: multipleQuestions, resolution: { status: "cancelled", closedBy: "message" } },
+};
+
+export const PersistedUnsentAnswers: Story = {
+  args: {
+    questions: multipleQuestions,
+    resolution: { status: "cancelled" },
+    drafts: Object.fromEntries(
+      multipleQuestions
+        .slice(0, 2)
+        .map((question) => [question.id, "Use the staging server first, then tell the team."]),
+    ),
+  },
 };
 
 export const PersistedExpired: Story = {
@@ -302,8 +332,4 @@ export const PersistedLongAnswerNarrow: Story = {
       </div>
     ),
   ],
-};
-
-export const PreviewOnly: Story = {
-  args: { readOnly: true },
 };

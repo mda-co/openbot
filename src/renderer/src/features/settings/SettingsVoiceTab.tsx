@@ -2,9 +2,9 @@ import {
   AUTOMATIC_VOICE_LANGUAGE,
   CODEX_LIVE_VOICES,
   type CodexLiveVoice,
+  chosenSpeechVoice,
   cloudSpeechModel,
   type DictationKeyProvider,
-  ELEVENLABS_SPEECH_VOICES,
   ELEVENLABS_VOICE_MODEL_ID,
   GEMINI_LIVE_PROVIDER_NAME,
   isElevenLabsSpeechVoice,
@@ -13,10 +13,10 @@ import {
   isVoiceTurnPause,
   isXaiSpeechVoice,
   LOCAL_SERVER_ID,
-  modelLanguage,
+  type LocalVoiceModelId,
+  localVoiceModelBytes,
   SPEECH_MODEL,
   SPEECH_MODEL_ID,
-  SPEECH_VOICES,
   type SpeechKeyProvider,
   type SpeechModelId,
   VOICE_KEY_PROVIDER_NAMES,
@@ -25,13 +25,10 @@ import {
   VOICE_TURN_PAUSES,
   type VoiceLanguage,
   type VoiceModelId,
-  type VoiceModelInfo,
-  WHISPER_LANGUAGES,
-  whisperModelBytes,
-  XAI_SPEECH_VOICES,
 } from "@openbot/contracts/ipc";
-import { shortVoiceServerModel, voiceServerHost } from "@openbot/contracts/voice-server";
-import type { AppTextKey } from "@openbot/i18n";
+import { tinyAsrBytesForLanguages } from "@openbot/contracts/tinyasr-models";
+import { serverAddressHost, shortVoiceServerModel } from "@openbot/contracts/voice-server";
+import { LANGUAGE_NAMES } from "@openbot/i18n";
 import {
   Button,
   buttonVariants,
@@ -60,9 +57,11 @@ import { createMemo, createSignal, createStore, Show } from "solid-js";
 import { setVoiceTalkKey, useVoiceTalkKey } from "../conversation/voice-talk-key";
 import type { CodexLiveAccess } from "../speech/codex-live-access";
 import { type LiveVoiceAccountChoice, LiveVoiceAccountRow } from "./LiveVoiceAccountRow";
+import { LiveVoiceModelRow } from "./LiveVoiceModelRow";
 import { MeetModelSetting } from "./MeetModelSetting";
 import { SpeechSettingsRows } from "./SpeechSettingsRows";
 import type { SettingsVoiceStore } from "./settings-voice-store";
+import { VoiceLanguageRow } from "./VoiceLanguageRow";
 import { VoiceLanguagesDialog } from "./VoiceLanguagesDialog";
 import { ChoiceSegments, type ModelState, VoiceModelCard, VoiceModelSheet } from "./VoiceModelPicker";
 import { type ModelDownload, ModelDownloadToasts, VoiceKeyRow } from "./VoiceModelRow";
@@ -70,37 +69,14 @@ import { VoiceServerDialog } from "./VoiceServerDialog";
 import {
   type CatalogModel,
   defaultPreferredLanguages,
+  FIXED_LANGUAGE,
   listenModel,
   type ModelKind,
+  parakeetLanguageModel,
   SPEAK_MODELS,
-  VOICE_LANGUAGE_NAME,
+  SPEECH_VOICE_OPTIONS,
+  shownVoiceLanguage,
 } from "./voice-model-catalog";
-
-const VOICE_OPTIONS: Record<"local" | SpeechKeyProvider, string[]> = {
-  local: [...SPEECH_VOICES],
-  elevenlabs: [...ELEVENLABS_SPEECH_VOICES],
-  xai: [...XAI_SPEECH_VOICES],
-};
-
-const FIXED_LANGUAGE: Partial<Record<VoiceModelInfo["id"], { language: VoiceLanguage; description: AppTextKey }>> = {
-  "parakeet-ultra": { language: AUTOMATIC_VOICE_LANGUAGE, description: "settings.voice.language.findsItself" },
-  "qwen3-asr-0.6b": { language: AUTOMATIC_VOICE_LANGUAGE, description: "settings.voice.language.findsItself" },
-  "sense-voice-small": { language: AUTOMATIC_VOICE_LANGUAGE, description: "settings.voice.language.findsItself" },
-  "zipformer-thai": { language: "th", description: "settings.voice.language.thaiOnly" },
-  "lomasub-open": { language: "th", description: "settings.voice.language.lomasubThaiOnly" },
-  "parakeet-unified-en-0.6b": { language: "en", description: "settings.voice.language.parakeetUnifiedEnglishOnly" },
-  "bark-3.0-plus": { language: "en", description: "settings.voice.language.englishOnly" },
-};
-
-function flagFor(language: VoiceLanguage): string {
-  if (language === AUTOMATIC_VOICE_LANGUAGE) return "🌐";
-  try {
-    const region = new Intl.Locale(language === "jw" ? "jv" : language).maximize().region;
-    if (region && /^[A-Z]{2}$/u.test(region))
-      return String.fromCodePoint(...[...region].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
-  } catch {}
-  return "🌐";
-}
 
 type LiveVoiceChoice = CodexLiveVoice | "automatic";
 
@@ -247,12 +223,32 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
         (props.store.state.statuses[model.id]?.phase ?? "missing") !== "missing",
     ),
   );
-  const listenModels = createMemo(() => shownModels().map(listenModel));
-  const preferredLanguages = createMemo(
-    () => settings()?.preferredLanguages ?? defaultPreferredLanguages([format.locale, ...navigator.languages]),
-  );
   const server = () => props.store.state.server;
   const serverDictates = () => server()?.routes.dictation === true;
+  const tinyAsrActive = () => !serverDictates() && settings()?.modelId === "tinyasr";
+  const tinyAsrDefaultLanguages = createMemo(() => defaultPreferredLanguages(["en", format.locale]));
+  const preferredLanguages = createMemo(() => {
+    const saved = settings()?.preferredLanguages;
+    if (saved) return saved;
+    return tinyAsrActive()
+      ? tinyAsrDefaultLanguages()
+      : defaultPreferredLanguages([format.locale, ...navigator.languages]);
+  });
+  const tinyAsrLanguages = createMemo(() => {
+    const saved = settings();
+    const base = saved?.preferredLanguages ?? tinyAsrDefaultLanguages();
+    const language = saved?.language;
+    return ["en", ...base, ...(language && language !== AUTOMATIC_VOICE_LANGUAGE ? [language] : [])];
+  });
+  const listenModels = createMemo(() =>
+    shownModels().map((model) => {
+      const entry = listenModel(model);
+      return model.id === "tinyasr"
+        ? { ...entry, bytes: tinyAsrBytesForLanguages(tinyAsrLanguages(), { explicitLanguage: settings()?.language }) }
+        : entry;
+    }),
+  );
+  const chosenLanguages = () => (!tinyAsrActive() && props.store.languagesAreAutomatic() ? [] : preferredLanguages());
   const serverSpeaks = () => server()?.routes.speech === true;
   const serverSpeakNote = () => {
     if (!serverSpeaks()) return undefined;
@@ -265,44 +261,55 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
     return model && !model.supportsLanguage && !serverDictates() ? FIXED_LANGUAGE[model.id] : undefined;
   };
   const parakeetFindsLanguage = () => !serverDictates() && settings()?.modelId === "parakeet-tdt-0.6b-v3";
+  const parakeetHearsEnglish = () => !serverDictates() && settings()?.modelId === "parakeet-unified-en-0.6b";
+  const languageChoosesModel = () => parakeetFindsLanguage() || parakeetHearsEnglish();
+  const modelSize = (id: LocalVoiceModelId) => format.fileSize(localVoiceModelBytes(id));
+  const thaiModelSize = () => {
+    const languages = settings()?.preferredLanguages ?? tinyAsrDefaultLanguages();
+    return format.fileSize(tinyAsrBytesForLanguages([...languages, "th"], { explicitLanguage: "th" }));
+  };
   const modelLanguages = createMemo(() => (serverDictates() ? undefined : activeModel()?.languages));
   const shownLanguage = (): VoiceLanguage | null => {
-    if (parakeetFindsLanguage()) return AUTOMATIC_VOICE_LANGUAGE;
-    const fixed = fixedLanguage();
-    if (fixed) return fixed.language;
-    const model = activeModel();
-    const saved = settings()?.language;
-    if (!saved) return null;
-    return model && !serverDictates() ? modelLanguage(model, saved) : saved;
+    const saved = settings();
+    return saved ? shownVoiceLanguage(saved, serverDictates()) : null;
   };
   const languageDescription = (): string => {
     if (parakeetFindsLanguage())
-      return t("settings.voice.language.parakeetChoose", { size: format.fileSize(whisperModelBytes()) });
+      return t("settings.voice.language.parakeetChoose", {
+        englishSize: modelSize("parakeet-unified-en-0.6b"),
+        thaiSize: thaiModelSize(),
+        chineseSize: modelSize("qwen3-asr-0.6b"),
+        size: modelSize("whisper-turbo"),
+      });
+    if (parakeetHearsEnglish())
+      return t("settings.voice.language.parakeetEnglish", {
+        automaticSize: modelSize("parakeet-tdt-0.6b-v3"),
+        thaiSize: thaiModelSize(),
+        chineseSize: modelSize("qwen3-asr-0.6b"),
+        size: modelSize("whisper-turbo"),
+      });
     const fixed = fixedLanguage();
-    if (fixed) return t(fixed.description);
-    return t(modelLanguages() ? "settings.voice.language.modelLanguages" : "settings.voice.language.description");
+    if (fixed?.description) return t(fixed.description);
+    const automatic = serverDictates() || activeModel()?.supportsAutomaticLanguage;
+    return t(
+      modelLanguages() && !automatic ? "settings.voice.language.modelLanguages" : "settings.voice.language.description",
+    );
   };
+  const allowAutomaticLanguage = () => serverDictates() || Boolean(activeModel()?.supportsAutomaticLanguage);
+  const canBeAutomatic = () => !tinyAsrActive() && props.store.canBeAutomatic();
   const languageLocked = () =>
-    !settings() || (!serverDictates() && activeModel()?.supportsLanguage === false && !parakeetFindsLanguage());
+    !settings() || (!serverDictates() && activeModel()?.supportsLanguage === false && !languageChoosesModel());
   const chooseLanguage = (language: VoiceLanguage) => {
-    if (parakeetFindsLanguage()) props.store.useModelForLanguage("whisper-turbo", language);
+    if (languageChoosesModel()) props.store.useModelForLanguage(parakeetLanguageModel(language), language);
     else props.store.setLanguage(language);
   };
-  const languageName = (language: VoiceLanguage) =>
-    language === AUTOMATIC_VOICE_LANGUAGE ? t("settings.voice.language.automatic") : t(VOICE_LANGUAGE_NAME[language]);
-  const languageOptions = createMemo((): VoiceLanguage[] => {
-    const collator = new Intl.Collator(format.locale);
-    const own = modelLanguages();
-    const languages = own ?? WHISPER_LANGUAGES;
-    const names = new Map(languages.map((language) => [language, languageName(language)]));
-    const sorted = [...languages].sort((left, right) =>
-      collator.compare(names.get(left) ?? left, names.get(right) ?? right),
-    );
-    return own ? sorted : [AUTOMATIC_VOICE_LANGUAGE, ...sorted];
-  });
-  const preferredText = () => format.list(preferredLanguages().map((language) => t(VOICE_LANGUAGE_NAME[language])));
+  const preferredText = () =>
+    chosenLanguages().length > 0
+      ? format.list(chosenLanguages().map((language) => t(LANGUAGE_NAMES[language])))
+      : t("settings.voice.language.automatic");
 
   const speech = () => props.store.state.speech;
+  const geminiLiveKeyKnown = () => Boolean(speech().settings?.geminiLive) && props.store.state.geminiLiveKey !== null;
   const elevenLabsKeySaved = () => props.store.state.statuses[ELEVENLABS_VOICE_MODEL_ID]?.phase === "ready";
   const cloudProvider = (): DictationKeyProvider | undefined => {
     const model = activeModel();
@@ -334,10 +341,8 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
       needsKey: false,
     };
   };
-  const activeListen = (): CatalogModel<VoiceModelId> | undefined => {
-    const model = activeModel();
-    return model ? listenModel(model) : undefined;
-  };
+  const activeListen = (): CatalogModel<VoiceModelId> | undefined =>
+    listenModels().find((model) => model.id === settings()?.modelId);
   const downloads = createMemo((): ModelDownload[] => {
     const local: ModelDownload[] = VOICE_MODELS.flatMap((model) => {
       const status = props.store.state.statuses[model.id];
@@ -400,14 +405,10 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
   };
   const activeSpeak = () => SPEAK_MODELS.find((model) => model.id === speechModel());
 
-  const voiceOptions = (): string[] => VOICE_OPTIONS[speechCloud()?.provider ?? "local"];
+  const voiceOptions = (): string[] => SPEECH_VOICE_OPTIONS[speechCloud()?.provider ?? "local"];
   const chosenVoice = (): string | null => {
     const saved = speech().settings;
-    if (!saved) return null;
-    const provider = speechCloud()?.provider;
-    if (provider === "elevenlabs") return saved.elevenLabsVoice;
-    if (provider === "xai") return saved.xaiVoice;
-    return saved.voice;
+    return saved && chosenSpeechVoice(saved);
   };
   const chooseVoice = (voice: string) => {
     if (voice === chosenVoice()) return;
@@ -442,16 +443,6 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
   const liveVoice = (): LiveVoiceChoice => speech().settings?.codexLiveVoice ?? "automatic";
   const liveVoiceName = (voice: LiveVoiceChoice) =>
     voice === "automatic" ? t("settings.voice.language.automatic") : voice.charAt(0).toUpperCase() + voice.slice(1);
-
-  const LanguageLabel = (labelProps: { language: VoiceLanguage | undefined }) => (
-    <Show when={labelProps.language}>
-      {(language) => (
-        <>
-          <span aria-hidden="true">{flagFor(language())}</span> {languageName(language())}
-        </>
-      )}
-    </Show>
-  );
 
   return (
     <>
@@ -523,7 +514,13 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
           <Item data-settings-row="settings.voice.languages.title" class="settings-modal-row">
             <ItemContent>
               <ItemTitle>{t("settings.voice.languages.title")}</ItemTitle>
-              <ItemDescription>{t("settings.voice.languages.description")}</ItemDescription>
+              <ItemDescription>
+                {t(
+                  !serverDictates() && settings()?.modelId === "tinyasr"
+                    ? "settings.voice.languages.tinyasrDescription"
+                    : "settings.voice.languages.description",
+                )}
+              </ItemDescription>
             </ItemContent>
             <ItemActions>
               <span class="voice-languages-value">{preferredText()}</span>
@@ -543,34 +540,15 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
               </Button>
             </ItemActions>
           </Item>
-          <Item data-settings-row="settings.voice.language.section" class="settings-modal-row">
-            <ItemContent>
-              <ItemTitle>{t("settings.voice.language.section")}</ItemTitle>
-              <ItemDescription>{languageDescription()}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Select<VoiceLanguage>
-                class="settings-modal-select"
-                options={languageOptions()}
-                value={shownLanguage()}
-                onChange={(next) => next && next !== shownLanguage() && chooseLanguage(next)}
-                disabled={languageLocked()}
-                placement="bottom-end"
-                itemComponent={(selectProps) => (
-                  <SelectItem item={selectProps.item}>
-                    <LanguageLabel language={selectProps.item.rawValue} />
-                  </SelectItem>
-                )}
-              >
-                <SelectTrigger size="sm" aria-label={t("settings.voice.language.section")}>
-                  <SelectValue<VoiceLanguage>>
-                    {(state) => <LanguageLabel language={state.selectedOption()} />}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent mount={props.selectMount} />
-              </Select>
-            </ItemActions>
-          </Item>
+          <VoiceLanguageRow
+            value={shownLanguage()}
+            languages={modelLanguages()}
+            allowAutomatic={allowAutomaticLanguage()}
+            description={languageDescription()}
+            disabled={languageLocked()}
+            mount={props.selectMount}
+            onChoose={chooseLanguage}
+          />
           <Show when={cloudProvider()} keyed>
             {(provider) => (
               <VoiceKeyRow
@@ -636,6 +614,14 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
 
       <SettingsSection title={t("settings.voice.talk.section")}>
         <ItemGroup class="settings-modal-card">
+          <SwitchField
+            data-settings-row="settings.voice.smartTurn.title"
+            checked={speech().settings?.smartTurn ?? false}
+            disabled={!speech().settings}
+            onChange={props.store.setSmartTurn}
+            label={t("settings.voice.smartTurn.title")}
+            description={t("settings.voice.smartTurn.description")}
+          />
           <Item data-settings-row="settings.voice.pause.title" class="settings-modal-row voice-pause-row">
             <ItemContent>
               <ItemTitle>{t("settings.voice.pause.title")}</ItemTitle>
@@ -718,6 +704,12 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
                 </Select>
               </ItemActions>
             </Item>
+            <LiveVoiceModelRow
+              model={speech().settings?.codexLiveModel ?? null}
+              disabled={!speech().settings?.codexLive}
+              selectMount={props.selectMount}
+              onChange={props.store.setCodexLiveModel}
+            />
             <Show when={props.liveVoiceAccount}>
               {(choice) => (
                 <LiveVoiceAccountRow
@@ -736,10 +728,10 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
             label={t("settings.voice.geminiLive.title")}
             description={t("settings.voice.geminiLive.description")}
           />
-          <Show when={speech().settings?.geminiLive}>
+          <Show when={geminiLiveKeyKnown()}>
             <VoiceKeyRow
               providerName={GEMINI_LIVE_PROVIDER_NAME}
-              saved={props.store.state.geminiLiveKey}
+              saved={props.store.state.geminiLiveKey === true}
               onSave={(key) => props.store.saveGeminiLiveKey(key)}
               onRemove={() => void props.store.removeGeminiLiveKey()}
             />
@@ -777,7 +769,7 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
             {(saved) => (
               <Item class="settings-modal-row">
                 <ItemContent>
-                  <ItemTitle>{voiceServerHost(saved().address)}</ItemTitle>
+                  <ItemTitle>{serverAddressHost(saved().address)}</ItemTitle>
                   <Show when={!serverDictates() && !serverSpeaks()}>
                     <ItemDescription>{t("settings.voice.server.notInUse")}</ItemDescription>
                   </Show>
@@ -864,7 +856,8 @@ export function SettingsVoiceTab(props: SettingsVoiceTabProps) {
       </Show>
       <Show when={panel.languages}>
         <VoiceLanguagesDialog
-          chosen={preferredLanguages()}
+          chosen={chosenLanguages()}
+          canBeAutomatic={canBeAutomatic()}
           onChange={(languages) => props.store.setPreferredLanguages(languages)}
           onClose={() =>
             setPanel((current) => {

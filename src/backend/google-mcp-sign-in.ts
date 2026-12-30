@@ -20,7 +20,7 @@ function scopeNames(scope: string): string[] {
   return scope.split(/\s+/).filter(Boolean);
 }
 
-function scopesWithin(scope: string, allowed: string): string {
+export function scopesWithin(scope: string, allowed: string): string {
   const permitted = new Set(scopeNames(allowed));
   return scopeNames(scope)
     .filter((name) => permitted.has(name))
@@ -107,6 +107,8 @@ export function withGoogleTokenBroker(
   };
 }
 
+export class GoogleBrokerRefused extends Error {}
+
 async function brokerToken(
   google: GoogleSignIn,
   request: GoogleOAuthTokenRequest,
@@ -122,8 +124,8 @@ async function brokerToken(
     refusal = await brokerRefusal(response);
   }
   google.usage.sync(account, usage.day, response.headers);
-  if (refusal === "monthly_limit") throw new Error(sourceText("error.backend.googleAppsMonthlyLimit"));
-  if (refusal !== null) throw new Error(sourceText("error.backend.googleSignInUnavailable"));
+  if (refusal === "monthly_limit") throw new GoogleBrokerRefused(sourceText("error.backend.googleAppsMonthlyLimit"));
+  if (refusal !== null) throw new GoogleBrokerRefused(sourceText("error.backend.googleSignInUnavailable"));
   return response;
 }
 
