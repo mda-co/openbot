@@ -17,16 +17,21 @@ def main() -> int:
 
     dist = pathlib.Path(args.dist)
     assets = {}
-    targets = {
+    required = {
         "linux-x86_64": f"OpenBot-MDA-{args.version}-x86_64.AppImage",
         "windows-x64": f"OpenBot-MDA-{args.version}-x64-Setup.exe",
+    }
+    optional = {
         "macos-arm64": f"OpenBot-MDA-{args.version}-macOS-arm64.zip",
         "macos-x64": f"OpenBot-MDA-{args.version}-macOS-x64.zip",
     }
+    targets = {**required, **optional}
     for target, name in targets.items():
         path = dist / name
         if not path.is_file():
-            raise SystemExit(f"missing expected asset: {path}")
+            if target in required:
+                raise SystemExit(f"missing expected asset: {path}")
+            continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         sidecar = dist / f"{name}.sha256"
         if sidecar.is_file():
@@ -44,6 +49,7 @@ def main() -> int:
         "version": args.version,
         "tag": args.tag,
         "assets": assets,
+        "missing": [target for target in optional if target not in assets],
     }
     output = dist / "manifest.json"
     output.write_text(json.dumps(manifest, indent=2) + "\n")
