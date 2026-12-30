@@ -288,6 +288,7 @@ function createController({
   let exiting = false;
   let offline = false;
   let muted = false;
+  let mutedByUser = false;
   let session: Session | null = null;
   let closeTimer: ReturnType<typeof setTimeout> | null = null;
   let startedAt = 0;
@@ -341,7 +342,8 @@ function createController({
       transcript: (_role, text) => update({ caption: gptLiveCaption(text) }),
       muted(next) {
         muted = next;
-        update({ muted: next });
+        if (!next) resetFailures();
+        update({ muted: next, ...(next ? {} : { error: null }) });
       },
       failed(error) {
         muted = true;
@@ -380,6 +382,7 @@ function createController({
       agentName: () => input().agentName,
       keepWords: (words) => input().keepWords(words),
       end,
+      startMuted: mutedByUser,
     });
     session = own.session;
     session.start();
@@ -435,8 +438,8 @@ function createController({
         return;
       }
       offline = false;
-      muted = false;
-      update({ phase: "starting", muted: false, error: null });
+      muted = mutedByUser;
+      update({ phase: "starting", muted, error: null });
       openSession();
     },
     start(): void {
@@ -445,6 +448,7 @@ function createController({
       exiting = false;
       offline = false;
       muted = false;
+      mutedByUser = false;
       startedAt = performance.now();
       setState(() => ({ ...CLOSED, open: true }));
       void haptics.impact("light");
@@ -461,7 +465,8 @@ function createController({
     toggleMute(): void {
       if (!open || exiting || offline) return;
       void haptics.selection();
-      session?.setMuted(!muted);
+      mutedByUser = !muted;
+      session?.setMuted(mutedByUser);
     },
     interrupt(): void {
       if (!open || exiting) return;

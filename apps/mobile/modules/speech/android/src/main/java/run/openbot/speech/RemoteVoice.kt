@@ -25,6 +25,7 @@ object RemoteVoice {
   private var sentSamples = 0
   private var playedSamples = 0
   private var speedPercent = 100
+  private var liveOwner: Any? = null
 
   @Volatile var routed = false
     private set
@@ -48,7 +49,7 @@ object RemoteVoice {
       device = next
       newGeneration()
       next.flush(number)
-      next.speed(speedPercent)
+      next.speed(if (liveOwner != null) 100 else speedPercent)
       next.listen(consumer != null)
     }
   }
@@ -115,6 +116,21 @@ object RemoteVoice {
   fun speed(value: Float) {
     synchronized(lock) {
       speedPercent = Math.round(value * 100)
+      if (liveOwner == null) device?.speed(speedPercent)
+    }
+  }
+
+  fun startLive(owner: Any) {
+    synchronized(lock) {
+      liveOwner = owner
+      device?.speed(100)
+    }
+  }
+
+  fun stopLive(owner: Any) {
+    synchronized(lock) {
+      if (liveOwner !== owner) return
+      liveOwner = null
       device?.speed(speedPercent)
     }
   }

@@ -75,15 +75,24 @@ function WatchVoiceLink(): ReactNode {
   const [call, setCall] = useState<StartRequest | null>(null);
   const callRef = useRef(call);
 
-  const finish = useCallback((error: string | null) => {
+  const forget = useCallback((): StartRequest | null => {
     const current = callRef.current;
-    if (!current) return;
+    if (!current) return null;
     callRef.current = null;
     setCall(null);
-    sendWatchVoice({ type: "ended", call: current.call, error });
-    endWatchVoice();
     endWatchWake();
+    return current;
   }, []);
+
+  const finish = useCallback(
+    (error: string | null) => {
+      const current = forget();
+      if (!current) return;
+      sendWatchVoice({ type: "ended", call: current.call, error });
+      endWatchVoice();
+    },
+    [forget],
+  );
 
   useEffect(
     () =>
@@ -117,10 +126,10 @@ function WatchVoiceLink(): ReactNode {
         },
         closed() {
           endWatchCall();
-          finish(null);
+          forget();
         },
       }),
-    [finish],
+    [finish, forget],
   );
 
   useEffect(
@@ -202,18 +211,23 @@ function WatchCall({ call, finish }: { call: StartRequest; finish: (error: strin
       return;
     }
     let cancelled = false;
+    let checking = true;
     canUseSystemRecognizer().then(
       (granted) => {
         if (cancelled) return;
+        checking = false;
         if (granted) begin();
         else finish(currentText().t("mobile.watch.voice.phonePermission"));
       },
       () => {
-        if (!cancelled) finish(currentText().t("mobile.watch.error.failed"));
+        if (cancelled) return;
+        checking = false;
+        finish(currentText().t("mobile.watch.error.failed"));
       },
     );
     return () => {
       cancelled = true;
+      if (checking) startedRef.current = false;
     };
   }, [ready, kind, serverId, id, mode, access.viewOnly, recognition, dictationAvailable, actions, finish, t]);
 

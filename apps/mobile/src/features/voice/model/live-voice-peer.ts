@@ -1,7 +1,7 @@
 import type { MediaStream, MediaStreamTrack } from "react-native-webrtc";
 import { gptLiveLevel } from "@/features/chat/model/gpt-live-conversation";
 import { watchLive } from "@/features/watch/watch-native";
-import { getLiveVoiceWebRtc } from "./live-voice-webrtc";
+import { getLiveVoiceWebRtc, type LiveVoiceWebRtcModule } from "./live-voice-webrtc";
 
 const EVENTS_CHANNEL = "oai-events";
 
@@ -25,6 +25,24 @@ export async function phoneLivePeer(events: LiveVoicePeerEvents): Promise<LiveVo
   const webRtc = getLiveVoiceWebRtc();
   if (!webRtc) throw new Error("No WebRTC.");
   const microphone: MediaStream = await webRtc.mediaDevices.getUserMedia({ audio: true, video: false });
+  try {
+    return connectedPeer(webRtc, microphone, events);
+  } catch (error) {
+    stopMicrophone(microphone);
+    throw error;
+  }
+}
+
+function stopMicrophone(microphone: MediaStream): void {
+  for (const track of microphone.getTracks()) track.stop();
+  microphone.release();
+}
+
+function connectedPeer(
+  webRtc: LiveVoiceWebRtcModule,
+  microphone: MediaStream,
+  events: LiveVoicePeerEvents,
+): LiveVoicePeer {
   const connection = new webRtc.RTCPeerConnection();
   let reply: MediaStreamTrack | null = null;
   let audible = true;
@@ -69,8 +87,7 @@ export async function phoneLivePeer(events: LiveVoicePeerEvents): Promise<LiveVo
       closed = true;
       channel.close();
       connection.close();
-      for (const track of microphone.getTracks()) track.stop();
-      microphone.release();
+      stopMicrophone(microphone);
     },
   };
 }

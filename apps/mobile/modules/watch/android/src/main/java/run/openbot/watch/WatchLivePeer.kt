@@ -262,6 +262,7 @@ class WatchLivePeer(
 
   fun offer(done: (Result<String>) -> Unit) = run {
     offered = done
+    RemoteVoice.startLive(this)
     try {
       open()
     } catch (error: Throwable) {
@@ -307,6 +308,7 @@ class WatchLivePeer(
       module = null
       synchronized(replaced) { replaced.toList().also { replaced.clear() } }.forEach { it() }
       RemoteVoice.flush()
+      RemoteVoice.stopLive(this)
       state("closed")
       executor.shutdown()
     }

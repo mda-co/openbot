@@ -70,7 +70,7 @@ object WatchVoiceLink {
       waiting.clear()
       current.also { current = next }
     }
-    previous?.end(notify = true)
+    previous?.end(notify = false)
     HeadlessReact.watchConnected(application)
     next.start()
   }
@@ -114,7 +114,10 @@ object WatchVoiceLink {
   private fun ended(link: Link, notify: Boolean) {
     val last = synchronized(lock) {
       val last = current === link
-      if (last) current = null
+      if (last) {
+        current = null
+        waiting.clear()
+      }
       last
     }
     if (notify) synchronized(lock) { onClosed }?.invoke()
