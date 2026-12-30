@@ -88,7 +88,7 @@ final class RemoteReplyPlayer {
   }
 
   private static let chunk = 4_800
-  private static let lead = 3 * Int(RemoteVoice.replyRate)
+  private static let lead = 8 * Int(RemoteVoice.replyRate)
   private static let stallLimit: TimeInterval = 5
   private static let stallCheck: TimeInterval = 1
 

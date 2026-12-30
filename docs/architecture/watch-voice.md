@@ -69,7 +69,9 @@ A frame is one tag byte and its body. Numbers are little-endian. Each frame has 
 32-bit number, at most 65536 bytes.
 
 - On Wear OS, the frames go through one channel of the Wearable Data Layer (`/openbot/watch/voice`).
-- On Apple, each `sendMessageData` carries all frames that wait, up to 48 KB (`VoiceOutbox`). At most 2 messages
+- The phone keeps up to 8 seconds of the reply on the way to the watch, so a slow link does not stop the voice.
+- On Apple, each `sendMessageData` carries all frames that wait, up to 48 KB (`VoiceOutbox`). It gathers frames for
+  30 ms first, because a new part of the reply comes as many frames at the same time. At most 2 messages
   are on the way: the next one goes when the other side answers, or after 3 seconds. WatchConnectivity limits
   the number of messages, not their size. On the simulator it passed about 4 messages each second, and one
   message for each 100 ms of audio made the delay grow during the whole turn. A control frame goes before the

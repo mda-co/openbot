@@ -33,6 +33,8 @@ const FRAME = 1_600;
 const FRAMES = 50;
 const SPEECH_FRAMES = 48;
 const MINIMUM_SNR_DB = 20;
+const BURST_FRAMES = 15;
+const REPLY_FRAME = 4_800;
 
 interface Check {
   name: string;
@@ -168,6 +170,13 @@ const speechSamples = FRAME * SPEECH_FRAMES;
 const quality = snr(original.subarray(0, speechSamples), samplesOf(kotlinDecoded).subarray(0, speechSamples));
 const call = "0a1b2c3d-1111";
 
+const burstFrames = Buffer.alloc(4);
+burstFrames.writeUInt32LE(BURST_FRAMES);
+const burst = lines(run(swiftBinary, ["burst", String(REPLY_FRAME)], burstFrames)).map((line) =>
+  line.split(" ").map(Number),
+);
+const burstArrived = burst.reduce((total, [frames = 0]) => total + frames, 0);
+
 const checks: Check[] = [
   {
     name: "the two Swift copies of the codec are the same",
@@ -200,6 +209,11 @@ const checks: Check[] = [
     name: "a frame of 100 ms stays small",
     ok: swiftEncoded.every((block) => block.length <= 6 + FRAME / 2),
     detail: `${swiftEncoded[0]?.length} bytes`,
+  },
+  {
+    name: "a burst of 3 seconds of reply reaches the watch before its first answer",
+    ok: burstArrived === BURST_FRAMES,
+    detail: `${burstArrived} of ${BURST_FRAMES} frames in ${burst.length} messages, first after ${burst[0]?.[1]} ms`,
   },
   {
     name: "the phone reads a start request and refuses a broken one",

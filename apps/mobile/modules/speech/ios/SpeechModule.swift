@@ -66,12 +66,28 @@ private func withReplyGain(_ samples: [Float]) -> [Float] {
 
 private let audibleSample: Float = 0.01
 private let firstPartLeadSeconds = 0.02
-private let laterPartLeadSeconds = 0.12
+private let laterPartLeadSeconds = 0.05
+private let sentencePauseSeconds = 0.3
+private let clausePauseSeconds = 0.12
+private let wordPauseSeconds = 0.04
+private let sentenceEnds = Set<Character>(".!?…。！？")
+private let clauseEnds = Set<Character>(",;:—–，、；：")
 
-private func withoutLeadingSilence(_ samples: [Float], sampleRate: Double, keeping seconds: Double) -> [Float] {
-  guard let audible = samples.firstIndex(where: { abs($0) >= audibleSample }) else { return samples }
-  let start = audible - Int(seconds * sampleRate)
-  return start > 0 ? Array(samples[start...]) : samples
+private func pauseSeconds(after text: String) -> Double {
+  guard let mark = text.last(where: { !$0.isWhitespace && !"\"'”’)]」』）".contains($0) }) else {
+    return sentencePauseSeconds
+  }
+  if sentenceEnds.contains(mark) { return sentencePauseSeconds }
+  return clauseEnds.contains(mark) ? clausePauseSeconds : wordPauseSeconds
+}
+
+private func withoutSilence(_ samples: [Float], sampleRate: Double, lead: Double, pause: Double) -> [Float] {
+  guard let first = samples.firstIndex(where: { abs($0) >= audibleSample }),
+    let last = samples.lastIndex(where: { abs($0) >= audibleSample })
+  else { return samples }
+  let start = max(0, first - Int(lead * sampleRate))
+  let end = min(samples.count, last + 1 + Int(pause * sampleRate))
+  return Array(samples[start..<end])
 }
 
 private struct ScheduledPart {
@@ -1586,7 +1602,7 @@ public class SpeechModule: Module {
     Name("OpenBotSpeech")
 
     Events(
-      "onSpeechStart",
+      "onSpeechReady", "onSpeechStart",
       "onSpeechDone",
       "onSpeechError",
       "onCaptureLevel",
@@ -1925,12 +1941,15 @@ public class SpeechModule: Module {
           self.sendEvent("onSpeechError", ["id": id, "code": "inference-failed"])
           return
         }
-        let samples = withoutLeadingSilence(
+        let samples = withoutSilence(
           withReplyGain(audio.samples),
           sampleRate: audio.sampleRate,
-          keeping: self.spokenGeneration == own ? laterPartLeadSeconds : firstPartLeadSeconds
+          lead: self.spokenGeneration == own ? laterPartLeadSeconds : firstPartLeadSeconds,
+          pause: pauseSeconds(after: text)
         )
+        guard own == self.currentGeneration() else { return }
         self.spokenGeneration = own
+        self.sendEvent("onSpeechReady", ["id": id, "seconds": Double(samples.count) / audio.sampleRate])
         self.enqueue(SpeechPart(id: id, samples: samples, sampleRate: audio.sampleRate), generation: own)
       }
     }

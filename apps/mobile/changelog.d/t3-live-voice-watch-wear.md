@@ -9,5 +9,7 @@
 
 ### Fixed
 
+- The voice of the phone reads a reply without stops. Before, it could stop for some seconds after the first words,
+  and it made a long pause in the middle of a sentence. This is also better on the watch and in read aloud.
 - The Apple Watch and Wear OS apps no longer say that the phone is not reachable when they work without it.
   When the data is old, they say if the watch has no connection or if your servers are offline.

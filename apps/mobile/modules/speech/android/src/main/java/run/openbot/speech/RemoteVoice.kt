@@ -16,7 +16,7 @@ interface RemoteVoiceDevice {
 object RemoteVoice {
   const val MICROPHONE_RATE = 16_000
   const val REPLY_RATE = 24_000
-  private const val MAXIMUM_LEAD = 3 * REPLY_RATE
+  private const val MAXIMUM_LEAD = 8 * REPLY_RATE
 
   private val lock = Any()
   private var device: RemoteVoiceDevice? = null

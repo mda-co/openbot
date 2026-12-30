@@ -66,12 +66,30 @@ private fun withReplyGain(samples: FloatArray): FloatArray {
 private const val UNPACK_BUFFER_BYTES = 1 shl 20
 private const val AUDIBLE_SAMPLE = 0.01f
 private const val FIRST_PART_LEAD_SECONDS = 0.02
-private const val LATER_PART_LEAD_SECONDS = 0.12
+private const val LATER_PART_LEAD_SECONDS = 0.05
+private const val SENTENCE_PAUSE_SECONDS = 0.3
+private const val CLAUSE_PAUSE_SECONDS = 0.12
+private const val WORD_PAUSE_SECONDS = 0.04
+private const val SENTENCE_ENDS = ".!?…。！？"
+private const val CLAUSE_ENDS = ",;:—–，、；："
+private const val CLOSING_MARKS = "\"'”’)]」』）"
 
-private fun withoutLeadingSilence(samples: FloatArray, sampleRate: Int, keepSeconds: Double): FloatArray {
-  val audible = samples.indexOfFirst { abs(it) >= AUDIBLE_SAMPLE }
-  val start = audible - (keepSeconds * sampleRate).toInt()
-  return if (audible >= 0 && start > 0) samples.copyOfRange(start, samples.size) else samples
+private fun pauseSeconds(text: String): Double {
+  val mark = text.lastOrNull { !it.isWhitespace() && it !in CLOSING_MARKS } ?: return SENTENCE_PAUSE_SECONDS
+  return when (mark) {
+    in SENTENCE_ENDS -> SENTENCE_PAUSE_SECONDS
+    in CLAUSE_ENDS -> CLAUSE_PAUSE_SECONDS
+    else -> WORD_PAUSE_SECONDS
+  }
+}
+
+private fun withoutSilence(samples: FloatArray, sampleRate: Int, lead: Double, pause: Double): FloatArray {
+  val first = samples.indexOfFirst { abs(it) >= AUDIBLE_SAMPLE }
+  if (first < 0) return samples
+  val last = samples.indexOfLast { abs(it) >= AUDIBLE_SAMPLE }
+  val start = max(0, first - (lead * sampleRate).toInt())
+  val end = min(samples.size, last + 1 + (pause * sampleRate).toInt())
+  return samples.copyOfRange(start, end)
 }
 
 private class SpeechModelException : CodedException("ERR_SPEECH_MODEL", "The speech model could not load.", null)
@@ -180,6 +198,7 @@ class SpeechModule : Module() {
     Name("OpenBotSpeech")
 
     Events(
+      "onSpeechReady",
       "onSpeechStart",
       "onSpeechDone",
       "onSpeechError",
@@ -467,10 +486,12 @@ class SpeechModule : Module() {
           sendEvent("onSpeechError", mapOf("id" to id, "code" to "inference-failed"))
           return@execute
         }
-        val keepSeconds = if (spokenGeneration == own) LATER_PART_LEAD_SECONDS else FIRST_PART_LEAD_SECONDS
+        val lead = if (spokenGeneration == own) LATER_PART_LEAD_SECONDS else FIRST_PART_LEAD_SECONDS
+        val samples = withoutSilence(withReplyGain(audio.samples), audio.sampleRate, lead, pauseSeconds(text))
+        if (own != generation.get()) return@execute
         spokenGeneration = own
-        val samples = withoutLeadingSilence(withReplyGain(audio.samples), audio.sampleRate, keepSeconds)
-        if (own == generation.get()) parts.put(SpeechPart(id, samples, audio.sampleRate, own))
+        sendEvent("onSpeechReady", mapOf("id" to id, "seconds" to samples.size.toDouble() / audio.sampleRate))
+        parts.put(SpeechPart(id, samples, audio.sampleRate, own))
       }
     }
 

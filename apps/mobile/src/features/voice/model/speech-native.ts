@@ -1,6 +1,7 @@
 import { type NativeModule, requireOptionalNativeModule } from "expo";
 
 type SpeechEvents = {
+  onSpeechReady: (event: { id: string; seconds: number }) => void;
   onSpeechStart: (event: { id: string }) => void;
   onSpeechDone: (event: { id: string }) => void;
   onSpeechError: (event: { id: string; code: string }) => void;

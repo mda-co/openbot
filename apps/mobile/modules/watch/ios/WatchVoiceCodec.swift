@@ -129,6 +129,7 @@ final class VoiceOutbox: @unchecked Sendable {
   private static let messagesOnTheWay = 2
   private static let messageBytes = 48_000
   private static let answerLimit: TimeInterval = 3
+  private static let gatherTime: TimeInterval = 0.03
 
   private let lock = NSLock()
   private let transmit: (_ message: Data, _ answered: @escaping (Bool) -> Void) -> Void
@@ -136,6 +137,7 @@ final class VoiceOutbox: @unchecked Sendable {
   private var frames: [Data] = []
   private var onTheWay: Set<Int> = []
   private var sent = 0
+  private var gathering = false
 
   init(
     transmit: @escaping (_ message: Data, _ answered: @escaping (Bool) -> Void) -> Void,
@@ -153,8 +155,20 @@ final class VoiceOutbox: @unchecked Sendable {
     } else {
       frames.append(frame)
     }
+    let gathers = !urgent && !gathering
+    if gathers { gathering = true }
     lock.unlock()
-    next(urgent: urgent)
+    if urgent { next(urgent: true) } else if gathers { gather() }
+  }
+
+  private func gather() {
+    DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + Self.gatherTime) { [weak self] in
+      guard let self else { return }
+      lock.lock()
+      gathering = false
+      lock.unlock()
+      next()
+    }
   }
 
   func drop(tag: UInt8) {
