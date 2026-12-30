@@ -44,14 +44,14 @@ then bump `mda/desktop/version` here and publish a new desktop release.
 
 ```bash
 # Linux
-mda/desktop/build-linux.sh --version 0.96.9 --out /tmp/out
+mda/desktop/build-linux.sh --version 0.98.0 --out /tmp/out
 
 # Windows (PowerShell on Windows runner/desktop; requires 7-Zip, NSIS, python, csc)
-mda/desktop/build-windows.ps1 -Version 0.96.9 -OutDir C:\temp\out
+mda/desktop/build-windows.ps1 -Version 0.98.0 -OutDir C:\temp\out
 
 # macOS (requires macOS for ditto/codesign)
-mda/desktop/build-macos.sh --version 0.96.9 --arch arm64 --out /tmp/out
-mda/desktop/build-macos.sh --version 0.96.9 --arch x64 --out /tmp/out
+mda/desktop/build-macos.sh --version 0.98.0 --arch arm64 --out /tmp/out
+mda/desktop/build-macos.sh --version 0.98.0 --arch x64 --out /tmp/out
 ```
 
 ## Notes
