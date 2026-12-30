@@ -14,7 +14,7 @@ import { endWatchWake, startWatchWake } from "./model/watch-awake";
 import { revokeWatchSession, type WatchAccountCredential } from "./model/watch-pairing";
 import { resetWatchPictures } from "./model/watch-pictures";
 
-export type WatchLiveState = "connecting" | "connected" | "failed" | "closed";
+type WatchLiveState = "connecting" | "connected" | "failed" | "closed";
 
 interface WatchLinkState {
   supported: boolean;

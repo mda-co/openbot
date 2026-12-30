@@ -143,6 +143,31 @@ function WatchVoiceLink(): ReactNode {
   return call ? <WatchCall key={call.call} call={call} finish={finish} /> : null;
 }
 
+function useChannelKnown(id: string | null, serverId: string, connected: boolean): boolean {
+  const { channelStore } = useMobileWorkspaceActions();
+  const state = useSyncExternalStore(
+    useCallback((notify) => channelStore.subscribe(serverId, notify), [channelStore, serverId]),
+    () => channelStore.get(serverId),
+  );
+  const found = state.channels.some((channel) => channel.id === id);
+  const reads = id !== null && !found && connected && state.supported;
+  const [read, setRead] = useState(false);
+  useEffect(() => {
+    if (!reads) return;
+    let cancelled = false;
+    channelStore.refresh(serverId).then(
+      () => {
+        if (!cancelled) setRead(true);
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [reads, channelStore, serverId]);
+  return found || read;
+}
+
 function WatchCall({ call, finish }: { call: StartRequest; finish: (error: string | null) => void }) {
   const { serverId, id, kind } = call;
   const { t } = useText();
@@ -150,17 +175,10 @@ function WatchCall({ call, finish }: { call: StartRequest; finish: (error: strin
   const agentLoaded = useMobileWorkspaceSelector((current) =>
     current.agents.some((agent) => agent.id === id && agent.serverId === serverId),
   );
-  const { channelStore } = actions;
-  const channelKnown = useSyncExternalStore(
-    useCallback((notify) => channelStore.subscribe(serverId, notify), [channelStore, serverId]),
-    () => {
-      const { listed, channels } = channelStore.get(serverId);
-      return listed || channels.some((channel) => channel.id === id);
-    },
-  );
-  const online = useMobileWorkspaceSelector((current) =>
-    showsOnline(current.servers.find((server) => server.id === serverId)),
-  );
+  const server = useMobileWorkspaceSelector((current) => current.servers.find((item) => item.id === serverId));
+  const online = showsOnline(server);
+  const connected = server?.state === "online";
+  const channelKnown = useChannelKnown(kind === "channel" ? id : null, serverId, connected);
   const access = useAgentAccess(serverId, kind === "agent" ? id : "");
   const liveMode = useLiveVoiceMode(serverId);
   const recognition = useActiveRecognition();
