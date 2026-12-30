@@ -44,6 +44,7 @@ import { AssistantPanelHost } from "@/features/shortcuts/assistant-panel-control
 import type { ShortcutOpenTarget } from "@/features/shortcuts/model/shortcut-target";
 import { ShortcutVoiceCallStarter, startShortcutVoiceCall } from "@/features/shortcuts/shortcut-voice-call";
 import { logShortcutVoice, setShortcutNavigator } from "@/features/shortcuts/shortcuts-native";
+import { ScreenError } from "@/features/support/components/screen-error";
 import { VoiceCallHost } from "@/features/voice/components/voice-call-host";
 import { setWidgetNavigator, type WidgetTarget } from "@/features/widgets/model/widget-links";
 import {
@@ -83,8 +84,11 @@ const refocusNameField = isAndroid
     }
   : undefined;
 
+export { ScreenError as ErrorBoundary };
+
 export const unstable_settings = {
   anchor: "connected",
+  screenErrorBoundary: ScreenError,
 };
 
 const WORKSPACE_PAGES = new Set([
@@ -94,6 +98,7 @@ const WORKSPACE_PAGES = new Set([
   "server-tasks",
   "server-email/index",
   "server-email/thread",
+  "server-email/link",
   "server-workflows/index",
   "server-workflows/workflow",
   "server-workflows/runs",
@@ -308,7 +313,7 @@ function AuthenticatedStack() {
       if (target.screen === "chat") {
         if (target.draft)
           requestComposerText({ serverId: target.draft.serverId, agentId: target.agentId, text: target.draft.text });
-        openFromOutside(target.agentId, target.draft?.serverId ?? null);
+        openFromOutside(target.agentId, target.serverId);
         return;
       }
       if (target.screen === "voice") {
@@ -502,6 +507,7 @@ function AuthenticatedStack() {
           }}
         />
         <Stack.Screen name="chat/[agentId]" options={chatPage} />
+        <Stack.Screen name="chat-link" options={largeTitlePage} />
         <Stack.Screen name="side-question/[agentId]" options={chatPage} />
         <Stack.Screen name="task/[taskId]" options={chatPage} />
         <Stack.Screen
@@ -594,11 +600,14 @@ function AuthenticatedStack() {
         <Stack.Screen name="deleted-chats" options={formSheet([0.85])} />
         <Stack.Screen name="server-settings" options={formSheet([0.85])} />
         <Stack.Screen name="server-routines/index" options={largeTitlePage} />
+        <Stack.Screen name="schedule-filter" options={formSheet([0.85])} />
+        <Stack.Screen name="schedule-month" options={formSheet([isAndroid ? 0.5 : 0.45])} />
         <Stack.Screen name="server-routines/agent-routine" options={routinePage} />
         <Stack.Screen name="server-routines/channel-routine" options={routinePage} />
         <Stack.Screen name="server-tasks" options={largeTitlePage} />
         <Stack.Screen name="server-email/index" options={largeTitlePage} />
         <Stack.Screen name="server-email/thread" options={largeTitlePage} />
+        <Stack.Screen name="server-email/link" options={largeTitlePage} />
         <Stack.Screen name="email-mailboxes" options={formSheet([0.85])} />
         <Stack.Screen name="email-compose" options={formSheet([0.85])} />
         <Stack.Screen name="server-workflows/index" options={largeTitlePage} />

@@ -7,6 +7,10 @@ export const messages = {
     "Чтобы диктовать сообщения, разрешите OpenBot использовать микрофон и распознавание речи в Настройках.",
   "mobile.chat.dictation.stopped": "Диктовка прервана",
   "mobile.chat.dictation.tryAgain": "Попробуйте ещё раз.",
+  "mobile.chat.dictation.microphoneUnavailable":
+    "Не удалось включить микрофон. Возможно, его использует звонок или другое приложение. Завершите звонок или закройте приложение и попробуйте ещё раз.",
+  "mobile.chat.dictation.microphoneDidNotStart":
+    "Микрофон не запустился. Закройте другие приложения, которые используют микрофон или меняют звук этого телефона, и попробуйте ещё раз. Если это не поможет, перезагрузите телефон.",
   "mobile.chat.dictation.unavailable": "Диктовка сейчас недоступна",
   "mobile.chat.dictation.languageUnsupported": "Ваш язык не поддерживается распознаванием речи.",
   "mobile.chat.dictation.serviceUnavailable": "Распознавание речи отключено или недоступно на этом устройстве.",
@@ -96,6 +100,12 @@ export const messages = {
     few: "{count} готово",
     many: "{count} готово",
     other: "{count} готово",
+  },
+  "mobile.chat.subagents.stopped": {
+    one: "{count} остановлен",
+    few: "{count} остановлено",
+    many: "{count} остановлено",
+    other: "{count} остановлено",
   },
   "mobile.chat.subagents.failed": {
     one: "{count} с ошибкой",
@@ -222,6 +232,7 @@ export const messages = {
   "mobile.chat.question.replyInChatActive": "Напишите ответ в поле сообщения и отправьте его.",
   "mobile.chat.question.replyInChatHint": "Свой ответ можно написать в поле сообщения.",
   "mobile.chat.question.secretBelow": "Введите его ниже, в личном поле.",
+  "mobile.chat.question.apiKeyBelow": "Введите ключ в личное поле внизу экрана.",
   "mobile.chat.question.skip": "Пропустить",
   "mobile.chat.question.privatePlaceholder": "Введите приватный ответ",
   "mobile.chat.question.answerPlaceholder": "Напишите ответ",
@@ -292,6 +303,8 @@ export const messages = {
   "mobile.chat.attachment.nameTooLong": "Выберите файл, у которого имя короче.",
   "mobile.chat.attachment.damaged": "Вложение повреждено. Выберите его снова.",
   "mobile.chat.attachment.tooLarge": "{name} больше {limit}.",
+  "mobile.chat.attachment.totalTooLarge":
+    "На этом телефоне файлы одного сообщения могут занимать всего {limit}. Отправьте остальные в новом сообщении.",
   "mobile.chat.attachment.cameraPermission": "Чтобы сделать снимок, разрешите доступ к камере в настройках.",
   "mobile.chat.attachment.cameraUnavailable": "На этом устройстве нет камеры.",
   "mobile.chat.attachment.photoNotLoaded":
@@ -314,6 +327,12 @@ export const messages = {
   "mobile.chat.composer.cancelReply": "Отмена ответа",
   "mobile.chat.composer.messageAgent": "Написать {name}",
   "mobile.chat.composer.pasteFailed": "Вставленный текст прикрепить не удалось",
+  "mobile.chat.composer.suggestionCount": {
+    one: "{count} подсказка",
+    few: "{count} подсказки",
+    many: "{count} подсказок",
+    other: "{count} подсказки",
+  },
   "mobile.chat.composer.suggestionUse": "Пробел — вставить",
   "mobile.chat.composer.suggestionHint": "Предлагаемое сообщение: {text}. Введите пробел, чтобы использовать его.",
   "mobile.chat.voice.listening": "Слушаем…",
@@ -335,8 +354,14 @@ export const messages = {
   "mobile.chat.liveVoice.notSent": "Сообщение не отправлено. Скажите ещё раз.",
   "mobile.chat.liveVoice.offline": "Сервер не подключён. Разговор продолжится, когда он снова подключится.",
   "mobile.chat.liveVoice.speakFailed": "Не удалось прочитать ответ вслух.",
+  "mobile.chat.liveVoice.speakerDidNotStart":
+    "Динамик не запустился. Закройте другие приложения, которые воспроизводят или меняют звук этого телефона, и попробуйте ещё раз. Если это не поможет, перезагрузите телефон.",
   "mobile.chat.liveVoice.voiceNotReady": "Выберите голос ответов в Настройки > Голос.",
   "mobile.chat.liveVoice.voiceMissingTitle": "Голос ответов не готов",
+  "mobile.chat.liveVoice.languageTitle": "Не тот язык?",
+  "mobile.chat.liveVoice.languageBody":
+    "Если живой голос записал ваши слова не на том языке, выберите язык, на котором вы говорите. Следующий звонок будет его ожидать.",
+  "mobile.chat.liveVoice.languageAction": "Выбрать язык",
   "mobile.chat.liveVoice.voiceModelMissing":
     "Чтобы начать голосовой разговор, скачайте голосовую модель в Настройки > Голос.",
   "mobile.chat.liveVoice.languageUnsupported":
@@ -345,14 +370,15 @@ export const messages = {
   "mobile.chat.liveVoice.elevenLabsPermission":
     "У ключа ElevenLabs нет нужного разрешения. Проверьте его в Настройки > Голос.",
   "mobile.chat.liveVoice.networkNeeded": "ElevenLabs нужно подключение к сети.",
+  "mobile.chat.liveVoice.elevenLabsTimeout": "ElevenLabs не ответил. Проверьте подключение и попробуйте ещё раз.",
   "mobile.chat.liveVoice.voiceServerFailed":
     "Голосовой сервер не смог прочитать ответ. Проверьте его в разделе «Настройки > Голос».",
   "mobile.chat.liveVoice.gptUnsupported":
     "Этот сервер не поддерживает GPT Live Voice. Обновите OpenBot на компьютере, где он работает.",
   "mobile.chat.liveVoice.gptFailed": "Не удалось запустить GPT Live Voice. Включите микрофон, чтобы повторить.",
   "mobile.chat.liveVoice.gptEnded": "GPT Live Voice остановлен. Включите микрофон, чтобы запустить его снова.",
-  "mobile.chat.liveVoice.gptFailedTitle": "Не удалось запустить GPT Live Voice",
   "mobile.chat.liveVoice.wordsKept": "Агент не получил ваши последние слова. Они в поле сообщения его чата.",
+  "mobile.chat.liveVoice.gptFailedTitle": "Не удалось запустить GPT Live Voice",
   "mobile.chat.liveVoice.gptEndedTitle": "GPT Live Voice остановлен",
   "mobile.chat.liveVoice.gptMicrophoneOff":
     "Разрешите OpenBot использовать микрофон в Настройках. Затем включите микрофон, чтобы повторить.",
@@ -490,6 +516,7 @@ export const messages = {
   },
   "mobile.chat.message.oneFile": "Один файл",
   "mobile.chat.message.text": "Текст сообщения",
+  "mobile.chat.message.showFull": "Показать всё сообщение",
   "mobile.chat.message.addReaction": "Добавить реакцию",
   "mobile.chat.message.react": "Отреагировать: {emoji}",
   "mobile.chat.message.moreEmoji": "Ещё эмодзи",
@@ -538,6 +565,7 @@ export const messages = {
     many: "{count} файлов",
     other: "{count} файла",
   },
+  "mobile.chat.fileGallery.position": "{current} из {total}",
   "mobile.chat.fileGallery.options": "Параметры файлов",
   "mobile.chat.fileGallery.downloadAll": "Скачать все",
   "mobile.chat.fileGallery.download": "Скачать {name}",
@@ -654,7 +682,6 @@ export const messages = {
   "mobile.chat.exchange.openChat": "Открыть чат с {name}",
   "mobile.chat.upload.cancelling": "Отменяем…",
   "mobile.chat.upload.cancel": "Отменить отправку · {completed} из {total}",
-  "mobile.chat.upload.cancelled": "Загрузка вложения отменена.",
   "mobile.chat.upload.uploaded": "Отправлено",
   "mobile.chat.upload.uploadingLabel": "Отправка",
   "mobile.chat.outbox.sendsWhenOnline": "Отправится, когда сервер будет в сети",
@@ -662,7 +689,14 @@ export const messages = {
   "mobile.chat.outbox.waitingForFailed": "Ожидает неотправленное сообщение",
   "mobile.chat.outbox.retryHeld": "Повторить отправку неотправленного сообщения",
   "mobile.chat.outbox.failed": "Не отправлено",
+  "mobile.chat.outbox.expired": "Это сообщение ждало больше 24 часов. Отправить сейчас?",
+  "mobile.chat.outbox.sendNow": "Отправить",
   "mobile.chat.outbox.cancelSend": "Не отправлять",
+  "mobile.chat.outbox.cancelTitle": "Не отправлять это сообщение?",
+  "mobile.chat.outbox.cancelBody":
+    "Сообщение и его файлы будут удалены с этого телефона. После этого можно будет отправить сообщения, которые его ждут.",
+  "mobile.chat.outbox.cancelUnconfirmedBody":
+    "Возможно, это сообщение уже есть на сервере. Оно будет удалено только с этого телефона. После этого можно будет отправить сообщения, которые его ждут.",
   "mobile.chat.outbox.menuHint": "Показывает действия для этого сообщения.",
   "mobile.chat.outbox.unconfirmed":
     "Не подтверждено. Проверьте чат, затем нажмите и удерживайте сообщение, чтобы изменить или отменить его.",
@@ -677,6 +711,7 @@ export const messages = {
   "mobile.chat.reply.to": "В ответ на: {text}",
   "mobile.chat.reply.attachment": "Вложение",
   "mobile.chat.reply.unavailable": "Недоступное сообщение",
+  "mobile.chat.reply.showOriginal": "Показать исходное сообщение",
   "mobile.chat.reply.stillWorking": "Ещё работает над этим",
   "mobile.chat.question.inputRequired": "Нужен ввод. {question}",
   "mobile.chat.activity.waitingForAnswer": "Ждёт вашего ответа",
@@ -726,12 +761,19 @@ export const messages = {
   "mobile.chat.activity.thinking": "Размышляет…",
   "mobile.chat.activity.starting": "Запуск {provider}…",
   "mobile.chat.activity.waitingForProvider": "Ожидание {provider}…",
+  "mobile.chat.activity.backgroundWork": "Ожидание фоновой работы…",
   "mobile.chat.providerSilent": {
     one: "Время без обновлений от {provider}: {count} минута.",
     few: "Время без обновлений от {provider}: {count} минуты.",
     many: "Время без обновлений от {provider}: {count} минут.",
     other: "Время без обновлений от {provider}: {count} минуты.",
   },
+  "mobile.chat.noAnswerTitle": "Ответа пока нет",
+  "mobile.chat.noAnswerRetry":
+    "{provider} ничего не присылает уже несколько минут. Повтор остановит этот ход и отправит ваше сообщение ещё раз.",
+  "mobile.chat.noAnswerWorked":
+    "{provider} ничего не присылает уже несколько минут. Повтор невозможен: агент мог уже выполнить часть работы. Подождите или остановите его.",
+  "mobile.chat.noAnswerStop": "Остановить",
   "mobile.chat.thinking.titleLive": "Думает",
   "mobile.chat.thinking.titleDone": "Размышления: {duration}",
   "mobile.chat.thinking.summary": "Размышления: {duration} · {steps}",
@@ -744,6 +786,7 @@ export const messages = {
   "mobile.chat.thinking.seconds": "{seconds} с",
   "mobile.chat.thinking.minutes": "{minutes} мин {seconds} с",
   "mobile.chat.thinking.statusLive": "В эфире · {steps} · {duration}",
+  "mobile.chat.thinking.statusLiveNoSteps": "В эфире · {duration}",
   "mobile.chat.thinking.openHint": "Показывает каждую мысль этого хода",
   "mobile.chat.thinking.empty": "Для этого хода нет мыслей.",
   "mobile.chat.thinking.notStarted": "Ответ не начался.",
@@ -787,6 +830,10 @@ export const messages = {
   "mobile.chat.queue.repliesEnded": "Запросы завершены",
   "mobile.chat.queue.providerRestart": "Ожидание перезапуска {provider}",
   "mobile.chat.queue.signIn": "Ожидание входа в {provider}",
+  "mobile.chat.queue.serverBusy": "Ожидание свободной памяти на хосте",
+  "mobile.chat.queue.turnLimit": "Ожидание свободной ветки на хосте",
+  "mobile.chat.queue.agentBusy": "Ожидание другой работы этого агента",
+  "mobile.chat.queue.oneTurn": "Ожидание другого хода агента",
   "mobile.chat.queue.usageLimit": "Лимит использования исчерпан",
   "mobile.chat.queue.usageLimitResets": "Лимит использования исчерпан · Сброс: {time}",
   "mobile.chat.providerSignIn.title": "Вход в {provider} не выполнен",
@@ -795,6 +842,7 @@ export const messages = {
   "mobile.chat.queue.replyState.working": "В работе",
   "mobile.chat.queue.replyState.replied": "Ответ получен",
   "mobile.chat.queue.replyState.failed": "Сбой",
+  "mobile.chat.queue.replyState.interrupted": "Прервано",
   "mobile.chat.queue.repliesReadNext": "Следующим ответы прочитает {name}.",
   "mobile.chat.queue.repliesWaitForAll": "{name} прочитает ответы, когда закончат все агенты.",
   "mobile.chat.queue.repliesHide": "Скрыть этот список",
@@ -918,12 +966,17 @@ export const messages = {
   "mobile.chat.healthRequest.share": "Поделиться один раз",
   "mobile.chat.healthRequest.save": "Сохранить один раз",
   "mobile.chat.healthRequest.alwaysAllow": "Разрешать всегда",
+  "mobile.chat.healthRequest.alwaysAllowRoutine": "Всегда разрешать этой задаче",
   "mobile.chat.healthRequest.decline": "Не делиться",
   "mobile.chat.healthRequest.declineSave": "Не сохранять",
   "mobile.chat.healthRequest.alwaysAllowedRead":
     "Этот агент читает ваши данные из «Здоровья» без вопроса, пока вы пользуетесь приложением.",
   "mobile.chat.healthRequest.alwaysAllowedWrite":
     "Этот агент сохраняет данные в «Здоровье» без вопроса, пока вы пользуетесь приложением.",
+  "mobile.chat.healthRequest.alwaysAllowedRoutineRead":
+    "Эта регулярная задача читает ваши данные из «Здоровья» без вопроса, пока открыт этот чат.",
+  "mobile.chat.healthRequest.alwaysAllowedRoutineWrite":
+    "Эта регулярная задача сохраняет данные в «Здоровье» без вопроса, пока открыт этот чат.",
   "mobile.chat.healthRequest.askEveryTime": "Спрашивать каждый раз",
   "mobile.chat.healthRequest.reading": "Читаем «Здоровье»…",
   "mobile.chat.healthRequest.loading": "Загружаем запрос «Здоровья»…",

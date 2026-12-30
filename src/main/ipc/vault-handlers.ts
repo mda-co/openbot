@@ -33,8 +33,9 @@ import { VAULT_CSV_FILE_LIMIT, vaultCsvParts } from "@openbot/team-client/vault-
 import { importVaultCsvParts } from "@openbot/team-client/vault-import-fit";
 import { userErrorMessage } from "@openbot/user-errors";
 import type { Effect } from "effect";
-import { type BrowserWindow, clipboard, dialog, type OpenDialogOptions } from "electron";
+import { type BrowserWindow, clipboard, type OpenDialogOptions } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
+import { showOpenDialog } from "../file-dialog";
 import type { ResponseDecoder } from "../remote-host-decoding";
 import type { RemoteRequestInit } from "../remote-server-client";
 import type { RemoteWorkflowError } from "../remote-service-effects";
@@ -96,8 +97,8 @@ export function vaultIpcHandlers({
       );
   const remoteReveal = async (request: VaultSecretRequest, serverId: string): Promise<string> => {
     const secret = await post(serverId, "reveal", decodeHostVaultSecret, request);
-    if (request.field !== "securityCode")
-      registerSecretValue(secret, { allowShort: request.field === "password" || request.field === "key" });
+    if (request.field === "number" || request.field === "key")
+      registerSecretValue(secret, { allowShort: request.field === "key" });
     return secret;
   };
 
@@ -108,7 +109,7 @@ export function vaultIpcHandlers({
       properties: ["openFile"],
       filters: [{ name: translate("dialog.filter.csv"), extensions: ["csv"] }],
     };
-    const result = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options);
+    const result = await showOpenDialog(mainWindow, options);
     return result.canceled || !result.filePaths[0] ? null : result.filePaths[0];
   };
 
@@ -127,10 +128,6 @@ export function vaultIpcHandlers({
     const csv = await readCsv(VAULT_CSV_FILE_LIMIT);
     if (csv === null) return null;
     const { logins } = parseLoginCsv(csv);
-    registerSecretValues(
-      logins.map((login) => login.password),
-      { allowShort: true },
-    );
     registerSecretValues(logins.flatMap(({ twoStepKey }) => [twoStepKey, twoStepKeySecret(twoStepKey) ?? ""]));
     const split = vaultCsvParts(csv, VAULT_IMPORT_CSV_LIMIT);
     if (split.kind === "invalid") throw new Error(sourceText("error.vault.csvInvalid"));
@@ -194,8 +191,6 @@ export function vaultIpcHandlers({
       hostSave: scopedHandler(decodeVaultSaveInput, {
         local: (input) => runCauseEffect(vault.save(input)),
         remote: (input, serverId) => {
-          if (input.kind === "login" && input.password !== null)
-            registerSecretValue(input.password, { allowShort: true });
           if (input.kind === "card" && input.number !== null) registerSecretValue(input.number);
           if (input.kind === "apiKey" && input.key !== null) registerSecretValue(input.key, { allowShort: true });
           const twoStepKey = input.kind === "login" && input.twoStepKey ? twoStepKeySecret(input.twoStepKey) : null;

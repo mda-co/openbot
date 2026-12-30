@@ -1,3 +1,5 @@
+import { decodeURIComponentSafely } from "@openbot/contracts/runtime-values";
+
 export const EMAIL_CID_ATTRIBUTE = "data-openbot-cid";
 export const EMAIL_READER_INPUTS = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
 
@@ -17,7 +19,6 @@ const DROPPED_ELEMENTS = [
   "embed",
   "applet",
   "portal",
-  "form",
   "input",
   "button",
   "textarea",
@@ -60,18 +61,23 @@ const DATA_PICTURE = /^\s*data:image\/(?:png|jpeg|gif|webp|bmp);base64,[A-Za-z0-
 const CID_URL = /^\s*cid:/iu;
 
 export function emailContentIdKey(value: string): string {
-  let decoded = value;
-  try {
-    decoded = decodeURIComponent(value);
-  } catch {
-    decoded = value;
-  }
-  return decoded.trim().replace(/^<|>$/gu, "").trim().toLowerCase();
+  return decodeURIComponentSafely(value).trim().replace(/^<|>$/gu, "").trim().toLowerCase();
 }
 
 function remoteSource(value: string): string {
   const trimmed = value.trim();
   return trimmed.startsWith("//") ? `https:${trimmed}` : trimmed.replace(/^http:/iu, "https:");
+}
+
+function firstPictureAddress(element: Element | null | undefined): string {
+  return /^[\s,]*([^\s,](?:\S*[^\s,])?)/u.exec(element?.getAttribute("srcset") ?? "")?.[1] ?? "";
+}
+
+function keepPictureAddress(picture: Element): void {
+  if (picture.getAttribute("src")?.trim()) return;
+  const address =
+    firstPictureAddress(picture) || firstPictureAddress(picture.closest("picture")?.querySelector("source[srcset]"));
+  if (address) picture.setAttribute("src", address);
 }
 
 function cleanPicture(element: Element, showRemote: boolean): boolean {
@@ -105,7 +111,9 @@ function cleanAttributes(element: Element, tag: string): boolean {
 
 export function cleanEmailHtml(source: string, showRemote: boolean): EmailHtmlContent {
   const parsed = new DOMParser().parseFromString(source, "text/html");
+  for (const picture of parsed.querySelectorAll("img")) keepPictureAddress(picture);
   for (const node of parsed.querySelectorAll(DROPPED_ELEMENTS)) node.remove();
+  for (const form of parsed.querySelectorAll("form")) form.replaceWith(...form.childNodes);
   let remote = false;
   for (const element of parsed.querySelectorAll("*")) {
     const tag = element.tagName.toLowerCase();
@@ -169,12 +177,7 @@ export function emailMailtoLink(href: string): EmailMailtoLink | null {
       .split(",")
       .map((address) => address.trim())
       .filter(Boolean);
-  let path = url.pathname;
-  try {
-    path = decodeURIComponent(url.pathname);
-  } catch {
-    path = url.pathname;
-  }
+  const path = decodeURIComponentSafely(url.pathname);
   const fields = mailtoFields(url.search);
   return {
     to: [...addresses(path), ...addresses(fields.get("to") ?? "")],
@@ -182,21 +185,13 @@ export function emailMailtoLink(href: string): EmailMailtoLink | null {
   };
 }
 
-function decodedField(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
-
 function mailtoFields(search: string): Map<string, string> {
   const fields = new Map<string, string>();
   for (const pair of search.replace(/^\?/u, "").split("&")) {
     const split = pair.indexOf("=");
     if (split <= 0) continue;
-    const name = decodedField(pair.slice(0, split)).toLowerCase();
-    if (!fields.has(name)) fields.set(name, decodedField(pair.slice(split + 1)));
+    const name = decodeURIComponentSafely(pair.slice(0, split)).toLowerCase();
+    if (!fields.has(name)) fields.set(name, decodeURIComponentSafely(pair.slice(split + 1)));
   }
   return fields;
 }
