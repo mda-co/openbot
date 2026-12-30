@@ -1,0 +1,83 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+
+class Program
+{
+    static int Main(string[] args)
+    {
+        string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        string dataDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "OpenBot"
+        );
+        Directory.CreateDirectory(dataDir);
+        SeedDefaults(baseDir, dataDir);
+
+        ProcessStartInfo start = new ProcessStartInfo(Path.Combine(baseDir, "OpenBot.exe"));
+        start.UseShellExecute = false;
+        start.WorkingDirectory = baseDir;
+        start.EnvironmentVariables["OPENBOT_AUTH_API_URL"] = "__AUTH_URL__";
+        start.EnvironmentVariables["OPENBOT_REMOTE_SIGNAL_URL"] = "__SIGNAL_URL__";
+        if (args.Length > 0)
+        {
+            StringBuilder commandLine = new StringBuilder();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (i > 0) commandLine.Append(' ');
+                commandLine.Append(QuoteArgument(args[i]));
+            }
+            start.Arguments = commandLine.ToString();
+        }
+
+        Process child = Process.Start(start);
+        if (child == null) return 1;
+        child.WaitForExit();
+        return child.ExitCode;
+    }
+
+    static void SeedDefaults(string baseDir, string dataDir)
+    {
+        string defaults = Path.Combine(baseDir, "resources", "openbot-company", "defaults");
+        if (!Directory.Exists(defaults)) return;
+        string[] files = Directory.GetFiles(defaults, "*.json");
+        foreach (string source in files)
+        {
+            string destination = Path.Combine(dataDir, Path.GetFileName(source));
+            if (!File.Exists(destination)) File.Copy(source, destination);
+        }
+    }
+
+    static string QuoteArgument(string argument)
+    {
+        if (argument.Length > 0 && argument.IndexOfAny(new char[] { ' ', '\t', '"' }) < 0) return argument;
+        StringBuilder quoted = new StringBuilder();
+        quoted.Append('"');
+        int backslashes = 0;
+        foreach (char c in argument)
+        {
+            if (c == '\\')
+            {
+                backslashes++;
+                continue;
+            }
+            if (c == '"')
+            {
+                quoted.Append('\\', backslashes * 2 + 1);
+                quoted.Append('"');
+                backslashes = 0;
+                continue;
+            }
+            if (backslashes > 0)
+            {
+                quoted.Append('\\', backslashes);
+                backslashes = 0;
+            }
+            quoted.Append(c);
+        }
+        quoted.Append('\\', backslashes * 2);
+        quoted.Append('"');
+        return quoted.ToString();
+    }
+}

@@ -1,0 +1,148 @@
+name: MDA desktop builds
+
+on:
+  push:
+    branches: [mda]
+    paths:
+      - 'mda/desktop/**'
+      - '.github/workflows/mda-desktop.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'OpenBot version to patch (blank uses mda/desktop/version)'
+        required: false
+        type: string
+        default: ''
+      publish:
+        description: 'Create/update the GitHub release with manifest'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mda-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      publish: ${{ steps.meta.outputs.publish }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mda
+      - id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          version="${INPUT_VERSION:-$(tr -d '[:space:]' < mda/desktop/version)}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "invalid OpenBot version: $version" >&2; exit 1; }
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "${INPUT_PUBLISH:-false}" = "true" ]; then
+            publish=true
+          else
+            publish=false
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "tag=mda-v$version" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mda
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools python3 jq
+      - name: Build Linux AppImage
+        run: ./mda/desktop/build-linux.sh --version "${{ needs.prepare.outputs.version }}" --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mda
+      - name: Ensure NSIS is installed
+        shell: pwsh
+        run: |
+          $found = Get-Command makensis.exe -ErrorAction SilentlyContinue
+          if (-not $found) {
+            foreach ($candidate in @("${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\makensis.exe")) {
+              if (Test-Path $candidate) { $found = $candidate; break }
+            }
+          }
+          if (-not $found) { choco install nsis -y --no-progress }
+      - name: Build Windows installer
+        shell: pwsh
+        run: ./mda/desktop/build-windows.ps1 -Version "${{ needs.prepare.outputs.version }}" -OutDir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  macos:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mda
+      - name: Build macOS package (${{ matrix.arch }})
+        run: ./mda/desktop/build-macos.sh --version "${{ needs.prepare.outputs.version }}" --arch "${{ matrix.arch }}" --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*
+
+  release:
+    needs: [prepare, linux, windows, macos]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mda
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Build release manifest
+        run: |
+          python3 mda/desktop/make_manifest.py \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --tag "${{ needs.prepare.outputs.tag }}" \
+            --repository "${{ github.repository }}" \
+            --dist dist
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "OpenBot (MDA & Co) $VERSION" \
+              --notes "Preconfigured OpenBot $VERSION for MDA & Co. Upstream auto-updates are disabled; install or replace manually when the server is upgraded."
+          fi

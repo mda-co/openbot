@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "OpenBot (MDA & Co)",
+  "authApiUrl": "https://auth.bots.mdancompany.com",
+  "signalUrl": "wss://bots.mdancompany.com/v1/signal",
+  "language": "en",
+  "voice": {
+    "address": "https://voice.internal.mdancompany.com/v1",
+    "model": "parakeet-unified-en-0.6b"
+  },
+  "server": {
+    "id": "06f36508-ea22-439c-87fc-4c4dcab295ae",
+    "name": "OpenBot for MDA & Co",
+    "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAY8LFe0pxVmS78Zlw3iSMhSOn4iYMB5RXGMihckdL7Ag=\n-----END PUBLIC KEY-----\n",
+    "fingerprint": "OY_sj-yp1EKY0FiUt3czC8JFsHAbpoLIPqme2pqlFb8"
+  }
+}
