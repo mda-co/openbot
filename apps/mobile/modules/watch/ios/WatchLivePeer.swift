@@ -242,7 +242,7 @@ final class WatchLiveAudioDevice: NSObject, RTCAudioDevice, @unchecked Sendable 
 
   func startPlayout() -> Bool {
     locked { playing = true }
-    RemoteVoice.shared.link?.speed(percent: 100)
+    RemoteVoice.shared.startLive(self)
     runClock()
     return true
   }
@@ -306,6 +306,7 @@ final class WatchLiveAudioDevice: NSObject, RTCAudioDevice, @unchecked Sendable 
   }
 
   func shutDown() {
+    RemoteVoice.shared.stopLive(self)
     closeMicrophone()
     let flushes = locked { () -> Bool in
       playing = false

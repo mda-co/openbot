@@ -154,7 +154,7 @@ final class VoiceCall: ObservableObject {
   }
 
   func toggleMute() {
-    guard let call, status == .running else { return }
+    guard let call, canMute else { return }
     muted.toggle()
     muteAskedAt = Date()
     if phase == .listening { label = text(muted ? TextKey.voiceMuted : TextKey.voiceListening) }
@@ -176,6 +176,7 @@ final class VoiceCall: ObservableObject {
     send(VoiceRequest(type: "sendNow", call: call))
   }
 
+  var canMute: Bool { status == .running && phase != .starting }
   var canInterrupt: Bool { status == .running && (phase == .thinking || phase == .speaking) }
   var canSendNow: Bool { status == .running && phase == .listening && !muted && engine == .phone }
 

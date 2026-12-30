@@ -299,7 +299,8 @@ internal class SpeechCapture(
   private fun buildSpeakerCheck() {
     val model = speakerModel
     val profile = voiceProfile
-    speaker = if (conversation && model != null && profile != null) SpeakerCheck(model, profile.first, profile.second) else null
+    val checks = conversation && !RemoteVoice.routed
+    speaker = if (checks && model != null && profile != null) SpeakerCheck(model, profile.first, profile.second) else null
   }
 
   fun speechOnlySamples(samples: FloatArray): FloatArray = speechOnly(samples, SpeechDetector.load(assets()))

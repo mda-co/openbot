@@ -161,7 +161,7 @@ object VoiceCalls {
     private val link = VoiceLink(context, this)
     private val player = VoicePlayer(link::played)
     private val recorder = VoiceRecorder({ player.speaking }, link::microphone) { fail(VoiceFailure.Microphone) }
-    private val focus = VoiceFocus(context) { scope.launch { if (running === this@Call) end() } }
+    private val focus = VoiceFocus(context) { lostFocus() }
     private val jobs = mutableListOf<Job>()
     private var answered = false
 
@@ -201,12 +201,20 @@ object VoiceCalls {
     fun release() {
       jobs.forEach { it.cancel() }
       jobs.clear()
-      recorder.listen(false)
+      recorder.close()
       player.stop()
       focus.release()
       link.close()
       mutableLevel.value = 0f
       VoiceCallService.stop(context)
+    }
+
+    private fun lostFocus() {
+      scope.launch {
+        if (running !== this@Call) return@launch
+        request("end")
+        finish(this@Call)
+      }
     }
 
     private fun fail(failure: VoiceFailure) {

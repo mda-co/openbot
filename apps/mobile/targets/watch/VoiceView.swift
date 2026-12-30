@@ -66,6 +66,7 @@ struct VoiceView: View {
             Image(systemName: call.muted ? "mic.slash.fill" : "mic.fill")
           }
           .foregroundStyle(call.muted ? .orange : .primary)
+          .disabled(!call.canMute)
           .accessibilityLabel(text(call.muted ? TextKey.voiceUnmute : TextKey.voiceMute))
           Spacer()
           Button {

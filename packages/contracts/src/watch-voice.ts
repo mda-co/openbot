@@ -1,20 +1,6 @@
 import { isDynamicRecord, isOneOf, isString } from "./runtime-values";
 
-export const WATCH_VOICE_MICROPHONE_RATE = 16_000;
-export const WATCH_VOICE_REPLY_RATE = 24_000;
 export const WATCH_VOICE_CAPTION_LIMIT = 400;
-
-export const WATCH_VOICE_FRAME = {
-  control: 0,
-  microphone: 1,
-  reply: 2,
-  flush: 3,
-  pause: 4,
-  resume: 5,
-  played: 6,
-  listen: 7,
-  speed: 8,
-} as const;
 
 export const WATCH_VOICE_PHASES = ["starting", "listening", "thinking", "speaking", "offline"] as const;
 export type WatchVoicePhase = (typeof WATCH_VOICE_PHASES)[number];

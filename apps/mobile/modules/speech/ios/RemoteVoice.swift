@@ -22,6 +22,8 @@ public final class RemoteVoice: @unchecked Sendable {
   private var microphoneToken = 0
   private var microphone: (([Int16]) -> Void)?
   private var playedListener: ((_ generation: UInt32, _ samples: UInt32) -> Void)?
+  private var chosenSpeed: UInt16 = 100
+  private var liveOwner: ObjectIdentifier?
 
   private init() {}
 
@@ -39,6 +41,29 @@ public final class RemoteVoice: @unchecked Sendable {
   public internal(set) var active: Bool {
     get { locked { routed } }
     set { locked { routed = newValue } }
+  }
+
+  public func startLive(_ owner: AnyObject) {
+    locked { liveOwner = ObjectIdentifier(owner) }
+    sendSpeed()
+  }
+
+  public func stopLive(_ owner: AnyObject) {
+    let stops = locked { () -> Bool in
+      guard liveOwner == ObjectIdentifier(owner) else { return false }
+      liveOwner = nil
+      return true
+    }
+    if stops { sendSpeed() }
+  }
+
+  func choose(speed percent: UInt16) {
+    locked { chosenSpeed = percent }
+    if active { sendSpeed() }
+  }
+
+  func sendSpeed() {
+    link?.speed(percent: locked { liveOwner == nil ? chosenSpeed : 100 })
   }
 
   public func nextGeneration() -> UInt32 {
@@ -107,7 +132,6 @@ final class RemoteReplyPlayer {
   private var paused = false
   private var movedAt = DispatchTime.now()
   private var watching = false
-  private var percent: UInt16 = 100
 
   init(queue: DispatchQueue, onStart: @escaping (String) -> Void, onDone: @escaping (String) -> Void) {
     self.queue = queue
@@ -122,12 +146,11 @@ final class RemoteReplyPlayer {
 
   func open() {
     generation = RemoteVoice.shared.nextGeneration()
-    link?.speed(percent: percent)
+    RemoteVoice.shared.sendSpeed()
   }
 
   func setSpeed(_ speed: Float) {
-    percent = UInt16(max(25, min(400, (speed * 100).rounded())))
-    if RemoteVoice.shared.active { link?.speed(percent: percent) }
+    RemoteVoice.shared.choose(speed: UInt16(max(25, min(400, (speed * 100).rounded()))))
   }
 
   func play(_ samples: [Float], sampleRate: Double, id: String, isCurrent: @escaping () -> Bool) throws {

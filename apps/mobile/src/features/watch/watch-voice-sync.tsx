@@ -3,7 +3,7 @@ import {
   type WatchVoicePhase,
   type WatchVoiceRequest,
 } from "@openbot/contracts/watch-voice";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { liveVoicePhase } from "@/features/chat/components/composer-voice";
 import { useActiveRecognition, useVoiceDictationAvailable } from "@/features/chat/components/use-voice-dictation";
 import type { LiveConversationPhase } from "@/features/chat/model/live-conversation";
@@ -147,8 +147,16 @@ function WatchCall({ call, finish }: { call: StartRequest; finish: (error: strin
   const { serverId, id, kind } = call;
   const { t } = useText();
   const actions = useMobileWorkspaceActions();
-  const agentLoaded = useMobileWorkspaceSelector(
-    (current) => kind === "channel" || current.agents.some((agent) => agent.id === id && agent.serverId === serverId),
+  const agentLoaded = useMobileWorkspaceSelector((current) =>
+    current.agents.some((agent) => agent.id === id && agent.serverId === serverId),
+  );
+  const { channelStore } = actions;
+  const channelKnown = useSyncExternalStore(
+    useCallback((notify) => channelStore.subscribe(serverId, notify), [channelStore, serverId]),
+    () => {
+      const { listed, channels } = channelStore.get(serverId);
+      return listed || channels.some((channel) => channel.id === id);
+    },
   );
   const online = useMobileWorkspaceSelector((current) =>
     showsOnline(current.servers.find((server) => server.id === serverId)),
@@ -159,7 +167,8 @@ function WatchCall({ call, finish }: { call: StartRequest; finish: (error: strin
   const dictationAvailable = useVoiceDictationAvailable();
   const settingsReady = useVoiceSettings((state) => state.ready);
   const replyModelKnown = useSupertonicModel((state) => state.phase !== "unknown");
-  const ready = agentLoaded && online && settingsReady && replyModelKnown && (kind === "channel" || access.known);
+  const targetKnown = kind === "channel" ? channelKnown : agentLoaded && access.known;
+  const ready = targetKnown && online && settingsReady && replyModelKnown;
   const mode = kind === "agent" && liveMode ? liveMode : "phone";
   const [started, setStarted] = useState(false);
   const startedRef = useRef(false);

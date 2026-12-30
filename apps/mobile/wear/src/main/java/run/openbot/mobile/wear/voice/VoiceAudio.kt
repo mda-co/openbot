@@ -227,13 +227,14 @@ class VoiceRecorder(
   private val onFailed: () -> Unit,
 ) {
   private var session = 0
+  private var closed = false
   @Volatile private var current = 0
   @Volatile var level = 0f
     private set
 
   @Synchronized
   fun listen(open: Boolean) {
-    if (open == (current != 0)) return
+    if (open == (current != 0) || (open && closed)) return
     if (!open) {
       current = 0
       level = 0f
@@ -243,6 +244,12 @@ class VoiceRecorder(
     val own = session
     current = own
     Thread({ record(own) }, "openbot-voice-record").start()
+  }
+
+  @Synchronized
+  fun close() {
+    closed = true
+    listen(false)
   }
 
   @SuppressLint("MissingPermission")

@@ -16,7 +16,6 @@ final class WatchVoiceLink: RemoteVoiceLink, @unchecked Sendable {
   private var encoder = VoiceCodec.Encoder()
   private var outbox = WatchVoiceLink.makeOutbox()
   private var open = false
-  private var openings = 0
   private var heardAt = DispatchTime.now()
   private var messages: [String] = []
   private var deliver: ((String) -> Void)?
@@ -142,7 +141,6 @@ final class WatchVoiceLink: RemoteVoiceLink, @unchecked Sendable {
   }
 
   private func begin() {
-    openings += 1
     encoder = VoiceCodec.Encoder()
     outbox = Self.makeOutbox()
     holdApp(true)
