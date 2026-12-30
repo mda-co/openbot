@@ -82,7 +82,7 @@ interface AgentEmailFile {
 
 interface AgentEmailConversation {
   joined: EmailMessageRef[];
-  unlisted: number;
+  unlisted: EmailMessageRef[];
   separate: EmailMessageRef[];
 }
 
@@ -383,7 +383,7 @@ interface Handle {
 interface ArchivedConversation {
   id: string;
   accountId: string;
-  unlisted: number;
+  alsoArchived: number;
   otherIds: string[];
   separate: EmailMessageRef[];
 }
@@ -873,10 +873,12 @@ export class AgentEmailTools {
           continue;
         }
         const { joined, unlisted, separate } =
-          lookup && Result.isSuccess(lookup) ? lookup.success : { joined: [], unlisted: 0, separate: [] };
+          lookup && Result.isSuccess(lookup) ? lookup.success : { joined: [], unlisted: [], separate: [] };
         const otherIds = idsHolding(handles, id, handle.accountId, joined);
         let error: string | null = null;
-        for (const refs of [...refBatches(joined), ...refBatches(handle.refs)]) {
+        const unlistedKeys = new Set(unlisted.map(refKey));
+        let alsoArchived = 0;
+        for (const refs of [...refBatches(handle.refs), ...refBatches(joined)]) {
           const change = changeFor(input.action, handle.accountId, refs, target?.path ?? "", tagId ?? "");
           const result = yield* Effect.result(email.apply(change));
           if (Result.isFailure(result)) {
@@ -890,29 +892,30 @@ export class AgentEmailTools {
           if (!movesMail(input.action)) continue;
           for (const ref of refs) movedRefs.add(accountRefKey(handle.accountId, ref));
           relocateHandles(handles, handle.accountId, refs, result.success.refs);
+          alsoArchived += refs.filter((ref) => unlistedKeys.has(refKey(ref))).length;
         }
+        archived.push({
+          id,
+          accountId: handle.accountId,
+          alsoArchived,
+          otherIds,
+          separate: error === null ? separate : [],
+        });
         if (error !== null) {
           failed.push({ id, error });
           continue;
         }
         if (lookup && Result.isFailure(lookup)) unverified.push(id);
-        archived.push({
-          id,
-          accountId: handle.accountId,
-          unlisted,
-          otherIds,
-          separate,
-        });
         done += 1;
       }
       const conversations = archived.flatMap((entry) => {
         const leftInInbox = entry.separate.filter((ref) => !movedRefs.has(accountRefKey(entry.accountId, ref))).length;
-        if (entry.unlisted === 0 && leftInInbox === 0) return [];
+        if (entry.alsoArchived === 0 && leftInInbox === 0) return [];
         return [
           {
             id: entry.id,
-            ...(entry.unlisted > 0 ? { alsoArchived: entry.unlisted } : {}),
-            ...(entry.unlisted > 0 && entry.otherIds.length > 0 ? { otherIds: entry.otherIds } : {}),
+            ...(entry.alsoArchived > 0 ? { alsoArchived: entry.alsoArchived } : {}),
+            ...(entry.alsoArchived > 0 && entry.otherIds.length > 0 ? { otherIds: entry.otherIds } : {}),
             ...(leftInInbox > 0 ? { leftInInbox } : {}),
           },
         ];

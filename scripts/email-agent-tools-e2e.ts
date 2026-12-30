@@ -429,7 +429,8 @@ const mail: AgentEmail = {
           folders.has(entry.ref.folderPath) &&
           conversations.has(entry.serverThread ?? entry.threadId),
       );
-      return { joined: joined.map((entry) => entry.ref), unlisted: joined.length, separate: [] };
+      const refs = joined.map((entry) => entry.ref);
+      return { joined: refs, unlisted: refs, separate: [] };
     });
   },
   apply: (change) =>

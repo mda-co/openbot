@@ -2024,7 +2024,7 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     yield* load;
     return yield* withSession(input.accountId, (session, access) =>
       Effect.gen(function* () {
-        if (!isGmail(session.client)) return { joined: [], unlisted: 0, separate: [] } satisfies EmailConversationRefs;
+        if (!isGmail(session.client)) return { joined: [], unlisted: [], separate: [] } satisfies EmailConversationRefs;
         const folders = yield* knownFolders(
           session,
           input.accountId,

@@ -74,7 +74,7 @@ export const gmailConversationRefs = Effect.fn("EmailGmail.conversationRefs")(fu
   const inInbox = (uid: number): EmailMessageRef => ({ folderPath: inbox, uid });
   return {
     joined: joined.map((row) => inInbox(row.message.uid)),
-    unlisted: new Set(joined.map(identity).filter((id) => !listedIds.has(id))).size,
+    unlisted: joined.filter((row) => !listedIds.has(identity(row))).map((row) => inInbox(row.message.uid)),
     separate: [
       ...others.filter((row) => !grouped.has(row.message)).map((row) => inInbox(row.message.uid)),
       ...older.map(inInbox),
