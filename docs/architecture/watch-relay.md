@@ -281,6 +281,11 @@ app, and it works when the phone app is closed.
 - `scripts/wear-crypto-interop-e2e.ts` (`bun run test:wear-crypto-interop`) checks that the Kotlin
   crypto and the host give the same bytes.
 
+## Live voice
+
+A voice conversation on the watch does not use the direct link. The phone runs it: see
+[Live voice on the watch](watch-voice.md).
+
 ## Exact algorithms
 
 The watch (CryptoKit) and the host (WebCrypto) must give the same bytes.

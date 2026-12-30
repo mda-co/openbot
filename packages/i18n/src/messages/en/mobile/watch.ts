@@ -9,6 +9,7 @@ export const messages = defineMessages("mobile.watch", {
   "mobile.watch.action.openOnPhone": "Open on iPhone",
   "mobile.watch.action.dictate": "Dictate",
   "mobile.watch.action.message": "Message",
+  "mobile.watch.action.talk": "Talk",
   "mobile.watch.action.listen": "Listen",
   "mobile.watch.action.stop": "Stop",
   "mobile.watch.action.send": "Send",
@@ -36,6 +37,9 @@ export const messages = defineMessages("mobile.watch", {
   "mobile.watch.done.stopped": "Stopped",
   "mobile.watch.done.onPhone": "Look at your iPhone",
   "mobile.watch.listen.reading": "Reading the reply",
+  "mobile.watch.voice.microphone": "Allow the microphone for OpenBot in the settings of the watch. Then try again.",
+  "mobile.watch.voice.phonePermission":
+    "Start a voice conversation in OpenBot on your phone one time and allow what it asks for. Then try again.",
   "mobile.watch.reply.none": "No reply yet.",
   "mobile.watch.offline.title": "iPhone not reachable",
   "mobile.watch.offline.detail": "Keep your iPhone near you, with Bluetooth or Wi-Fi on.",

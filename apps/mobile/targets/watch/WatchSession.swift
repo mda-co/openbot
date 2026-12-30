@@ -147,6 +147,10 @@ final class WatchSession: NSObject, ObservableObject {
     serversOffline || showsAge
   }
 
+  var voiceSupported: Bool {
+    readySnapshot?.voice == true
+  }
+
   var serversOffline: Bool {
     guard case .ready(let ready) = snapshot else { return false }
     return !ready.live && !(ready.paused ?? false)
@@ -203,7 +207,7 @@ final class WatchSession: NSObject, ObservableObject {
     return agent.avatar.flatMap(picture(named:))
   }
 
-  private func picture(named name: String) -> UIImage? {
+  func picture(named name: String) -> UIImage? {
     _ = avatarRevision
     guard let url = WatchAvatarFiles.url(name) else { return nil }
     if let image = pictures[name] { return image }
@@ -735,6 +739,13 @@ extension WatchSession: WCSessionDelegate {
       self.linkChanged(reachable: reachable, needsUnlock: needsUnlock)
       if reachable, self.inForeground { await self.refresh() }
     }
+  }
+
+  nonisolated func session(
+    _ session: WCSession, didReceiveMessageData messageData: Data, replyHandler: @escaping (Data) -> Void
+  ) {
+    VoiceLink.receive(messageData)
+    replyHandler(Data())
   }
 
   nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {

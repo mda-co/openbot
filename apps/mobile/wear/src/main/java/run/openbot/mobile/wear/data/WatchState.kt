@@ -91,6 +91,8 @@ data class WatchState(
 
   val showsConnectionNote: Boolean get() = serversOffline || showsAge
 
+  val voice: Boolean get() = ready?.voice == true
+
   val live: Boolean get() = ready?.live ?: false
 
   val language: String get() = ready?.language ?: java.util.Locale.getDefault().toLanguageTag()

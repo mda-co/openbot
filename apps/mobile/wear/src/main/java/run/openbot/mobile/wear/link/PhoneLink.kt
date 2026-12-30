@@ -102,7 +102,7 @@ class PhoneLink(context: Context) {
       items.mapNotNull { runCatching { readItem(application, it) }.getOrNull() }.maxByOrNull { it.ts }
     }.getOrNull()
 
-  private suspend fun phoneNode(): Node? {
+  suspend fun phoneNode(): Node? {
     val nodes = capabilities.getCapability(PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE).await().nodes
     return nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull()
   }

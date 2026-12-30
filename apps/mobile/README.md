@@ -26,6 +26,12 @@ message that it sends before Android mounts its web view, or after Android remov
 rejects these calls, and the rejection shows as a console error. The DOM component asks for the
 props again when it is ready.
 
+expo-router 58.0.35 is patched in `patches/expo-router@58.0.35.patch`. One part keeps the router of the
+newest root when an Android activity starts again. The other part takes the first window metrics from
+`openBotWindowlessMetrics` (`src/features/car-play/windowless-metrics.ts`). Android has no metrics when a
+car or a watch starts the app with no activity, and the safe area provider at the root of the router then
+renders nothing.
+
 expo-splash-screen 58.0.15 is patched in `patches/expo-splash-screen@58.0.15.patch` so Android 12
 and 13 get no splash exit animation listener. With the listener, the platform hides the starting
 window on the first draw, and the app crashes when that window is already gone. Gradle links the
@@ -569,7 +575,7 @@ Check the shortcuts on an iPhone, also with the app removed from the app switche
 
 Settings > Voice (`src/features/voice/screens/voice-settings-screen.tsx`) is one page: Preferred
 languages, Speech recognition and Reply voice, then the settings of the chosen models, the
-conversation settings and GPT live voice.
+conversation settings, GPT live voice and Gemini live voice. Only one live voice is on at a time.
 
 - The model pages (`voice-models-screen.tsx`, route `settings/voice-models?kind=listen|speak`) list
   the models of `src/features/voice/model/voice-models.ts`. A header menu filters them (all, on the

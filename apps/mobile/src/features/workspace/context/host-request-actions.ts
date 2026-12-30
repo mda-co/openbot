@@ -224,6 +224,7 @@ import {
 import { EVENTS_CAPABILITY } from "@openbot/contracts/team-protocol/events-v1";
 import { FOLLOW_UP_CONTROLS_CAPABILITY } from "@openbot/contracts/team-protocol/follow-up-controls-v1";
 import { FOLLOW_UPS_CAPABILITY } from "@openbot/contracts/team-protocol/follow-ups-v1";
+import { GEMINI_LIVE_VOICE_CAPABILITY } from "@openbot/contracts/team-protocol/gemini-live-voice-v1";
 import { GOOGLE_APPS_USAGE_CAPABILITY } from "@openbot/contracts/team-protocol/google-apps-usage-v1";
 import { HOST_AGENT_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/host-agent-limit-v1";
 import { HOST_MEMBER_UPDATE_CAPABILITY } from "@openbot/contracts/team-protocol/host-member-update-v1";
@@ -608,6 +609,7 @@ import {
   applyInstanceTransfer,
   archiveAgentMemory,
   archiveAgentThreads,
+  askGeminiLiveVoice,
   branchAgentThread,
   clearAgentContext,
   deleteAgentThread,
@@ -615,6 +617,7 @@ import {
   discardAttachmentDraft,
   discardInstanceTransfer,
   downloadInstanceTransfer,
+  getGeminiLiveVoiceStatus,
   instanceTransferSizeRefusal,
   listAgentTasks,
   listAgentThreadBranches,
@@ -644,7 +647,9 @@ import {
   stageInstanceTransferInParts,
   stageInstanceTransferWithoutMessages,
   startAgentTask,
+  startGeminiLiveVoice,
   startLiveVoice,
+  stopGeminiLiveVoice,
   stopLiveVoice,
   stopRoutineRun,
   type TeamApiRequest,
@@ -907,6 +912,7 @@ export function createHostRequestChecks(capabilities: ServerCapabilities): HostR
     canMarkUnreadFrom: (serverId) => has(serverId, CONVERSATION_UNREAD_FROM_CAPABILITY),
     canUseLiveVoice: (serverId) => has(serverId, LIVE_VOICE_CAPABILITY),
     hostKeepsLiveVoiceWords: (serverId) => has(serverId, LIVE_VOICE_UNSENT_WORDS_CAPABILITY),
+    canUseGeminiLive: (serverId) => has(serverId, GEMINI_LIVE_VOICE_CAPABILITY),
     canUseAgentVoices: (serverId) => has(serverId, AGENT_VOICES_CAPABILITY),
     attachmentLimit: (serverId) => messageAttachmentLimit(has(serverId, MESSAGE_ATTACHMENTS_CAPABILITY)),
     attachmentSupport: (serverId) => {
@@ -1083,6 +1089,8 @@ export function createHostRequestActions({
     capabilityApi(serverId, HOST_AGENT_LIMIT_CAPABILITY, "mobile.server.settings.agentLimitUnsupported");
   const signalHomeAdmin = (serverId: string) =>
     capabilityApi(serverId, HOST_SIGNAL_HOME_CAPABILITY, "mobile.server.settings.signalHomeUnsupported");
+  const geminiLiveApi = (serverId: string) =>
+    capabilityApi(serverId, GEMINI_LIVE_VOICE_CAPABILITY, "error.team.geminiLiveVoiceUnsupported");
   const voiceModelAdmin = (serverId: string) =>
     capabilityApi(serverId, HOST_VOICE_MODEL_CAPABILITY, "mobile.server.settings.voiceModelUnsupported");
   const voiceLanguageAdmin = (serverId: string) =>
@@ -2452,6 +2460,12 @@ export function createHostRequestActions({
           sessionId,
         ),
       ),
+    loadGeminiLiveStatus: async (serverId) => runTeamRequest(getGeminiLiveVoiceStatus(geminiLiveApi(serverId))),
+    startGeminiLive: async (agentId, serverId) =>
+      runTeamRequest(startGeminiLiveVoice(geminiLiveApi(serverId), { agentId })),
+    askGeminiLive: async (input, serverId) => runTeamRequest(askGeminiLiveVoice(geminiLiveApi(serverId), input)),
+    stopGeminiLive: async (sessionId, serverId) =>
+      runTeamRequest(stopGeminiLiveVoice(geminiLiveApi(serverId), sessionId)),
     compactContext: async (agentId, serverId, taskId) => {
       requireCapability(capabilities, serverId, CONTEXT_COMPACT_CAPABILITY, "mobile.agent.compact.unsupported");
       if (taskId === undefined)

@@ -10,6 +10,7 @@ export const messages = {
   "mobile.watch.action.openOnPhone": "Buka di iPhone",
   "mobile.watch.action.dictate": "Dikte",
   "mobile.watch.action.message": "Pesan",
+  "mobile.watch.action.talk": "Bicara",
   "mobile.watch.action.listen": "Dengarkan",
   "mobile.watch.action.stop": "Hentikan",
   "mobile.watch.action.send": "Kirim",
@@ -38,6 +39,9 @@ export const messages = {
   "mobile.watch.done.stopped": "Dihentikan",
   "mobile.watch.done.onPhone": "Lihat iPhone Anda",
   "mobile.watch.listen.reading": "Membacakan balasan",
+  "mobile.watch.voice.microphone": "Izinkan mikrofon untuk OpenBot di pengaturan jam tangan. Lalu coba lagi.",
+  "mobile.watch.voice.phonePermission":
+    "Mulai percakapan suara di OpenBot di ponsel sekali dan izinkan yang diminta. Lalu coba lagi.",
   "mobile.watch.reply.none": "Belum ada balasan.",
   "mobile.watch.offline.title": "iPhone tidak terjangkau",
   "mobile.watch.offline.detail": "Dekatkan iPhone dan aktifkan Bluetooth atau Wi-Fi.",

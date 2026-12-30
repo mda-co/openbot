@@ -48,6 +48,16 @@ const WATCH_TEXT_KEYS = [
   "mobile.watch.action.openOnPhone",
   "mobile.watch.action.dictate",
   "mobile.watch.action.message",
+  "mobile.watch.action.talk",
+  "mobile.watch.voice.microphone",
+  "mobile.chat.liveVoice.phase.starting",
+  "mobile.chat.liveVoice.phase.listening",
+  "mobile.chat.liveVoice.phase.muted",
+  "mobile.chat.liveVoice.mute",
+  "mobile.chat.liveVoice.unmute",
+  "mobile.chat.liveVoice.interrupt",
+  "mobile.chat.liveVoice.sendNow",
+  "mobile.chat.liveVoice.end",
   "mobile.watch.action.listen",
   "mobile.watch.action.stop",
   "mobile.watch.action.send",
@@ -162,6 +172,7 @@ export interface WatchSnapshotInput {
   folderPins: (serverId: string) => readonly SidebarPin[];
   layout: (serverId: string) => SidebarLayoutSnapshot | null;
   paused: boolean;
+  voice?: boolean;
   live: Pick<LiveWorkspaceState, WatchSnapshotLiveKey>;
   conversation: (agentId: string) => MobileConversation | undefined;
   avatar: (agent: MobileAgent) => string | undefined;
@@ -486,6 +497,7 @@ export function buildWatchSnapshot(input: WatchSnapshotInput): WatchSnapshot {
     ...(input.account ? { account: input.account } : {}),
     live: servers.some(input.online),
     paused: input.paused,
+    ...(input.voice ? { voice: true } : {}),
     accent: input.accent,
     language: text.locale,
     text: watchTexts(text.t, waiting),

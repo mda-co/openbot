@@ -57,6 +57,7 @@ declare class SpeechModule extends NativeModule<SpeechEvents> {
   conversationDuplex(): boolean;
   pausePlayback(): void;
   resumePlayback(): void;
+  setRemoteAudio?(active: boolean): void;
 }
 
 export const speechNative = requireOptionalNativeModule<SpeechModule>("OpenBotSpeech");
