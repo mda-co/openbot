@@ -39,7 +39,8 @@ const HIDES_ITS_CONTENT =
   /^(?:button|object|applet|video|audio|dialog|details|portal|frameset|noscript|template|select|svg|math)$/u;
 const DRAWING = /^(?:svg|math)$/u;
 const HAS_NO_CONTENT = /^(?:area|base|br|col|embed|frame|hr|img|input|link|meta|param|source|track|wbr)$/u;
-const TEXT_AFTER_PAGE = "<div>.</div></script></style></head></title></template>";
+const END_MARK = "\uE000";
+const TEXT_AFTER_PAGE = `<div>${END_MARK}</div></script></style></head></title></template>`;
 
 function pageSource(text: string): string {
   const start = text.trimStart().replace(XML_DECLARATION, "");
@@ -117,7 +118,7 @@ function leavesContentOpen(page: string): boolean {
     const tag = matchAt(TAG_NAME, text, at);
     const name = (tag?.[1] ?? "").toLowerCase();
     const hides = HIDES_ITS_CONTENT.test(name);
-    const tagStop = tag && (hides ? tagEnd(text, at + 1) : readTag(text, at, tag)?.end);
+    const tagStop = tag && (hides || drawings ? tagEnd(text, at + 1) : readTag(text, at, tag)?.end);
     if (tag && !tagStop) return true;
     const end = tagStop ?? at + 1;
     const isEmpty = drawings
@@ -135,7 +136,7 @@ function leavesContentOpen(page: string): boolean {
 }
 
 function hidesTextAfter(page: string): boolean {
-  return leavesContentOpen(page) || !htmlToText(`${page}\n${TEXT_AFTER_PAGE}`).endsWith(".");
+  return leavesContentOpen(page) || !htmlToText(`${page}\n${TEXT_AFTER_PAGE}`).endsWith(END_MARK);
 }
 
 function firstPage(text: string): string | null {
