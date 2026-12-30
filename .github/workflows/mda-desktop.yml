@@ -96,34 +96,9 @@ jobs:
           name: windows
           path: dist/*
 
-  macos:
-    needs: prepare
-    runs-on: macos-latest
-    timeout-minutes: 30
-    # GitHub-hosted macOS runners are occasionally unavailable and jobs can be
-    # cancelled before starting. Do not block Linux/Windows artifacts/release.
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: mda
-      - name: Build macOS packages (arm64 and x64)
-        run: |
-          ./mda/desktop/build-macos.sh --version "${{ needs.prepare.outputs.version }}" --arch arm64 --out dist
-          ./mda/desktop/build-macos.sh --version "${{ needs.prepare.outputs.version }}" --arch x64 --out dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: dist/*
-
   release:
-    needs: [prepare, linux, windows, macos]
-    if: >-
-      always() &&
-      needs.prepare.result == 'success' &&
-      needs.prepare.outputs.publish == 'true' &&
-      needs.linux.result == 'success' &&
-      needs.windows.result == 'success'
+    needs: [prepare, linux, windows]
+    if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
