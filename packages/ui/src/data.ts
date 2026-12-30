@@ -65,6 +65,7 @@ export type AgentStep =
 export interface AgentStepsFacts {
   durationMs: number;
   failed: number;
+  failedApps: string[];
   closesTurn: boolean;
 }
 
@@ -74,6 +75,8 @@ export type TraceSpanIcon = "agent" | "thinking" | "text" | "search" | "read" | 
 
 export interface TraceSpan {
   id: string;
+  modelRequests?: number;
+  durationMs?: number | null;
   parentId: string | null;
   name: string;
   detail?: string;
