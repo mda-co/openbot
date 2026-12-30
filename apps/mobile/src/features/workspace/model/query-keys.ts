@@ -23,6 +23,7 @@ type AgentRecordPart =
   | "new-chat"
   | "plan-card"
   | "auto-continue"
+  | "compaction-size"
   | "email-send"
   | "builtin-memory"
   | "memory-source"
@@ -40,6 +41,7 @@ export const AGENT_SETTINGS_PARTS: readonly string[] = [
   "new-chat",
   "plan-card",
   "auto-continue",
+  "compaction-size",
   "email-send",
   "builtin-memory",
   "memory-source",
@@ -56,6 +58,7 @@ export const queryKeys = {
   hostedServerPlans: (...scope: [QueryScope] | []) => ["hosted-server-plans", ...(scope[0] ?? [])],
   hostedServerCatalog: (...scope: [QueryScope] | []) => ["hosted-server-catalog", ...(scope[0] ?? [])],
   billing: (...scope: [QueryScope] | []) => ["billing", ...(scope[0] ?? [])],
+  license: (...scope: [QueryScope] | []) => ["license", ...(scope[0] ?? [])],
   credits: (...scope: [QueryScope] | []) => ["credits", ...(scope[0] ?? [])],
   creditActivity: (...scope: [QueryScope] | []) => ["credit-activity", ...(scope[0] ?? [])],
   referrals: (...scope: [QueryScope] | []) => ["referrals", ...(scope[0] ?? [])],

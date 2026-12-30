@@ -65,6 +65,7 @@ export type AgentStep =
 export interface AgentStepsFacts {
   durationMs: number;
   failed: number;
+  failedApps: string[];
   closesTurn: boolean;
 }
 
@@ -74,6 +75,8 @@ export type TraceSpanIcon = "agent" | "thinking" | "text" | "search" | "read" | 
 
 export interface TraceSpan {
   id: string;
+  modelRequests?: number;
+  durationMs?: number | null;
   parentId: string | null;
   name: string;
   detail?: string;
@@ -150,6 +153,7 @@ export interface RoutineRunMarkerModel extends Omit<RoutineRunConversationEvent,
   previousTransitions?: Array<RoutineRunMarkerTransition>;
   expanded?: boolean;
   card?: boolean;
+  foldedReport?: { messageIds: string[]; text: string };
 }
 
 interface RoutineRunList {
@@ -324,6 +328,7 @@ export interface AgentProfile {
   allowNewChat?: boolean | undefined;
   quickAcknowledgement?: boolean | undefined;
   autoContinue?: boolean | undefined;
+  compactChatsAt?: number | undefined;
   memory?: boolean | undefined;
   ownBrowserSession?: boolean | undefined;
   browserProfileId?: string | undefined;
