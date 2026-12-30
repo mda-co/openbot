@@ -188,16 +188,19 @@ export const OptionIcons: Story = {
   },
 };
 
+export const MultiSelectWithLimit: Story = {
+  args: {
+    questions: multiSelectQuestion.map((question) => ({ ...question, detail: "Choose up to 2.", maxChoices: 2 })),
+    initialPicks: { checks: ["Unit tests", "Type check"] },
+  },
+};
+
 export const MultiSelect: Story = {
   args: { questions: multiSelectQuestion },
 };
 
 export const SecretAnswer: Story = {
   args: { questions: secretQuestion },
-};
-
-export const Sending: Story = {
-  args: { pending: true },
 };
 
 export const Empty: Story = {
@@ -225,6 +228,17 @@ export const PersistedAnswered: Story = {
         secrets: { status: "answered", answers: ["Environment file"] },
         rollout: { status: "skipped" },
       },
+    },
+  },
+};
+
+export const PersistedAnsweredByTeammate: Story = {
+  args: {
+    questions: multiSelectQuestion,
+    resolution: {
+      status: "answered",
+      answeredBy: "Lead",
+      responses: { checks: { status: "answered", answers: ["Unit tests"] } },
     },
   },
 };
@@ -318,8 +332,4 @@ export const PersistedLongAnswerNarrow: Story = {
       </div>
     ),
   ],
-};
-
-export const PreviewOnly: Story = {
-  args: { readOnly: true },
 };

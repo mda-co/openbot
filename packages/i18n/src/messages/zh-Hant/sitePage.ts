@@ -43,6 +43,8 @@ export const messages = {
   "sitePage.connect.restartHint": "在 OpenBot 中，依次開啟{marketplace}、{apps}、{name}，然後選擇{connect}。",
   "sitePage.connect.notOpened":
     "請啟動 OpenBot，然後重試。如果這台電腦上沒有 OpenBot，請下載它，並在應用中連線 {name}。",
+  "sitePage.connect.notOpenedCopy":
+    "如果 OpenBot 已開啟，請選擇「複製連結」，然後把連結貼上到 OpenBot 的 {name} 視窗中。如果這台電腦上沒有 OpenBot，請下載後在應用中連線 {name}。",
   "sitePage.mcpReturn.sending": "正在將登入傳送到 OpenBot…",
   "sitePage.mcpReturn.sent": "你的 OpenBot 分頁會完成登入。你可以關閉此分頁。",
   "sitePage.mcpReturn.pasteTitle": "在 OpenBot 中完成登入",
@@ -140,9 +142,12 @@ export const messages = {
     "帶有禮物圖示的模型支援迎新點數。迎新點數必須足以支付整次請求的費用，不能與購買的點數合用，也不能轉到伺服器。",
   "sitePage.credits.license": "點數包和許可證",
   "sitePage.credits.licenseBody":
-    "在應用中開啟「點數」，即可為自己或伺服器購買點數包。Starter 許可證每月含 {starter} 點數。Team 許可證每月為 {people} 人提供 {team} 點數，每增加一人再加 {extra} 點數。未使用的許可證點數每月到期。",
+    "在應用中開啟「點數」，即可為自己或伺服器購買點數包。每位擁有許可證的人每月可獲得 {amount} 點數。未使用的許可證點數每月到期。",
   "sitePage.credits.googleAppsBody":
     "透過 OpenBot 登入 Google 時，每台伺服器上的 Gmail、Google 日曆和 Google 雲端硬碟每月共享 {free} 次免費呼叫。超出後，每 1 點數可呼叫 {perCredit} 次。在 Gmail 中，每次搜尋郵件會話或取得草稿清單均計為 {search} 次呼叫。",
+  "sitePage.credits.hosting": "應用託管與即時資料",
+  "sitePage.credits.hostingBody":
+    "已發布的網站和應用永久線上，靜態頁面不消耗點數。即時功能（多人聯機、問卷、排行榜與共享狀態）每個帳號每月包含少量免費額度。超出後可按應用開啟點數並設定月度上限：1 點數約等於 50 分鐘多人聯機或 2,000 次儲存與回答。額外站點名額每個 {slotCredits} 點數。",
   "sitePage.credits.unavailable": "暫時無法顯示模型價格。",
   "sitePage.credits.search": "搜尋模型或開發商",
   "sitePage.credits.categories": "模型型別",

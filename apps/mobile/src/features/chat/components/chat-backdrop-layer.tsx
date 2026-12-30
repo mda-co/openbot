@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCSSVariable, useUniwind } from "uniwind";
 import { HtmlPage } from "@/features/chat/components/html-page";
+import { useLowPowerReduces } from "@/features/low-power/model/low-power-mode";
 import { useRemoteChatContent } from "@/features/servers/model/use-remote-chat-content";
 import {
   agentBackdropFile,
@@ -13,8 +14,10 @@ import {
   type ChatBackdropChoice,
   useChatBackdrop,
 } from "@/features/settings/model/chat-backdrop";
+import { useChatBackgroundColor } from "@/features/settings/model/chat-background";
 import { tintedReplyColor, useMessageColor } from "@/features/settings/model/message-color";
-import { useReducedMotion } from "@/shared/lib/motion";
+import { useSplitLayout } from "@/shared/components/adaptive-split";
+import { useLoopingMotion } from "@/shared/lib/motion";
 import { useAppForeground } from "@/shared/lib/use-app-foreground";
 import { ChatBackdropSceneView } from "./chat-backdrop-scene";
 
@@ -28,6 +31,13 @@ export function useChatBackdropBase(): string | null {
   if (choice === "none") return null;
   if (isChatBackdropScene(choice)) return CHAT_BACKDROP_BASE[choice][dark ? "dark" : "light"];
   return background;
+}
+
+export function useChatScreenBackground(): string {
+  const backdropBase = useChatBackdropBase();
+  const pickedBackground = useChatBackgroundColor();
+  const background = String(useThemeColor("background"));
+  return backdropBase ?? pickedBackground ?? background;
 }
 
 function useShownBackdrop(): ChatBackdropChoice {
@@ -68,7 +78,15 @@ function useAgentPage(enabled: boolean): string | null {
   return enabled ? (page?.html ?? null) : null;
 }
 
-export function ChatBackdropLayer({ variant, active }: { variant: "chat" | "header" | "preview"; active: boolean }) {
+export function ChatBackdropLayer({
+  variant,
+  active,
+  animate: allowAnimation = true,
+}: {
+  variant: "chat" | "header" | "preview";
+  active: boolean;
+  animate?: boolean;
+}) {
   const dark = useUniwind().theme === "dark";
   const choice = useShownBackdrop();
   const base = useChatBackdropBase();
@@ -77,11 +95,12 @@ export function ChatBackdropLayer({ variant, active }: { variant: "chat" | "head
   const agentName = useChatBackdrop((state) => state.agentPage?.name ?? "");
   const pageScripts = useRemoteChatContent(useChatBackdrop((state) => state.agentPage?.serverId));
   const foreground = useAppForeground();
-  const reducedMotion = useReducedMotion();
-  const page = useAgentPage(choice === "agent");
+  const loops = useLoopingMotion();
+  const lowPower = useLowPowerReduces("motion");
+  const page = useAgentPage(choice === "agent" && !lowPower);
   const id = useId();
   if (choice === "none" || base === null) return null;
-  const animate = active && foreground && !reducedMotion;
+  const animate = allowAnimation && active && foreground && loops;
   const cover = (1 - strength) * MAX_COVER;
   const scrim = variant === "header" ? cover * 0.5 : cover;
   const scrimId = `${id}-scrim`;
@@ -122,10 +141,11 @@ export function ChatBackdropLayer({ variant, active }: { variant: "chat" | "head
 
 export function HomeBackdropBand({ height, active }: { height: number; active: boolean }) {
   const choice = useShownBackdrop();
+  const split = useSplitLayout();
   if (choice === "none" || height <= 0) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height }}>
-      <ChatBackdropLayer variant="header" active={active} />
+      <ChatBackdropLayer variant="header" active={active} animate={split === null} />
     </View>
   );
 }

@@ -46,6 +46,8 @@ export const messages = defineMessages("sitePage", {
   "sitePage.connect.restartHint": "In OpenBot, open {marketplace}, then {apps}, then {name}, and select {connect}.",
   "sitePage.connect.notOpened":
     "Start OpenBot, then try again. If OpenBot is not on this computer, download it and connect {name} from the app.",
+  "sitePage.connect.notOpenedCopy":
+    "If OpenBot is open, select Copy link, then paste the link in the {name} window in OpenBot. If OpenBot is not on this computer, download it and connect {name} from the app.",
   "sitePage.mcpReturn.sending": "Sending the sign-in to OpenBot…",
   "sitePage.mcpReturn.sent": "Your OpenBot tab finishes the sign-in. You can close this tab.",
   "sitePage.mcpReturn.pasteTitle": "Finish the sign-in in OpenBot",
@@ -171,9 +173,12 @@ export const messages = defineMessages("sitePage", {
     "Look for the gift icon. Your welcome credits must cover the full request. You cannot combine them with paid credits or move them to a server.",
   "sitePage.credits.license": "Packs and licenses",
   "sitePage.credits.licenseBody":
-    "Open Credits in the app to buy a pack for yourself or a server. Each month, Starter includes {starter} credits. Team includes {team} for {people} people, plus {extra} per extra person. Unused license credits expire each month.",
+    "Open Credits in the app to buy a pack for yourself or a server. Each month, each person with a license gets {amount} credits. Unused license credits expire each month.",
   "sitePage.credits.googleAppsBody":
     "With OpenBot’s Google sign-in, Gmail, Google Calendar and Google Drive share {free} free calls per server each month. After that, 1 credit pays for {perCredit} calls. In Gmail, each thread search or request to list drafts counts as {search} calls.",
+  "sitePage.credits.hosting": "App hosting and live data",
+  "sitePage.credits.hostingBody":
+    "Published websites and apps stay online with no expiry and use no credits for static pages. Live features (multiplayer, surveys, leaderboards and shared state) include a small monthly starter allowance per account. After that, turn on credits per app with a monthly cap: 1 credit pays for about 50 minutes of multiplayer or 2,000 saves and answers. Extra site slots cost {slotCredits} credits each.",
   "sitePage.credits.unavailable": "Model prices are temporarily unavailable.",
   "sitePage.credits.search": "Search models or makers",
   "sitePage.credits.categories": "Model types",

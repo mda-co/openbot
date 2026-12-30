@@ -16,7 +16,6 @@ import { Route as TeamsRouteImport } from './routes/_teams'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AppPreviewRouteImport } from './routes/app-preview'
 import { Route as BrandingRouteImport } from './routes/branding'
-import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ChromeExtensionRouteImport } from './routes/chrome-extension'
 import { Route as ClaRouteImport } from './routes/cla'
 import { Route as CommercialLicenseRouteImport } from './routes/commercial-license'
@@ -59,12 +58,15 @@ import { Route as ArtifactsLabelRouteImport } from './routes/artifacts/$label'
 import { Route as BillingReturnRouteImport } from './routes/billing/return'
 import { Route as BrandIndexRouteImport } from './routes/brand/index'
 import { Route as BrandFileRouteImport } from './routes/brand/$file'
+import { Route as ChangelogIndexRouteImport } from './routes/changelog/index'
+import { Route as ChangelogMonthRouteImport } from './routes/changelog/$month'
 import { Route as CompareIndexRouteImport } from './routes/compare/index'
 import { Route as CompareSlugRouteImport } from './routes/compare/$slug'
 import { Route as CompareRssDotxmlRouteImport } from './routes/compare/rss[.]xml'
 import { Route as DiscordConnectRouteImport } from './routes/discord/connect'
 import { Route as DownloadIndexRouteImport } from './routes/download/index'
 import { Route as DownloadPlatformRouteImport } from './routes/download/$platform'
+import { Route as ForAudienceRouteImport } from './routes/for/$audience'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesSlugRouteImport } from './routes/guides/$slug'
 import { Route as GuidesRssDotxmlRouteImport } from './routes/guides/rss[.]xml'
@@ -90,6 +92,7 @@ import { Route as ProvidersIndexRouteImport } from './routes/providers/index'
 import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
 import { Route as ProvidersRssDotxmlRouteImport } from './routes/providers/rss[.]xml'
 import { Route as SlackConnectRouteImport } from './routes/slack/connect'
+import { Route as V1ComputerLinkRouteImport } from './routes/v1/computer-link'
 import { Route as V1ContactRouteImport } from './routes/v1/contact'
 import { Route as V1FeedbackRouteImport } from './routes/v1/feedback'
 import { Route as V1MeRouteImport } from './routes/v1/me'
@@ -166,10 +169,12 @@ import { Route as V1FeedbackWithdrawRouteImport } from './routes/v1/feedback/wit
 import { Route as V1GithubInstallationTokensRouteImport } from './routes/v1/github/installation-tokens'
 import { Route as V1GithubPublicRepositoriesRouteImport } from './routes/v1/github/public-repositories'
 import { Route as V1GoogleAppsCreditsRouteImport } from './routes/v1/google-apps/credits'
+import { Route as V1InternalLiveCreditsRouteImport } from './routes/v1/internal/live-credits'
 import { Route as V1MeActivityRouteImport } from './routes/v1/me/activity'
 import { Route as V1MeAnalyticsRouteImport } from './routes/v1/me/analytics'
 import { Route as V1MeAvatarRouteImport } from './routes/v1/me/avatar'
 import { Route as V1MeChatColorRouteImport } from './routes/v1/me/chat-color'
+import { Route as V1MeComputerLinkRouteImport } from './routes/v1/me/computer-link'
 import { Route as V1MeDeletionRouteImport } from './routes/v1/me/deletion'
 import { Route as V1MeFollowUpsRouteImport } from './routes/v1/me/follow-ups'
 import { Route as V1MeProfileRouteImport } from './routes/v1/me/profile'
@@ -189,6 +194,7 @@ import { Route as V1PluginsCatalogRouteImport } from './routes/v1/plugins/catalo
 import { Route as V1SitesIndexRouteImport } from './routes/v1/sites/index'
 import { Route as V1SitesSiteIdRouteImport } from './routes/v1/sites/$siteId'
 import { Route as V1SitesReportsRouteImport } from './routes/v1/sites/reports'
+import { Route as V1SitesSlotsRouteImport } from './routes/v1/sites/slots'
 import { Route as V1SkillsIndexRouteImport } from './routes/v1/skills/index'
 import { Route as V1SkillsSkillIdRouteImport } from './routes/v1/skills/$skillId'
 import { Route as V1SkillsMineRouteImport } from './routes/v1/skills/mine'
@@ -227,6 +233,7 @@ import { Route as V1MarketplaceAgentsAgentIdRouteImport } from './routes/v1/mark
 import { Route as V1MarketplaceAgentsMineRouteImport } from './routes/v1/marketplace/agents/mine'
 import { Route as V1MeBillingIndexRouteImport } from './routes/v1/me/billing/index'
 import { Route as V1MeBillingDetailsRouteImport } from './routes/v1/me/billing/details'
+import { Route as V1MeBillingPaymentDueRouteImport } from './routes/v1/me/billing/payment-due'
 import { Route as V1MeBillingPortalRouteImport } from './routes/v1/me/billing/portal'
 import { Route as V1MeBillingStorageRouteImport } from './routes/v1/me/billing/storage'
 import { Route as V1MeCreditsIndexRouteImport } from './routes/v1/me/credits/index'
@@ -236,14 +243,18 @@ import { Route as V1MeCreditsRedeemRouteImport } from './routes/v1/me/credits/re
 import { Route as V1MeCreditsTransferRouteImport } from './routes/v1/me/credits/transfer'
 import { Route as V1MeLicenseIndexRouteImport } from './routes/v1/me/license/index'
 import { Route as V1MeLicenseCheckoutRouteImport } from './routes/v1/me/license/checkout'
+import { Route as V1MeLicenseOrganizationRouteImport } from './routes/v1/me/license/organization'
 import { Route as V1MeLicensePlanRouteImport } from './routes/v1/me/license/plan'
 import { Route as V1MeLicenseReminderRouteImport } from './routes/v1/me/license/reminder'
 import { Route as V1MeLicenseRenewalRouteImport } from './routes/v1/me/license/renewal'
+import { Route as V1MeLicenseSeatsRouteImport } from './routes/v1/me/license/seats'
 import { Route as V1MeLicenseUsersRouteImport } from './routes/v1/me/license/users'
 import { Route as V1MediaJobsIndexRouteImport } from './routes/v1/media/jobs/index'
 import { Route as V1MobileAuthCompanyExchangeRouteImport } from './routes/v1/mobile-auth/company/exchange'
 import { Route as V1MobileAuthDevicesSessionIdRouteImport } from './routes/v1/mobile-auth/devices/$sessionId'
 import { Route as V1MobileAuthEmailVerifyRouteImport } from './routes/v1/mobile-auth/email/verify'
+import { Route as V1SitesSiteIdLiveBudgetRouteImport } from './routes/v1/sites/$siteId/live-budget'
+import { Route as V1SitesAdminLimitsRouteImport } from './routes/v1/sites/admin/limits'
 import { Route as V1SkillsSkillIdCardRouteImport } from './routes/v1/skills/$skillId/card'
 import { Route as V1SkillsSkillIdContentRouteImport } from './routes/v1/skills/$skillId/content'
 import { Route as V1SkillsSkillIdIconRouteImport } from './routes/v1/skills/$skillId/icon'
@@ -292,6 +303,8 @@ import { Route as V1SkillsAdminCardsVersionIdRouteImport } from './routes/v1/ski
 import { Route as V1SkillsAdminFeaturedSkillIdRouteImport } from './routes/v1/skills/admin/featured/$skillId'
 import { Route as V1SkillsAdminSubmissionsVersionIdRouteImport } from './routes/v1/skills/admin/submissions/$versionId'
 import { Route as V1SkillsAdminVerifiedSkillIdRouteImport } from './routes/v1/skills/admin/verified/$skillId'
+import { Route as V1StudioExploreAppsIndexRouteImport } from './routes/v1/studio/explore/apps/index'
+import { Route as V1StudioExploreAppsAppIdRouteImport } from './routes/v1/studio/explore/apps/$appId'
 import { Route as V2HostingServersServerIdIndexRouteImport } from './routes/v2/hosting/servers/$serverId/index'
 import { Route as V2HostingServersServerIdActivityRouteImport } from './routes/v2/hosting/servers/$serverId/activity'
 import { Route as V2HostingServersServerIdCheckoutRouteImport } from './routes/v2/hosting/servers/$serverId/checkout'
@@ -341,6 +354,8 @@ import { Route as V1MarketplaceAgentsAdminSubmissionsVersionIdRouteImport } from
 import { Route as V1MarketplaceAgentsAdminVerifiedAgentIdRouteImport } from './routes/v1/marketplace/agents/admin/verified/$agentId'
 import { Route as V1MediaJobsJobIdOutputsIndexRouteImport } from './routes/v1/media/jobs/$jobId/outputs/$index'
 import { Route as V1SkillsSkillIdVersionsVersionIdContentRouteImport } from './routes/v1/skills/$skillId/versions/$versionId/content'
+import { Route as V1StudioExploreAppsAppIdCoverRouteImport } from './routes/v1/studio/explore/apps/$appId/cover'
+import { Route as V1StudioExploreAppsAppIdRemixRouteImport } from './routes/v1/studio/explore/apps/$appId/remix'
 import { Route as V2RemoteHostsHostIdCompanySignInIndexRouteImport } from './routes/v2/remote/hosts/$hostId/company-sign-in/index'
 import { Route as V2RemoteHostsHostIdCompanySignInScimTokenRouteImport } from './routes/v2/remote/hosts/$hostId/company-sign-in/scim-token'
 import { Route as V2RemoteHostsHostIdCompanySignInTestRouteImport } from './routes/v2/remote/hosts/$hostId/company-sign-in/test'
@@ -376,11 +391,6 @@ const AppPreviewRoute = AppPreviewRouteImport.update({
 const BrandingRoute = BrandingRouteImport.update({
   id: '/branding',
   path: '/branding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChromeExtensionRoute = ChromeExtensionRouteImport.update({
@@ -595,6 +605,16 @@ const BrandFileRoute = BrandFileRouteImport.update({
   path: '/brand/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChangelogIndexRoute = ChangelogIndexRouteImport.update({
+  id: '/changelog/',
+  path: '/changelog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogMonthRoute = ChangelogMonthRouteImport.update({
+  id: '/changelog/$month',
+  path: '/changelog/$month',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareIndexRoute = CompareIndexRouteImport.update({
   id: '/compare/',
   path: '/compare/',
@@ -623,6 +643,11 @@ const DownloadIndexRoute = DownloadIndexRouteImport.update({
 const DownloadPlatformRoute = DownloadPlatformRouteImport.update({
   id: '/download/$platform',
   path: '/download/$platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForAudienceRoute = ForAudienceRouteImport.update({
+  id: '/for/$audience',
+  path: '/for/$audience',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
@@ -748,6 +773,11 @@ const ProvidersRssDotxmlRoute = ProvidersRssDotxmlRouteImport.update({
 const SlackConnectRoute = SlackConnectRouteImport.update({
   id: '/slack/connect',
   path: '/slack/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const V1ComputerLinkRoute = V1ComputerLinkRouteImport.update({
+  id: '/v1/computer-link',
+  path: '/v1/computer-link',
   getParentRoute: () => rootRouteImport,
 } as any)
 const V1ContactRoute = V1ContactRouteImport.update({
@@ -1136,6 +1166,11 @@ const V1GoogleAppsCreditsRoute = V1GoogleAppsCreditsRouteImport.update({
   path: '/v1/google-apps/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1InternalLiveCreditsRoute = V1InternalLiveCreditsRouteImport.update({
+  id: '/v1/internal/live-credits',
+  path: '/v1/internal/live-credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V1MeActivityRoute = V1MeActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
@@ -1154,6 +1189,11 @@ const V1MeAvatarRoute = V1MeAvatarRouteImport.update({
 const V1MeChatColorRoute = V1MeChatColorRouteImport.update({
   id: '/chat-color',
   path: '/chat-color',
+  getParentRoute: () => V1MeRoute,
+} as any)
+const V1MeComputerLinkRoute = V1MeComputerLinkRouteImport.update({
+  id: '/computer-link',
+  path: '/computer-link',
   getParentRoute: () => V1MeRoute,
 } as any)
 const V1MeDeletionRoute = V1MeDeletionRouteImport.update({
@@ -1249,6 +1289,11 @@ const V1SitesSiteIdRoute = V1SitesSiteIdRouteImport.update({
 const V1SitesReportsRoute = V1SitesReportsRouteImport.update({
   id: '/v1/sites/reports',
   path: '/v1/sites/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const V1SitesSlotsRoute = V1SitesSlotsRouteImport.update({
+  id: '/v1/sites/slots',
+  path: '/v1/sites/slots',
   getParentRoute: () => rootRouteImport,
 } as any)
 const V1SkillsIndexRoute = V1SkillsIndexRouteImport.update({
@@ -1446,6 +1491,11 @@ const V1MeBillingDetailsRoute = V1MeBillingDetailsRouteImport.update({
   path: '/billing/details',
   getParentRoute: () => V1MeRoute,
 } as any)
+const V1MeBillingPaymentDueRoute = V1MeBillingPaymentDueRouteImport.update({
+  id: '/billing/payment-due',
+  path: '/billing/payment-due',
+  getParentRoute: () => V1MeRoute,
+} as any)
 const V1MeBillingPortalRoute = V1MeBillingPortalRouteImport.update({
   id: '/billing/portal',
   path: '/billing/portal',
@@ -1491,6 +1541,11 @@ const V1MeLicenseCheckoutRoute = V1MeLicenseCheckoutRouteImport.update({
   path: '/license/checkout',
   getParentRoute: () => V1MeRoute,
 } as any)
+const V1MeLicenseOrganizationRoute = V1MeLicenseOrganizationRouteImport.update({
+  id: '/license/organization',
+  path: '/license/organization',
+  getParentRoute: () => V1MeRoute,
+} as any)
 const V1MeLicensePlanRoute = V1MeLicensePlanRouteImport.update({
   id: '/license/plan',
   path: '/license/plan',
@@ -1504,6 +1559,11 @@ const V1MeLicenseReminderRoute = V1MeLicenseReminderRouteImport.update({
 const V1MeLicenseRenewalRoute = V1MeLicenseRenewalRouteImport.update({
   id: '/license/renewal',
   path: '/license/renewal',
+  getParentRoute: () => V1MeRoute,
+} as any)
+const V1MeLicenseSeatsRoute = V1MeLicenseSeatsRouteImport.update({
+  id: '/license/seats',
+  path: '/license/seats',
   getParentRoute: () => V1MeRoute,
 } as any)
 const V1MeLicenseUsersRoute = V1MeLicenseUsersRouteImport.update({
@@ -1531,6 +1591,16 @@ const V1MobileAuthDevicesSessionIdRoute =
 const V1MobileAuthEmailVerifyRoute = V1MobileAuthEmailVerifyRouteImport.update({
   id: '/v1/mobile-auth/email/verify',
   path: '/v1/mobile-auth/email/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const V1SitesSiteIdLiveBudgetRoute = V1SitesSiteIdLiveBudgetRouteImport.update({
+  id: '/live-budget',
+  path: '/live-budget',
+  getParentRoute: () => V1SitesSiteIdRoute,
+} as any)
+const V1SitesAdminLimitsRoute = V1SitesAdminLimitsRouteImport.update({
+  id: '/v1/sites/admin/limits',
+  path: '/v1/sites/admin/limits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const V1SkillsSkillIdCardRoute = V1SkillsSkillIdCardRouteImport.update({
@@ -1797,6 +1867,18 @@ const V1SkillsAdminVerifiedSkillIdRoute =
   V1SkillsAdminVerifiedSkillIdRouteImport.update({
     id: '/v1/skills/admin/verified/$skillId',
     path: '/v1/skills/admin/verified/$skillId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const V1StudioExploreAppsIndexRoute =
+  V1StudioExploreAppsIndexRouteImport.update({
+    id: '/v1/studio/explore/apps/',
+    path: '/v1/studio/explore/apps/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const V1StudioExploreAppsAppIdRoute =
+  V1StudioExploreAppsAppIdRouteImport.update({
+    id: '/v1/studio/explore/apps/$appId',
+    path: '/v1/studio/explore/apps/$appId',
     getParentRoute: () => rootRouteImport,
   } as any)
 const V2HostingServersServerIdIndexRoute =
@@ -2092,6 +2174,18 @@ const V1SkillsSkillIdVersionsVersionIdContentRoute =
     path: '/content',
     getParentRoute: () => V1SkillsSkillIdVersionsVersionIdRoute,
   } as any)
+const V1StudioExploreAppsAppIdCoverRoute =
+  V1StudioExploreAppsAppIdCoverRouteImport.update({
+    id: '/cover',
+    path: '/cover',
+    getParentRoute: () => V1StudioExploreAppsAppIdRoute,
+  } as any)
+const V1StudioExploreAppsAppIdRemixRoute =
+  V1StudioExploreAppsAppIdRemixRouteImport.update({
+    id: '/remix',
+    path: '/remix',
+    getParentRoute: () => V1StudioExploreAppsAppIdRoute,
+  } as any)
 const V2RemoteHostsHostIdCompanySignInIndexRoute =
   V2RemoteHostsHostIdCompanySignInIndexRouteImport.update({
     id: '/v2/remote/hosts/$hostId/company-sign-in/',
@@ -2128,7 +2222,6 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/app-preview': typeof AppPreviewRoute
   '/branding': typeof BrandingRoute
-  '/changelog': typeof ChangelogRoute
   '/chrome-extension': typeof ChromeExtensionRoute
   '/cla': typeof ClaRoute
   '/commercial-license': typeof CommercialLicenseRoute
@@ -2169,10 +2262,12 @@ export interface FileRoutesByFullPath {
   '/artifacts/$label': typeof ArtifactsLabelRoute
   '/billing/return': typeof BillingReturnRoute
   '/brand/$file': typeof BrandFileRoute
+  '/changelog/$month': typeof ChangelogMonthRoute
   '/compare/$slug': typeof CompareSlugRoute
   '/compare/rss.xml': typeof CompareRssDotxmlRoute
   '/discord/connect': typeof DiscordConnectRoute
   '/download/$platform': typeof DownloadPlatformRoute
+  '/for/$audience': typeof ForAudienceRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute
   '/health/hosting': typeof HealthHostingRoute
@@ -2193,10 +2288,12 @@ export interface FileRoutesByFullPath {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/providers/rss.xml': typeof ProvidersRssDotxmlRoute
   '/slack/connect': typeof SlackConnectRoute
+  '/v1/computer-link': typeof V1ComputerLinkRoute
   '/v1/contact': typeof V1ContactRoute
   '/v1/feedback': typeof V1FeedbackRouteWithChildren
   '/v1/me': typeof V1MeRouteWithChildren
   '/brand/': typeof BrandIndexRoute
+  '/changelog/': typeof ChangelogIndexRoute
   '/compare/': typeof CompareIndexRoute
   '/download/': typeof DownloadIndexRoute
   '/guides/': typeof GuidesIndexRoute
@@ -2275,10 +2372,12 @@ export interface FileRoutesByFullPath {
   '/v1/github/installation-tokens': typeof V1GithubInstallationTokensRoute
   '/v1/github/public-repositories': typeof V1GithubPublicRepositoriesRoute
   '/v1/google-apps/credits': typeof V1GoogleAppsCreditsRoute
+  '/v1/internal/live-credits': typeof V1InternalLiveCreditsRoute
   '/v1/me/activity': typeof V1MeActivityRoute
   '/v1/me/analytics': typeof V1MeAnalyticsRoute
   '/v1/me/avatar': typeof V1MeAvatarRoute
   '/v1/me/chat-color': typeof V1MeChatColorRoute
+  '/v1/me/computer-link': typeof V1MeComputerLinkRoute
   '/v1/me/deletion': typeof V1MeDeletionRoute
   '/v1/me/follow-ups': typeof V1MeFollowUpsRoute
   '/v1/me/profile': typeof V1MeProfileRoute
@@ -2295,8 +2394,9 @@ export interface FileRoutesByFullPath {
   '/v1/mobile/features': typeof V1MobileFeaturesRoute
   '/v1/near/$': typeof V1NearSplatRoute
   '/v1/plugins/catalog': typeof V1PluginsCatalogRoute
-  '/v1/sites/$siteId': typeof V1SitesSiteIdRoute
+  '/v1/sites/$siteId': typeof V1SitesSiteIdRouteWithChildren
   '/v1/sites/reports': typeof V1SitesReportsRoute
+  '/v1/sites/slots': typeof V1SitesSlotsRoute
   '/v1/skills/$skillId': typeof V1SkillsSkillIdRouteWithChildren
   '/v1/skills/mine': typeof V1SkillsMineRoute
   '/v1/stripe/webhook': typeof V1StripeWebhookRoute
@@ -2334,6 +2434,7 @@ export interface FileRoutesByFullPath {
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
+  '/v1/me/billing/payment-due': typeof V1MeBillingPaymentDueRoute
   '/v1/me/billing/portal': typeof V1MeBillingPortalRoute
   '/v1/me/billing/storage': typeof V1MeBillingStorageRoute
   '/v1/me/credits/activity': typeof V1MeCreditsActivityRoute
@@ -2341,13 +2442,17 @@ export interface FileRoutesByFullPath {
   '/v1/me/credits/redeem': typeof V1MeCreditsRedeemRoute
   '/v1/me/credits/transfer': typeof V1MeCreditsTransferRoute
   '/v1/me/license/checkout': typeof V1MeLicenseCheckoutRoute
+  '/v1/me/license/organization': typeof V1MeLicenseOrganizationRoute
   '/v1/me/license/plan': typeof V1MeLicensePlanRoute
   '/v1/me/license/reminder': typeof V1MeLicenseReminderRoute
   '/v1/me/license/renewal': typeof V1MeLicenseRenewalRoute
+  '/v1/me/license/seats': typeof V1MeLicenseSeatsRoute
   '/v1/me/license/users': typeof V1MeLicenseUsersRoute
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/sites/$siteId/live-budget': typeof V1SitesSiteIdLiveBudgetRoute
+  '/v1/sites/admin/limits': typeof V1SitesAdminLimitsRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -2401,6 +2506,7 @@ export interface FileRoutesByFullPath {
   '/v1/skills/admin/featured/$skillId': typeof V1SkillsAdminFeaturedSkillIdRoute
   '/v1/skills/admin/submissions/$versionId': typeof V1SkillsAdminSubmissionsVersionIdRoute
   '/v1/skills/admin/verified/$skillId': typeof V1SkillsAdminVerifiedSkillIdRoute
+  '/v1/studio/explore/apps/$appId': typeof V1StudioExploreAppsAppIdRouteWithChildren
   '/v2/hosting/servers/$serverId/activity': typeof V2HostingServersServerIdActivityRoute
   '/v2/hosting/servers/$serverId/checkout': typeof V2HostingServersServerIdCheckoutRoute
   '/v2/hosting/servers/$serverId/lifecycle': typeof V2HostingServersServerIdLifecycleRoute
@@ -2443,6 +2549,7 @@ export interface FileRoutesByFullPath {
   '/v2/remote/watch/sessions/$watchSessionId': typeof V2RemoteWatchSessionsWatchSessionIdRoute
   '/v1/me/billing/plan/': typeof V1MeBillingPlanIndexRoute
   '/v1/media/jobs/$jobId/': typeof V1MediaJobsJobIdIndexRoute
+  '/v1/studio/explore/apps/': typeof V1StudioExploreAppsIndexRoute
   '/v2/hosting/servers/$serverId/': typeof V2HostingServersServerIdIndexRoute
   '/v2/remote/hosts/$hostId/': typeof V2RemoteHostsHostIdIndexRoute
   '/v2/remote/watch/sessions/': typeof V2RemoteWatchSessionsIndexRoute
@@ -2452,6 +2559,8 @@ export interface FileRoutesByFullPath {
   '/v1/marketplace/agents/admin/verified/$agentId': typeof V1MarketplaceAgentsAdminVerifiedAgentIdRoute
   '/v1/media/jobs/$jobId/outputs/$index': typeof V1MediaJobsJobIdOutputsIndexRoute
   '/v1/skills/$skillId/versions/$versionId/content': typeof V1SkillsSkillIdVersionsVersionIdContentRoute
+  '/v1/studio/explore/apps/$appId/cover': typeof V1StudioExploreAppsAppIdCoverRoute
+  '/v1/studio/explore/apps/$appId/remix': typeof V1StudioExploreAppsAppIdRemixRoute
   '/v2/remote/hosts/$hostId/company-sign-in/scim-token': typeof V2RemoteHostsHostIdCompanySignInScimTokenRoute
   '/v2/remote/hosts/$hostId/company-sign-in/test': typeof V2RemoteHostsHostIdCompanySignInTestRoute
   '/v2/remote/hosts/$hostId/members/$membershipId': typeof V2RemoteHostsHostIdMembersMembershipIdRoute
@@ -2463,7 +2572,6 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/app-preview': typeof AppPreviewRoute
   '/branding': typeof BrandingRoute
-  '/changelog': typeof ChangelogRoute
   '/chrome-extension': typeof ChromeExtensionRoute
   '/cla': typeof ClaRoute
   '/commercial-license': typeof CommercialLicenseRoute
@@ -2504,10 +2612,12 @@ export interface FileRoutesByTo {
   '/artifacts/$label': typeof ArtifactsLabelRoute
   '/billing/return': typeof BillingReturnRoute
   '/brand/$file': typeof BrandFileRoute
+  '/changelog/$month': typeof ChangelogMonthRoute
   '/compare/$slug': typeof CompareSlugRoute
   '/compare/rss.xml': typeof CompareRssDotxmlRoute
   '/discord/connect': typeof DiscordConnectRoute
   '/download/$platform': typeof DownloadPlatformRoute
+  '/for/$audience': typeof ForAudienceRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute
   '/health/hosting': typeof HealthHostingRoute
@@ -2528,10 +2638,12 @@ export interface FileRoutesByTo {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/providers/rss.xml': typeof ProvidersRssDotxmlRoute
   '/slack/connect': typeof SlackConnectRoute
+  '/v1/computer-link': typeof V1ComputerLinkRoute
   '/v1/contact': typeof V1ContactRoute
   '/v1/feedback': typeof V1FeedbackRouteWithChildren
   '/v1/me': typeof V1MeRouteWithChildren
   '/brand': typeof BrandIndexRoute
+  '/changelog': typeof ChangelogIndexRoute
   '/compare': typeof CompareIndexRoute
   '/download': typeof DownloadIndexRoute
   '/guides': typeof GuidesIndexRoute
@@ -2610,10 +2722,12 @@ export interface FileRoutesByTo {
   '/v1/github/installation-tokens': typeof V1GithubInstallationTokensRoute
   '/v1/github/public-repositories': typeof V1GithubPublicRepositoriesRoute
   '/v1/google-apps/credits': typeof V1GoogleAppsCreditsRoute
+  '/v1/internal/live-credits': typeof V1InternalLiveCreditsRoute
   '/v1/me/activity': typeof V1MeActivityRoute
   '/v1/me/analytics': typeof V1MeAnalyticsRoute
   '/v1/me/avatar': typeof V1MeAvatarRoute
   '/v1/me/chat-color': typeof V1MeChatColorRoute
+  '/v1/me/computer-link': typeof V1MeComputerLinkRoute
   '/v1/me/deletion': typeof V1MeDeletionRoute
   '/v1/me/follow-ups': typeof V1MeFollowUpsRoute
   '/v1/me/profile': typeof V1MeProfileRoute
@@ -2630,8 +2744,9 @@ export interface FileRoutesByTo {
   '/v1/mobile/features': typeof V1MobileFeaturesRoute
   '/v1/near/$': typeof V1NearSplatRoute
   '/v1/plugins/catalog': typeof V1PluginsCatalogRoute
-  '/v1/sites/$siteId': typeof V1SitesSiteIdRoute
+  '/v1/sites/$siteId': typeof V1SitesSiteIdRouteWithChildren
   '/v1/sites/reports': typeof V1SitesReportsRoute
+  '/v1/sites/slots': typeof V1SitesSlotsRoute
   '/v1/skills/$skillId': typeof V1SkillsSkillIdRouteWithChildren
   '/v1/skills/mine': typeof V1SkillsMineRoute
   '/v1/stripe/webhook': typeof V1StripeWebhookRoute
@@ -2669,6 +2784,7 @@ export interface FileRoutesByTo {
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
+  '/v1/me/billing/payment-due': typeof V1MeBillingPaymentDueRoute
   '/v1/me/billing/portal': typeof V1MeBillingPortalRoute
   '/v1/me/billing/storage': typeof V1MeBillingStorageRoute
   '/v1/me/credits/activity': typeof V1MeCreditsActivityRoute
@@ -2676,13 +2792,17 @@ export interface FileRoutesByTo {
   '/v1/me/credits/redeem': typeof V1MeCreditsRedeemRoute
   '/v1/me/credits/transfer': typeof V1MeCreditsTransferRoute
   '/v1/me/license/checkout': typeof V1MeLicenseCheckoutRoute
+  '/v1/me/license/organization': typeof V1MeLicenseOrganizationRoute
   '/v1/me/license/plan': typeof V1MeLicensePlanRoute
   '/v1/me/license/reminder': typeof V1MeLicenseReminderRoute
   '/v1/me/license/renewal': typeof V1MeLicenseRenewalRoute
+  '/v1/me/license/seats': typeof V1MeLicenseSeatsRoute
   '/v1/me/license/users': typeof V1MeLicenseUsersRoute
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/sites/$siteId/live-budget': typeof V1SitesSiteIdLiveBudgetRoute
+  '/v1/sites/admin/limits': typeof V1SitesAdminLimitsRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -2736,6 +2856,7 @@ export interface FileRoutesByTo {
   '/v1/skills/admin/featured/$skillId': typeof V1SkillsAdminFeaturedSkillIdRoute
   '/v1/skills/admin/submissions/$versionId': typeof V1SkillsAdminSubmissionsVersionIdRoute
   '/v1/skills/admin/verified/$skillId': typeof V1SkillsAdminVerifiedSkillIdRoute
+  '/v1/studio/explore/apps/$appId': typeof V1StudioExploreAppsAppIdRouteWithChildren
   '/v2/hosting/servers/$serverId/activity': typeof V2HostingServersServerIdActivityRoute
   '/v2/hosting/servers/$serverId/checkout': typeof V2HostingServersServerIdCheckoutRoute
   '/v2/hosting/servers/$serverId/lifecycle': typeof V2HostingServersServerIdLifecycleRoute
@@ -2778,6 +2899,7 @@ export interface FileRoutesByTo {
   '/v2/remote/watch/sessions/$watchSessionId': typeof V2RemoteWatchSessionsWatchSessionIdRoute
   '/v1/me/billing/plan': typeof V1MeBillingPlanIndexRoute
   '/v1/media/jobs/$jobId': typeof V1MediaJobsJobIdIndexRoute
+  '/v1/studio/explore/apps': typeof V1StudioExploreAppsIndexRoute
   '/v2/hosting/servers/$serverId': typeof V2HostingServersServerIdIndexRoute
   '/v2/remote/hosts/$hostId': typeof V2RemoteHostsHostIdIndexRoute
   '/v2/remote/watch/sessions': typeof V2RemoteWatchSessionsIndexRoute
@@ -2787,6 +2909,8 @@ export interface FileRoutesByTo {
   '/v1/marketplace/agents/admin/verified/$agentId': typeof V1MarketplaceAgentsAdminVerifiedAgentIdRoute
   '/v1/media/jobs/$jobId/outputs/$index': typeof V1MediaJobsJobIdOutputsIndexRoute
   '/v1/skills/$skillId/versions/$versionId/content': typeof V1SkillsSkillIdVersionsVersionIdContentRoute
+  '/v1/studio/explore/apps/$appId/cover': typeof V1StudioExploreAppsAppIdCoverRoute
+  '/v1/studio/explore/apps/$appId/remix': typeof V1StudioExploreAppsAppIdRemixRoute
   '/v2/remote/hosts/$hostId/company-sign-in/scim-token': typeof V2RemoteHostsHostIdCompanySignInScimTokenRoute
   '/v2/remote/hosts/$hostId/company-sign-in/test': typeof V2RemoteHostsHostIdCompanySignInTestRoute
   '/v2/remote/hosts/$hostId/members/$membershipId': typeof V2RemoteHostsHostIdMembersMembershipIdRoute
@@ -2802,7 +2926,6 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/app-preview': typeof AppPreviewRoute
   '/branding': typeof BrandingRoute
-  '/changelog': typeof ChangelogRoute
   '/chrome-extension': typeof ChromeExtensionRoute
   '/cla': typeof ClaRoute
   '/commercial-license': typeof CommercialLicenseRoute
@@ -2843,10 +2966,12 @@ export interface FileRoutesById {
   '/artifacts/$label': typeof ArtifactsLabelRoute
   '/billing/return': typeof BillingReturnRoute
   '/brand/$file': typeof BrandFileRoute
+  '/changelog/$month': typeof ChangelogMonthRoute
   '/compare/$slug': typeof CompareSlugRoute
   '/compare/rss.xml': typeof CompareRssDotxmlRoute
   '/discord/connect': typeof DiscordConnectRoute
   '/download/$platform': typeof DownloadPlatformRoute
+  '/for/$audience': typeof ForAudienceRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute
   '/health/hosting': typeof HealthHostingRoute
@@ -2867,11 +2992,13 @@ export interface FileRoutesById {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/providers/rss.xml': typeof ProvidersRssDotxmlRoute
   '/slack/connect': typeof SlackConnectRoute
+  '/v1/computer-link': typeof V1ComputerLinkRoute
   '/v1/contact': typeof V1ContactRoute
   '/v1/feedback': typeof V1FeedbackRouteWithChildren
   '/v1/me': typeof V1MeRouteWithChildren
   '/_home/': typeof HomeIndexRoute
   '/brand/': typeof BrandIndexRoute
+  '/changelog/': typeof ChangelogIndexRoute
   '/compare/': typeof CompareIndexRoute
   '/download/': typeof DownloadIndexRoute
   '/guides/': typeof GuidesIndexRoute
@@ -2950,10 +3077,12 @@ export interface FileRoutesById {
   '/v1/github/installation-tokens': typeof V1GithubInstallationTokensRoute
   '/v1/github/public-repositories': typeof V1GithubPublicRepositoriesRoute
   '/v1/google-apps/credits': typeof V1GoogleAppsCreditsRoute
+  '/v1/internal/live-credits': typeof V1InternalLiveCreditsRoute
   '/v1/me/activity': typeof V1MeActivityRoute
   '/v1/me/analytics': typeof V1MeAnalyticsRoute
   '/v1/me/avatar': typeof V1MeAvatarRoute
   '/v1/me/chat-color': typeof V1MeChatColorRoute
+  '/v1/me/computer-link': typeof V1MeComputerLinkRoute
   '/v1/me/deletion': typeof V1MeDeletionRoute
   '/v1/me/follow-ups': typeof V1MeFollowUpsRoute
   '/v1/me/profile': typeof V1MeProfileRoute
@@ -2970,8 +3099,9 @@ export interface FileRoutesById {
   '/v1/mobile/features': typeof V1MobileFeaturesRoute
   '/v1/near/$': typeof V1NearSplatRoute
   '/v1/plugins/catalog': typeof V1PluginsCatalogRoute
-  '/v1/sites/$siteId': typeof V1SitesSiteIdRoute
+  '/v1/sites/$siteId': typeof V1SitesSiteIdRouteWithChildren
   '/v1/sites/reports': typeof V1SitesReportsRoute
+  '/v1/sites/slots': typeof V1SitesSlotsRoute
   '/v1/skills/$skillId': typeof V1SkillsSkillIdRouteWithChildren
   '/v1/skills/mine': typeof V1SkillsMineRoute
   '/v1/stripe/webhook': typeof V1StripeWebhookRoute
@@ -3009,6 +3139,7 @@ export interface FileRoutesById {
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
+  '/v1/me/billing/payment-due': typeof V1MeBillingPaymentDueRoute
   '/v1/me/billing/portal': typeof V1MeBillingPortalRoute
   '/v1/me/billing/storage': typeof V1MeBillingStorageRoute
   '/v1/me/credits/activity': typeof V1MeCreditsActivityRoute
@@ -3016,13 +3147,17 @@ export interface FileRoutesById {
   '/v1/me/credits/redeem': typeof V1MeCreditsRedeemRoute
   '/v1/me/credits/transfer': typeof V1MeCreditsTransferRoute
   '/v1/me/license/checkout': typeof V1MeLicenseCheckoutRoute
+  '/v1/me/license/organization': typeof V1MeLicenseOrganizationRoute
   '/v1/me/license/plan': typeof V1MeLicensePlanRoute
   '/v1/me/license/reminder': typeof V1MeLicenseReminderRoute
   '/v1/me/license/renewal': typeof V1MeLicenseRenewalRoute
+  '/v1/me/license/seats': typeof V1MeLicenseSeatsRoute
   '/v1/me/license/users': typeof V1MeLicenseUsersRoute
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/sites/$siteId/live-budget': typeof V1SitesSiteIdLiveBudgetRoute
+  '/v1/sites/admin/limits': typeof V1SitesAdminLimitsRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -3076,6 +3211,7 @@ export interface FileRoutesById {
   '/v1/skills/admin/featured/$skillId': typeof V1SkillsAdminFeaturedSkillIdRoute
   '/v1/skills/admin/submissions/$versionId': typeof V1SkillsAdminSubmissionsVersionIdRoute
   '/v1/skills/admin/verified/$skillId': typeof V1SkillsAdminVerifiedSkillIdRoute
+  '/v1/studio/explore/apps/$appId': typeof V1StudioExploreAppsAppIdRouteWithChildren
   '/v2/hosting/servers/$serverId/activity': typeof V2HostingServersServerIdActivityRoute
   '/v2/hosting/servers/$serverId/checkout': typeof V2HostingServersServerIdCheckoutRoute
   '/v2/hosting/servers/$serverId/lifecycle': typeof V2HostingServersServerIdLifecycleRoute
@@ -3118,6 +3254,7 @@ export interface FileRoutesById {
   '/v2/remote/watch/sessions/$watchSessionId': typeof V2RemoteWatchSessionsWatchSessionIdRoute
   '/v1/me/billing/plan/': typeof V1MeBillingPlanIndexRoute
   '/v1/media/jobs/$jobId/': typeof V1MediaJobsJobIdIndexRoute
+  '/v1/studio/explore/apps/': typeof V1StudioExploreAppsIndexRoute
   '/v2/hosting/servers/$serverId/': typeof V2HostingServersServerIdIndexRoute
   '/v2/remote/hosts/$hostId/': typeof V2RemoteHostsHostIdIndexRoute
   '/v2/remote/watch/sessions/': typeof V2RemoteWatchSessionsIndexRoute
@@ -3127,6 +3264,8 @@ export interface FileRoutesById {
   '/v1/marketplace/agents/admin/verified/$agentId': typeof V1MarketplaceAgentsAdminVerifiedAgentIdRoute
   '/v1/media/jobs/$jobId/outputs/$index': typeof V1MediaJobsJobIdOutputsIndexRoute
   '/v1/skills/$skillId/versions/$versionId/content': typeof V1SkillsSkillIdVersionsVersionIdContentRoute
+  '/v1/studio/explore/apps/$appId/cover': typeof V1StudioExploreAppsAppIdCoverRoute
+  '/v1/studio/explore/apps/$appId/remix': typeof V1StudioExploreAppsAppIdRemixRoute
   '/v2/remote/hosts/$hostId/company-sign-in/scim-token': typeof V2RemoteHostsHostIdCompanySignInScimTokenRoute
   '/v2/remote/hosts/$hostId/company-sign-in/test': typeof V2RemoteHostsHostIdCompanySignInTestRoute
   '/v2/remote/hosts/$hostId/members/$membershipId': typeof V2RemoteHostsHostIdMembersMembershipIdRoute
@@ -3140,7 +3279,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/app-preview'
     | '/branding'
-    | '/changelog'
     | '/chrome-extension'
     | '/cla'
     | '/commercial-license'
@@ -3181,10 +3319,12 @@ export interface FileRouteTypes {
     | '/artifacts/$label'
     | '/billing/return'
     | '/brand/$file'
+    | '/changelog/$month'
     | '/compare/$slug'
     | '/compare/rss.xml'
     | '/discord/connect'
     | '/download/$platform'
+    | '/for/$audience'
     | '/guides/$slug'
     | '/guides/rss.xml'
     | '/health/hosting'
@@ -3205,10 +3345,12 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/providers/rss.xml'
     | '/slack/connect'
+    | '/v1/computer-link'
     | '/v1/contact'
     | '/v1/feedback'
     | '/v1/me'
     | '/brand/'
+    | '/changelog/'
     | '/compare/'
     | '/download/'
     | '/guides/'
@@ -3287,10 +3429,12 @@ export interface FileRouteTypes {
     | '/v1/github/installation-tokens'
     | '/v1/github/public-repositories'
     | '/v1/google-apps/credits'
+    | '/v1/internal/live-credits'
     | '/v1/me/activity'
     | '/v1/me/analytics'
     | '/v1/me/avatar'
     | '/v1/me/chat-color'
+    | '/v1/me/computer-link'
     | '/v1/me/deletion'
     | '/v1/me/follow-ups'
     | '/v1/me/profile'
@@ -3309,6 +3453,7 @@ export interface FileRouteTypes {
     | '/v1/plugins/catalog'
     | '/v1/sites/$siteId'
     | '/v1/sites/reports'
+    | '/v1/sites/slots'
     | '/v1/skills/$skillId'
     | '/v1/skills/mine'
     | '/v1/stripe/webhook'
@@ -3346,6 +3491,7 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
+    | '/v1/me/billing/payment-due'
     | '/v1/me/billing/portal'
     | '/v1/me/billing/storage'
     | '/v1/me/credits/activity'
@@ -3353,13 +3499,17 @@ export interface FileRouteTypes {
     | '/v1/me/credits/redeem'
     | '/v1/me/credits/transfer'
     | '/v1/me/license/checkout'
+    | '/v1/me/license/organization'
     | '/v1/me/license/plan'
     | '/v1/me/license/reminder'
     | '/v1/me/license/renewal'
+    | '/v1/me/license/seats'
     | '/v1/me/license/users'
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/sites/$siteId/live-budget'
+    | '/v1/sites/admin/limits'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -3413,6 +3563,7 @@ export interface FileRouteTypes {
     | '/v1/skills/admin/featured/$skillId'
     | '/v1/skills/admin/submissions/$versionId'
     | '/v1/skills/admin/verified/$skillId'
+    | '/v1/studio/explore/apps/$appId'
     | '/v2/hosting/servers/$serverId/activity'
     | '/v2/hosting/servers/$serverId/checkout'
     | '/v2/hosting/servers/$serverId/lifecycle'
@@ -3455,6 +3606,7 @@ export interface FileRouteTypes {
     | '/v2/remote/watch/sessions/$watchSessionId'
     | '/v1/me/billing/plan/'
     | '/v1/media/jobs/$jobId/'
+    | '/v1/studio/explore/apps/'
     | '/v2/hosting/servers/$serverId/'
     | '/v2/remote/hosts/$hostId/'
     | '/v2/remote/watch/sessions/'
@@ -3464,6 +3616,8 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/admin/verified/$agentId'
     | '/v1/media/jobs/$jobId/outputs/$index'
     | '/v1/skills/$skillId/versions/$versionId/content'
+    | '/v1/studio/explore/apps/$appId/cover'
+    | '/v1/studio/explore/apps/$appId/remix'
     | '/v2/remote/hosts/$hostId/company-sign-in/scim-token'
     | '/v2/remote/hosts/$hostId/company-sign-in/test'
     | '/v2/remote/hosts/$hostId/members/$membershipId'
@@ -3475,7 +3629,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/app-preview'
     | '/branding'
-    | '/changelog'
     | '/chrome-extension'
     | '/cla'
     | '/commercial-license'
@@ -3516,10 +3669,12 @@ export interface FileRouteTypes {
     | '/artifacts/$label'
     | '/billing/return'
     | '/brand/$file'
+    | '/changelog/$month'
     | '/compare/$slug'
     | '/compare/rss.xml'
     | '/discord/connect'
     | '/download/$platform'
+    | '/for/$audience'
     | '/guides/$slug'
     | '/guides/rss.xml'
     | '/health/hosting'
@@ -3540,10 +3695,12 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/providers/rss.xml'
     | '/slack/connect'
+    | '/v1/computer-link'
     | '/v1/contact'
     | '/v1/feedback'
     | '/v1/me'
     | '/brand'
+    | '/changelog'
     | '/compare'
     | '/download'
     | '/guides'
@@ -3622,10 +3779,12 @@ export interface FileRouteTypes {
     | '/v1/github/installation-tokens'
     | '/v1/github/public-repositories'
     | '/v1/google-apps/credits'
+    | '/v1/internal/live-credits'
     | '/v1/me/activity'
     | '/v1/me/analytics'
     | '/v1/me/avatar'
     | '/v1/me/chat-color'
+    | '/v1/me/computer-link'
     | '/v1/me/deletion'
     | '/v1/me/follow-ups'
     | '/v1/me/profile'
@@ -3644,6 +3803,7 @@ export interface FileRouteTypes {
     | '/v1/plugins/catalog'
     | '/v1/sites/$siteId'
     | '/v1/sites/reports'
+    | '/v1/sites/slots'
     | '/v1/skills/$skillId'
     | '/v1/skills/mine'
     | '/v1/stripe/webhook'
@@ -3681,6 +3841,7 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
+    | '/v1/me/billing/payment-due'
     | '/v1/me/billing/portal'
     | '/v1/me/billing/storage'
     | '/v1/me/credits/activity'
@@ -3688,13 +3849,17 @@ export interface FileRouteTypes {
     | '/v1/me/credits/redeem'
     | '/v1/me/credits/transfer'
     | '/v1/me/license/checkout'
+    | '/v1/me/license/organization'
     | '/v1/me/license/plan'
     | '/v1/me/license/reminder'
     | '/v1/me/license/renewal'
+    | '/v1/me/license/seats'
     | '/v1/me/license/users'
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/sites/$siteId/live-budget'
+    | '/v1/sites/admin/limits'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -3748,6 +3913,7 @@ export interface FileRouteTypes {
     | '/v1/skills/admin/featured/$skillId'
     | '/v1/skills/admin/submissions/$versionId'
     | '/v1/skills/admin/verified/$skillId'
+    | '/v1/studio/explore/apps/$appId'
     | '/v2/hosting/servers/$serverId/activity'
     | '/v2/hosting/servers/$serverId/checkout'
     | '/v2/hosting/servers/$serverId/lifecycle'
@@ -3790,6 +3956,7 @@ export interface FileRouteTypes {
     | '/v2/remote/watch/sessions/$watchSessionId'
     | '/v1/me/billing/plan'
     | '/v1/media/jobs/$jobId'
+    | '/v1/studio/explore/apps'
     | '/v2/hosting/servers/$serverId'
     | '/v2/remote/hosts/$hostId'
     | '/v2/remote/watch/sessions'
@@ -3799,6 +3966,8 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/admin/verified/$agentId'
     | '/v1/media/jobs/$jobId/outputs/$index'
     | '/v1/skills/$skillId/versions/$versionId/content'
+    | '/v1/studio/explore/apps/$appId/cover'
+    | '/v1/studio/explore/apps/$appId/remix'
     | '/v2/remote/hosts/$hostId/company-sign-in/scim-token'
     | '/v2/remote/hosts/$hostId/company-sign-in/test'
     | '/v2/remote/hosts/$hostId/members/$membershipId'
@@ -3813,7 +3982,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/app-preview'
     | '/branding'
-    | '/changelog'
     | '/chrome-extension'
     | '/cla'
     | '/commercial-license'
@@ -3854,10 +4022,12 @@ export interface FileRouteTypes {
     | '/artifacts/$label'
     | '/billing/return'
     | '/brand/$file'
+    | '/changelog/$month'
     | '/compare/$slug'
     | '/compare/rss.xml'
     | '/discord/connect'
     | '/download/$platform'
+    | '/for/$audience'
     | '/guides/$slug'
     | '/guides/rss.xml'
     | '/health/hosting'
@@ -3878,11 +4048,13 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/providers/rss.xml'
     | '/slack/connect'
+    | '/v1/computer-link'
     | '/v1/contact'
     | '/v1/feedback'
     | '/v1/me'
     | '/_home/'
     | '/brand/'
+    | '/changelog/'
     | '/compare/'
     | '/download/'
     | '/guides/'
@@ -3961,10 +4133,12 @@ export interface FileRouteTypes {
     | '/v1/github/installation-tokens'
     | '/v1/github/public-repositories'
     | '/v1/google-apps/credits'
+    | '/v1/internal/live-credits'
     | '/v1/me/activity'
     | '/v1/me/analytics'
     | '/v1/me/avatar'
     | '/v1/me/chat-color'
+    | '/v1/me/computer-link'
     | '/v1/me/deletion'
     | '/v1/me/follow-ups'
     | '/v1/me/profile'
@@ -3983,6 +4157,7 @@ export interface FileRouteTypes {
     | '/v1/plugins/catalog'
     | '/v1/sites/$siteId'
     | '/v1/sites/reports'
+    | '/v1/sites/slots'
     | '/v1/skills/$skillId'
     | '/v1/skills/mine'
     | '/v1/stripe/webhook'
@@ -4020,6 +4195,7 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
+    | '/v1/me/billing/payment-due'
     | '/v1/me/billing/portal'
     | '/v1/me/billing/storage'
     | '/v1/me/credits/activity'
@@ -4027,13 +4203,17 @@ export interface FileRouteTypes {
     | '/v1/me/credits/redeem'
     | '/v1/me/credits/transfer'
     | '/v1/me/license/checkout'
+    | '/v1/me/license/organization'
     | '/v1/me/license/plan'
     | '/v1/me/license/reminder'
     | '/v1/me/license/renewal'
+    | '/v1/me/license/seats'
     | '/v1/me/license/users'
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/sites/$siteId/live-budget'
+    | '/v1/sites/admin/limits'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -4087,6 +4267,7 @@ export interface FileRouteTypes {
     | '/v1/skills/admin/featured/$skillId'
     | '/v1/skills/admin/submissions/$versionId'
     | '/v1/skills/admin/verified/$skillId'
+    | '/v1/studio/explore/apps/$appId'
     | '/v2/hosting/servers/$serverId/activity'
     | '/v2/hosting/servers/$serverId/checkout'
     | '/v2/hosting/servers/$serverId/lifecycle'
@@ -4129,6 +4310,7 @@ export interface FileRouteTypes {
     | '/v2/remote/watch/sessions/$watchSessionId'
     | '/v1/me/billing/plan/'
     | '/v1/media/jobs/$jobId/'
+    | '/v1/studio/explore/apps/'
     | '/v2/hosting/servers/$serverId/'
     | '/v2/remote/hosts/$hostId/'
     | '/v2/remote/watch/sessions/'
@@ -4138,6 +4320,8 @@ export interface FileRouteTypes {
     | '/v1/marketplace/agents/admin/verified/$agentId'
     | '/v1/media/jobs/$jobId/outputs/$index'
     | '/v1/skills/$skillId/versions/$versionId/content'
+    | '/v1/studio/explore/apps/$appId/cover'
+    | '/v1/studio/explore/apps/$appId/remix'
     | '/v2/remote/hosts/$hostId/company-sign-in/scim-token'
     | '/v2/remote/hosts/$hostId/company-sign-in/test'
     | '/v2/remote/hosts/$hostId/members/$membershipId'
@@ -4153,7 +4337,6 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   AppPreviewRoute: typeof AppPreviewRoute
   BrandingRoute: typeof BrandingRoute
-  ChangelogRoute: typeof ChangelogRoute
   ChromeExtensionRoute: typeof ChromeExtensionRoute
   ClaRoute: typeof ClaRoute
   CommercialLicenseRoute: typeof CommercialLicenseRoute
@@ -4175,10 +4358,12 @@ export interface RootRouteChildren {
   ArtifactsLabelRoute: typeof ArtifactsLabelRoute
   BillingReturnRoute: typeof BillingReturnRoute
   BrandFileRoute: typeof BrandFileRoute
+  ChangelogMonthRoute: typeof ChangelogMonthRoute
   CompareSlugRoute: typeof CompareSlugRoute
   CompareRssDotxmlRoute: typeof CompareRssDotxmlRoute
   DiscordConnectRoute: typeof DiscordConnectRoute
   DownloadPlatformRoute: typeof DownloadPlatformRoute
+  ForAudienceRoute: typeof ForAudienceRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   GuidesRssDotxmlRoute: typeof GuidesRssDotxmlRoute
   HealthHostingRoute: typeof HealthHostingRoute
@@ -4199,10 +4384,12 @@ export interface RootRouteChildren {
   ProvidersSlugRoute: typeof ProvidersSlugRoute
   ProvidersRssDotxmlRoute: typeof ProvidersRssDotxmlRoute
   SlackConnectRoute: typeof SlackConnectRoute
+  V1ComputerLinkRoute: typeof V1ComputerLinkRoute
   V1ContactRoute: typeof V1ContactRoute
   V1FeedbackRoute: typeof V1FeedbackRouteWithChildren
   V1MeRoute: typeof V1MeRouteWithChildren
   BrandIndexRoute: typeof BrandIndexRoute
+  ChangelogIndexRoute: typeof ChangelogIndexRoute
   CompareIndexRoute: typeof CompareIndexRoute
   DownloadIndexRoute: typeof DownloadIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
@@ -4230,6 +4417,7 @@ export interface RootRouteChildren {
   V1GithubInstallationTokensRoute: typeof V1GithubInstallationTokensRoute
   V1GithubPublicRepositoriesRoute: typeof V1GithubPublicRepositoriesRoute
   V1GoogleAppsCreditsRoute: typeof V1GoogleAppsCreditsRoute
+  V1InternalLiveCreditsRoute: typeof V1InternalLiveCreditsRoute
   V1MediaBalanceRoute: typeof V1MediaBalanceRoute
   V1MediaModelsRoute: typeof V1MediaModelsRoute
   V1MobileAuthDevicesRoute: typeof V1MobileAuthDevicesRouteWithChildren
@@ -4241,8 +4429,9 @@ export interface RootRouteChildren {
   V1MobileFeaturesRoute: typeof V1MobileFeaturesRoute
   V1NearSplatRoute: typeof V1NearSplatRoute
   V1PluginsCatalogRoute: typeof V1PluginsCatalogRoute
-  V1SitesSiteIdRoute: typeof V1SitesSiteIdRoute
+  V1SitesSiteIdRoute: typeof V1SitesSiteIdRouteWithChildren
   V1SitesReportsRoute: typeof V1SitesReportsRoute
+  V1SitesSlotsRoute: typeof V1SitesSlotsRoute
   V1SkillsSkillIdRoute: typeof V1SkillsSkillIdRouteWithChildren
   V1SkillsMineRoute: typeof V1SkillsMineRoute
   V1StripeWebhookRoute: typeof V1StripeWebhookRoute
@@ -4279,6 +4468,7 @@ export interface RootRouteChildren {
   V1MarketplaceAgentsMineRoute: typeof V1MarketplaceAgentsMineRoute
   V1MobileAuthCompanyExchangeRoute: typeof V1MobileAuthCompanyExchangeRoute
   V1MobileAuthEmailVerifyRoute: typeof V1MobileAuthEmailVerifyRoute
+  V1SitesAdminLimitsRoute: typeof V1SitesAdminLimitsRoute
   V1SkillsAdminSubmissionsRoute: typeof V1SkillsAdminSubmissionsRouteWithChildren
   V1SkillsSlugSlugRoute: typeof V1SkillsSlugSlugRoute
   V2HostingBoatWebhookRoute: typeof V2HostingBoatWebhookRoute
@@ -4317,6 +4507,7 @@ export interface RootRouteChildren {
   V1SkillsAdminCardsVersionIdRoute: typeof V1SkillsAdminCardsVersionIdRoute
   V1SkillsAdminFeaturedSkillIdRoute: typeof V1SkillsAdminFeaturedSkillIdRoute
   V1SkillsAdminVerifiedSkillIdRoute: typeof V1SkillsAdminVerifiedSkillIdRoute
+  V1StudioExploreAppsAppIdRoute: typeof V1StudioExploreAppsAppIdRouteWithChildren
   V2HostingServersServerIdActivityRoute: typeof V2HostingServersServerIdActivityRoute
   V2HostingServersServerIdCheckoutRoute: typeof V2HostingServersServerIdCheckoutRoute
   V2HostingServersServerIdLifecycleRoute: typeof V2HostingServersServerIdLifecycleRoute
@@ -4358,6 +4549,7 @@ export interface RootRouteChildren {
   V2RemoteSessionsSessionIdTicketRoute: typeof V2RemoteSessionsSessionIdTicketRoute
   V2RemoteWatchSessionsWatchSessionIdRoute: typeof V2RemoteWatchSessionsWatchSessionIdRoute
   V1MediaJobsJobIdIndexRoute: typeof V1MediaJobsJobIdIndexRoute
+  V1StudioExploreAppsIndexRoute: typeof V1StudioExploreAppsIndexRoute
   V2HostingServersServerIdIndexRoute: typeof V2HostingServersServerIdIndexRoute
   V2RemoteHostsHostIdIndexRoute: typeof V2RemoteHostsHostIdIndexRoute
   V2RemoteWatchSessionsIndexRoute: typeof V2RemoteWatchSessionsIndexRoute
@@ -4421,13 +4613,6 @@ declare module '@tanstack/solid-router' {
       path: '/branding'
       fullPath: '/branding'
       preLoaderRoute: typeof BrandingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chrome-extension': {
@@ -4724,6 +4909,20 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof BrandFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/changelog/': {
+      id: '/changelog/'
+      path: '/changelog'
+      fullPath: '/changelog/'
+      preLoaderRoute: typeof ChangelogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog/$month': {
+      id: '/changelog/$month'
+      path: '/changelog/$month'
+      fullPath: '/changelog/$month'
+      preLoaderRoute: typeof ChangelogMonthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare/': {
       id: '/compare/'
       path: '/compare'
@@ -4764,6 +4963,13 @@ declare module '@tanstack/solid-router' {
       path: '/download/$platform'
       fullPath: '/download/$platform'
       preLoaderRoute: typeof DownloadPlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for/$audience': {
+      id: '/for/$audience'
+      path: '/for/$audience'
+      fullPath: '/for/$audience'
+      preLoaderRoute: typeof ForAudienceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/': {
@@ -4939,6 +5145,13 @@ declare module '@tanstack/solid-router' {
       path: '/slack/connect'
       fullPath: '/slack/connect'
       preLoaderRoute: typeof SlackConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/computer-link': {
+      id: '/v1/computer-link'
+      path: '/v1/computer-link'
+      fullPath: '/v1/computer-link'
+      preLoaderRoute: typeof V1ComputerLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/contact': {
@@ -5473,6 +5686,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1GoogleAppsCreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v1/internal/live-credits': {
+      id: '/v1/internal/live-credits'
+      path: '/v1/internal/live-credits'
+      fullPath: '/v1/internal/live-credits'
+      preLoaderRoute: typeof V1InternalLiveCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v1/me/activity': {
       id: '/v1/me/activity'
       path: '/activity'
@@ -5499,6 +5719,13 @@ declare module '@tanstack/solid-router' {
       path: '/chat-color'
       fullPath: '/v1/me/chat-color'
       preLoaderRoute: typeof V1MeChatColorRouteImport
+      parentRoute: typeof V1MeRoute
+    }
+    '/v1/me/computer-link': {
+      id: '/v1/me/computer-link'
+      path: '/computer-link'
+      fullPath: '/v1/me/computer-link'
+      preLoaderRoute: typeof V1MeComputerLinkRouteImport
       parentRoute: typeof V1MeRoute
     }
     '/v1/me/deletion': {
@@ -5632,6 +5859,13 @@ declare module '@tanstack/solid-router' {
       path: '/v1/sites/reports'
       fullPath: '/v1/sites/reports'
       preLoaderRoute: typeof V1SitesReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/sites/slots': {
+      id: '/v1/sites/slots'
+      path: '/v1/sites/slots'
+      fullPath: '/v1/sites/slots'
+      preLoaderRoute: typeof V1SitesSlotsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/skills/': {
@@ -5900,6 +6134,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1MeBillingDetailsRouteImport
       parentRoute: typeof V1MeRoute
     }
+    '/v1/me/billing/payment-due': {
+      id: '/v1/me/billing/payment-due'
+      path: '/billing/payment-due'
+      fullPath: '/v1/me/billing/payment-due'
+      preLoaderRoute: typeof V1MeBillingPaymentDueRouteImport
+      parentRoute: typeof V1MeRoute
+    }
     '/v1/me/billing/portal': {
       id: '/v1/me/billing/portal'
       path: '/billing/portal'
@@ -5963,6 +6204,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1MeLicenseCheckoutRouteImport
       parentRoute: typeof V1MeRoute
     }
+    '/v1/me/license/organization': {
+      id: '/v1/me/license/organization'
+      path: '/license/organization'
+      fullPath: '/v1/me/license/organization'
+      preLoaderRoute: typeof V1MeLicenseOrganizationRouteImport
+      parentRoute: typeof V1MeRoute
+    }
     '/v1/me/license/plan': {
       id: '/v1/me/license/plan'
       path: '/license/plan'
@@ -5982,6 +6230,13 @@ declare module '@tanstack/solid-router' {
       path: '/license/renewal'
       fullPath: '/v1/me/license/renewal'
       preLoaderRoute: typeof V1MeLicenseRenewalRouteImport
+      parentRoute: typeof V1MeRoute
+    }
+    '/v1/me/license/seats': {
+      id: '/v1/me/license/seats'
+      path: '/license/seats'
+      fullPath: '/v1/me/license/seats'
+      preLoaderRoute: typeof V1MeLicenseSeatsRouteImport
       parentRoute: typeof V1MeRoute
     }
     '/v1/me/license/users': {
@@ -6017,6 +6272,20 @@ declare module '@tanstack/solid-router' {
       path: '/v1/mobile-auth/email/verify'
       fullPath: '/v1/mobile-auth/email/verify'
       preLoaderRoute: typeof V1MobileAuthEmailVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/sites/$siteId/live-budget': {
+      id: '/v1/sites/$siteId/live-budget'
+      path: '/live-budget'
+      fullPath: '/v1/sites/$siteId/live-budget'
+      preLoaderRoute: typeof V1SitesSiteIdLiveBudgetRouteImport
+      parentRoute: typeof V1SitesSiteIdRoute
+    }
+    '/v1/sites/admin/limits': {
+      id: '/v1/sites/admin/limits'
+      path: '/v1/sites/admin/limits'
+      fullPath: '/v1/sites/admin/limits'
+      preLoaderRoute: typeof V1SitesAdminLimitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/skills/$skillId/card': {
@@ -6353,6 +6622,20 @@ declare module '@tanstack/solid-router' {
       path: '/v1/skills/admin/verified/$skillId'
       fullPath: '/v1/skills/admin/verified/$skillId'
       preLoaderRoute: typeof V1SkillsAdminVerifiedSkillIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/studio/explore/apps/': {
+      id: '/v1/studio/explore/apps/'
+      path: '/v1/studio/explore/apps'
+      fullPath: '/v1/studio/explore/apps/'
+      preLoaderRoute: typeof V1StudioExploreAppsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/studio/explore/apps/$appId': {
+      id: '/v1/studio/explore/apps/$appId'
+      path: '/v1/studio/explore/apps/$appId'
+      fullPath: '/v1/studio/explore/apps/$appId'
+      preLoaderRoute: typeof V1StudioExploreAppsAppIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v2/hosting/servers/$serverId/': {
@@ -6698,6 +6981,20 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1SkillsSkillIdVersionsVersionIdContentRouteImport
       parentRoute: typeof V1SkillsSkillIdVersionsVersionIdRoute
     }
+    '/v1/studio/explore/apps/$appId/cover': {
+      id: '/v1/studio/explore/apps/$appId/cover'
+      path: '/cover'
+      fullPath: '/v1/studio/explore/apps/$appId/cover'
+      preLoaderRoute: typeof V1StudioExploreAppsAppIdCoverRouteImport
+      parentRoute: typeof V1StudioExploreAppsAppIdRoute
+    }
+    '/v1/studio/explore/apps/$appId/remix': {
+      id: '/v1/studio/explore/apps/$appId/remix'
+      path: '/remix'
+      fullPath: '/v1/studio/explore/apps/$appId/remix'
+      preLoaderRoute: typeof V1StudioExploreAppsAppIdRemixRouteImport
+      parentRoute: typeof V1StudioExploreAppsAppIdRoute
+    }
     '/v2/remote/hosts/$hostId/company-sign-in/': {
       id: '/v2/remote/hosts/$hostId/company-sign-in/'
       path: '/v2/remote/hosts/$hostId/company-sign-in'
@@ -6927,12 +7224,14 @@ interface V1MeRouteChildren {
   V1MeAnalyticsRoute: typeof V1MeAnalyticsRoute
   V1MeAvatarRoute: typeof V1MeAvatarRoute
   V1MeChatColorRoute: typeof V1MeChatColorRoute
+  V1MeComputerLinkRoute: typeof V1MeComputerLinkRoute
   V1MeDeletionRoute: typeof V1MeDeletionRoute
   V1MeFollowUpsRoute: typeof V1MeFollowUpsRoute
   V1MeProfileRoute: typeof V1MeProfileRoute
   V1MeReferralsRoute: typeof V1MeReferralsRoute
   V1MeServerUsageRoute: typeof V1MeServerUsageRoute
   V1MeBillingDetailsRoute: typeof V1MeBillingDetailsRoute
+  V1MeBillingPaymentDueRoute: typeof V1MeBillingPaymentDueRoute
   V1MeBillingPortalRoute: typeof V1MeBillingPortalRoute
   V1MeBillingStorageRoute: typeof V1MeBillingStorageRoute
   V1MeCreditsActivityRoute: typeof V1MeCreditsActivityRoute
@@ -6940,9 +7239,11 @@ interface V1MeRouteChildren {
   V1MeCreditsRedeemRoute: typeof V1MeCreditsRedeemRoute
   V1MeCreditsTransferRoute: typeof V1MeCreditsTransferRoute
   V1MeLicenseCheckoutRoute: typeof V1MeLicenseCheckoutRoute
+  V1MeLicenseOrganizationRoute: typeof V1MeLicenseOrganizationRoute
   V1MeLicensePlanRoute: typeof V1MeLicensePlanRoute
   V1MeLicenseReminderRoute: typeof V1MeLicenseReminderRoute
   V1MeLicenseRenewalRoute: typeof V1MeLicenseRenewalRoute
+  V1MeLicenseSeatsRoute: typeof V1MeLicenseSeatsRoute
   V1MeLicenseUsersRoute: typeof V1MeLicenseUsersRoute
   V1MeBillingIndexRoute: typeof V1MeBillingIndexRoute
   V1MeCreditsIndexRoute: typeof V1MeCreditsIndexRoute
@@ -6957,12 +7258,14 @@ const V1MeRouteChildren: V1MeRouteChildren = {
   V1MeAnalyticsRoute: V1MeAnalyticsRoute,
   V1MeAvatarRoute: V1MeAvatarRoute,
   V1MeChatColorRoute: V1MeChatColorRoute,
+  V1MeComputerLinkRoute: V1MeComputerLinkRoute,
   V1MeDeletionRoute: V1MeDeletionRoute,
   V1MeFollowUpsRoute: V1MeFollowUpsRoute,
   V1MeProfileRoute: V1MeProfileRoute,
   V1MeReferralsRoute: V1MeReferralsRoute,
   V1MeServerUsageRoute: V1MeServerUsageRoute,
   V1MeBillingDetailsRoute: V1MeBillingDetailsRoute,
+  V1MeBillingPaymentDueRoute: V1MeBillingPaymentDueRoute,
   V1MeBillingPortalRoute: V1MeBillingPortalRoute,
   V1MeBillingStorageRoute: V1MeBillingStorageRoute,
   V1MeCreditsActivityRoute: V1MeCreditsActivityRoute,
@@ -6970,9 +7273,11 @@ const V1MeRouteChildren: V1MeRouteChildren = {
   V1MeCreditsRedeemRoute: V1MeCreditsRedeemRoute,
   V1MeCreditsTransferRoute: V1MeCreditsTransferRoute,
   V1MeLicenseCheckoutRoute: V1MeLicenseCheckoutRoute,
+  V1MeLicenseOrganizationRoute: V1MeLicenseOrganizationRoute,
   V1MeLicensePlanRoute: V1MeLicensePlanRoute,
   V1MeLicenseReminderRoute: V1MeLicenseReminderRoute,
   V1MeLicenseRenewalRoute: V1MeLicenseRenewalRoute,
+  V1MeLicenseSeatsRoute: V1MeLicenseSeatsRoute,
   V1MeLicenseUsersRoute: V1MeLicenseUsersRoute,
   V1MeBillingIndexRoute: V1MeBillingIndexRoute,
   V1MeCreditsIndexRoute: V1MeCreditsIndexRoute,
@@ -7011,6 +7316,18 @@ const V1MobileAuthDevicesRouteChildren: V1MobileAuthDevicesRouteChildren = {
 
 const V1MobileAuthDevicesRouteWithChildren =
   V1MobileAuthDevicesRoute._addFileChildren(V1MobileAuthDevicesRouteChildren)
+
+interface V1SitesSiteIdRouteChildren {
+  V1SitesSiteIdLiveBudgetRoute: typeof V1SitesSiteIdLiveBudgetRoute
+}
+
+const V1SitesSiteIdRouteChildren: V1SitesSiteIdRouteChildren = {
+  V1SitesSiteIdLiveBudgetRoute: V1SitesSiteIdLiveBudgetRoute,
+}
+
+const V1SitesSiteIdRouteWithChildren = V1SitesSiteIdRoute._addFileChildren(
+  V1SitesSiteIdRouteChildren,
+)
 
 interface V1SkillsSkillIdVersionsVersionIdRouteChildren {
   V1SkillsSkillIdVersionsVersionIdContentRoute: typeof V1SkillsSkillIdVersionsVersionIdContentRoute
@@ -7101,6 +7418,22 @@ const V1MarketplaceAgentsAdminSubmissionsRouteWithChildren =
     V1MarketplaceAgentsAdminSubmissionsRouteChildren,
   )
 
+interface V1StudioExploreAppsAppIdRouteChildren {
+  V1StudioExploreAppsAppIdCoverRoute: typeof V1StudioExploreAppsAppIdCoverRoute
+  V1StudioExploreAppsAppIdRemixRoute: typeof V1StudioExploreAppsAppIdRemixRoute
+}
+
+const V1StudioExploreAppsAppIdRouteChildren: V1StudioExploreAppsAppIdRouteChildren =
+  {
+    V1StudioExploreAppsAppIdCoverRoute: V1StudioExploreAppsAppIdCoverRoute,
+    V1StudioExploreAppsAppIdRemixRoute: V1StudioExploreAppsAppIdRemixRoute,
+  }
+
+const V1StudioExploreAppsAppIdRouteWithChildren =
+  V1StudioExploreAppsAppIdRoute._addFileChildren(
+    V1StudioExploreAppsAppIdRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRouteWithChildren,
   HomeRoute: HomeRouteWithChildren,
@@ -7109,7 +7442,6 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   AppPreviewRoute: AppPreviewRoute,
   BrandingRoute: BrandingRoute,
-  ChangelogRoute: ChangelogRoute,
   ChromeExtensionRoute: ChromeExtensionRoute,
   ClaRoute: ClaRoute,
   CommercialLicenseRoute: CommercialLicenseRoute,
@@ -7133,10 +7465,12 @@ const rootRouteChildren: RootRouteChildren = {
   ArtifactsLabelRoute: ArtifactsLabelRoute,
   BillingReturnRoute: BillingReturnRoute,
   BrandFileRoute: BrandFileRoute,
+  ChangelogMonthRoute: ChangelogMonthRoute,
   CompareSlugRoute: CompareSlugRoute,
   CompareRssDotxmlRoute: CompareRssDotxmlRoute,
   DiscordConnectRoute: DiscordConnectRoute,
   DownloadPlatformRoute: DownloadPlatformRoute,
+  ForAudienceRoute: ForAudienceRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   GuidesRssDotxmlRoute: GuidesRssDotxmlRoute,
   HealthHostingRoute: HealthHostingRoute,
@@ -7157,10 +7491,12 @@ const rootRouteChildren: RootRouteChildren = {
   ProvidersSlugRoute: ProvidersSlugRoute,
   ProvidersRssDotxmlRoute: ProvidersRssDotxmlRoute,
   SlackConnectRoute: SlackConnectRoute,
+  V1ComputerLinkRoute: V1ComputerLinkRoute,
   V1ContactRoute: V1ContactRoute,
   V1FeedbackRoute: V1FeedbackRouteWithChildren,
   V1MeRoute: V1MeRouteWithChildren,
   BrandIndexRoute: BrandIndexRoute,
+  ChangelogIndexRoute: ChangelogIndexRoute,
   CompareIndexRoute: CompareIndexRoute,
   DownloadIndexRoute: DownloadIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
@@ -7188,6 +7524,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1GithubInstallationTokensRoute: V1GithubInstallationTokensRoute,
   V1GithubPublicRepositoriesRoute: V1GithubPublicRepositoriesRoute,
   V1GoogleAppsCreditsRoute: V1GoogleAppsCreditsRoute,
+  V1InternalLiveCreditsRoute: V1InternalLiveCreditsRoute,
   V1MediaBalanceRoute: V1MediaBalanceRoute,
   V1MediaModelsRoute: V1MediaModelsRoute,
   V1MobileAuthDevicesRoute: V1MobileAuthDevicesRouteWithChildren,
@@ -7199,8 +7536,9 @@ const rootRouteChildren: RootRouteChildren = {
   V1MobileFeaturesRoute: V1MobileFeaturesRoute,
   V1NearSplatRoute: V1NearSplatRoute,
   V1PluginsCatalogRoute: V1PluginsCatalogRoute,
-  V1SitesSiteIdRoute: V1SitesSiteIdRoute,
+  V1SitesSiteIdRoute: V1SitesSiteIdRouteWithChildren,
   V1SitesReportsRoute: V1SitesReportsRoute,
+  V1SitesSlotsRoute: V1SitesSlotsRoute,
   V1SkillsSkillIdRoute: V1SkillsSkillIdRouteWithChildren,
   V1SkillsMineRoute: V1SkillsMineRoute,
   V1StripeWebhookRoute: V1StripeWebhookRoute,
@@ -7237,6 +7575,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1MarketplaceAgentsMineRoute: V1MarketplaceAgentsMineRoute,
   V1MobileAuthCompanyExchangeRoute: V1MobileAuthCompanyExchangeRoute,
   V1MobileAuthEmailVerifyRoute: V1MobileAuthEmailVerifyRoute,
+  V1SitesAdminLimitsRoute: V1SitesAdminLimitsRoute,
   V1SkillsAdminSubmissionsRoute: V1SkillsAdminSubmissionsRouteWithChildren,
   V1SkillsSlugSlugRoute: V1SkillsSlugSlugRoute,
   V2HostingBoatWebhookRoute: V2HostingBoatWebhookRoute,
@@ -7278,6 +7617,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1SkillsAdminCardsVersionIdRoute: V1SkillsAdminCardsVersionIdRoute,
   V1SkillsAdminFeaturedSkillIdRoute: V1SkillsAdminFeaturedSkillIdRoute,
   V1SkillsAdminVerifiedSkillIdRoute: V1SkillsAdminVerifiedSkillIdRoute,
+  V1StudioExploreAppsAppIdRoute: V1StudioExploreAppsAppIdRouteWithChildren,
   V2HostingServersServerIdActivityRoute: V2HostingServersServerIdActivityRoute,
   V2HostingServersServerIdCheckoutRoute: V2HostingServersServerIdCheckoutRoute,
   V2HostingServersServerIdLifecycleRoute:
@@ -7330,6 +7670,7 @@ const rootRouteChildren: RootRouteChildren = {
   V2RemoteWatchSessionsWatchSessionIdRoute:
     V2RemoteWatchSessionsWatchSessionIdRoute,
   V1MediaJobsJobIdIndexRoute: V1MediaJobsJobIdIndexRoute,
+  V1StudioExploreAppsIndexRoute: V1StudioExploreAppsIndexRoute,
   V2HostingServersServerIdIndexRoute: V2HostingServersServerIdIndexRoute,
   V2RemoteHostsHostIdIndexRoute: V2RemoteHostsHostIdIndexRoute,
   V2RemoteWatchSessionsIndexRoute: V2RemoteWatchSessionsIndexRoute,

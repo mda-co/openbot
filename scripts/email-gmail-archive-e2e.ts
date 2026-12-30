@@ -438,6 +438,14 @@ const CASES: Record<string, MailboxCase> = {
     assert.deepEqual(answer, { done: 1, conversations: [{ id, alsoArchived: 1 }] });
     assert.deepEqual(gmail.inFolder("INBOX"), []);
   },
+  "archive of one email under a label keeps the label on the others": async (gmail, find, update) => {
+    gmail.label(gmail.deliver("first", "ann@client.test", "Topic", 1), "Receipts");
+    gmail.label(gmail.deliver("second", "ann@client.test", "Re: Topic invoice", 1, ["first"]), "Receipts");
+    const id = idOf(await find({ folder: "Receipts", query: "invoice" }), "invoice");
+    const answer = await update({ ids: [id], action: "archive" });
+    assert.deepEqual(answer, { done: 1, conversations: [{ id, alsoArchived: 1 }] });
+    assert.deepEqual([gmail.inFolder("INBOX"), gmail.inFolder("Receipts")], [[], ["first"]]);
+  },
   "archive again takes a later reply out of the Inbox": async (gmail, find, update) => {
     gmail.deliver("first", "ann@client.test", "Topic", 1);
     const id = idOf(await find(), "Topic");

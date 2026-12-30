@@ -235,7 +235,8 @@
   :is(
     .conversation-panel > :is(.conversation-header, .first-agent-setup-header),
     .side-panel-overlay > .side-panel-header,
-    .direct-conversation > .direct-conversation-header
+    .direct-conversation > .direct-conversation-header,
+    .app-frame-panes > .payment-due-notice
   ) {
   --conversation-header-shift: max(0px, calc(var(--top-row-tabs-start) - var(--left-panel-width)));
 }
@@ -300,7 +301,8 @@
   :is(
     .conversation-panel > :is(.conversation-header, .first-agent-setup-header),
     .side-panel-overlay > .side-panel-header,
-    .direct-conversation > .direct-conversation-header
+    .direct-conversation > .direct-conversation-header,
+    .app-frame-panes > .payment-due-notice
   ) {
   --conversation-header-shift: var(--top-row-tabs-start);
 }
@@ -390,8 +392,7 @@
 :root:not([data-openbot-window-glass])
   .app-window
   > .app-frame-edge-layout
-  .dashboard-header
-  > .dashboard-tab-row
+  :is(.dashboard-header > .dashboard-tab-row, .studio-header > .studio-tab-area)
   > .tab-shape {
   --tab-shape-fill: var(--openbot-bg-canvas);
   display: block;
@@ -460,8 +461,7 @@
 :root:not([data-openbot-window-glass])
   .app-window
   > .app-frame-edge-layout
-  .side-panel-docked
-  > .side-panel-header:has(> .tab-shape:not([data-hidden]))
+  :is(.side-panel-docked > .side-panel-header, .studio-header > .studio-tab-area):has(> .tab-shape:not([data-hidden]))
   .side-panel-tab[data-selected]:not([data-dragged=""]) {
   background: transparent;
 }
@@ -969,6 +969,8 @@
   flex: 1 1 auto;
   overflow-y: auto;
   padding-bottom: var(--openbot-space-3);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--openbot-text-primary) 24%, transparent) transparent;
 }
 
 @property --settings-page-fade-start {
@@ -1324,13 +1326,17 @@
     min-width: 0;
   }
 
+  .app-frame[data-narrow-pane="conversation"] > .conversation-panel.window-page {
+    grid-column: 1 / -1;
+  }
+
   .app-frame[data-narrow-pane="workspace"] {
     grid-template-columns: 56px minmax(0, 1fr);
   }
 
   .app-frame[data-narrow-pane="workspace"] .conversation-panel,
   .app-frame[data-narrow-pane="workspace"] .remote-compatibility-screen,
-  .app-frame[data-narrow-pane="workspace"] > .server-connection-workspace {
+  .app-frame[data-narrow-pane="workspace"] > .server-connection-workspace:not([data-loading-cover]) {
     display: none;
   }
 
@@ -1623,7 +1629,11 @@
   :root:not([data-openbot-window-glass])
     .app-window
     > .app-frame-edge
-    :is(.conversation-panel > .conversation-header, .side-panel-docked > .side-panel-header)
+    :is(
+      .conversation-panel > .conversation-header,
+      .side-panel-docked > .side-panel-header,
+      .studio-header > .studio-tab-area
+    )
     > .tab-shape {
     transition: none;
   }

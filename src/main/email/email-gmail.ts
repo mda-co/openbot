@@ -1,6 +1,6 @@
 import type { EmailMessageRef, EmailOwner } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { existingArchiveFolder, refsByFolder } from "./email-apply";
+import { refsByFolder } from "./email-apply";
 import { emailError } from "./email-errors";
 import { type FolderList, folderWithRole } from "./email-folders";
 import type { ImapSession } from "./email-imap";
@@ -49,13 +49,6 @@ const threadRows = Effect.fn("EmailGmail.thread")(function* (
   );
 });
 
-function foldersToClear(session: ImapSession, list: FolderList, refs: readonly EmailMessageRef[], inbox: string) {
-  const archive = existingArchiveFolder(session, list)?.path;
-  const labels = list.folders.filter((folder) => folder.role === null && folder.path !== archive);
-  const used = new Set(refs.map((ref) => ref.folderPath));
-  return [inbox, ...labels.map((folder) => folder.path).filter((path) => used.has(path) && path !== inbox)];
-}
-
 export const gmailConversationRefs = Effect.fn("EmailGmail.conversationRefs")(function* (
   session: ImapSession,
   list: FolderList,
@@ -65,29 +58,26 @@ export const gmailConversationRefs = Effect.fn("EmailGmail.conversationRefs")(fu
   const listed = yield* listedRows(session, refs);
   if (listed.length === 0) return yield* emailError("missing");
   const listedIds = new Set(listed.map(identity));
-  const listedPlaces = refsByFolder(refs);
   const threadIds = new Set(listed.flatMap((row) => (row.threadId ? [row.threadId] : [])));
   const inbox = folderWithRole(list, "inbox")?.path ?? "INBOX";
-  const unlistedIds = new Set<string>();
-  const found: EmailConversationRefs = { joined: [], unlisted: 0, separate: [] };
-  for (const folderPath of foldersToClear(session, list, refs, inbox)) {
-    const { rows, older } = yield* threadRows(session, folderPath, threadIds);
-    const present = new Set(rows.map(identity));
-    const compared = [...rows, ...listed.filter((row) => !present.has(identity(row)))];
-    const grouped = messagesGroupedWith(
-      compared.map((row) => row.message).sort((left, right) => right.at - left.at || right.uid - left.uid),
-      owner,
-      new Set(compared.filter((row) => listedIds.has(identity(row))).map((row) => row.message)),
-    );
-    for (const row of rows) {
-      const { uid } = row.message;
-      if (listedPlaces.get(folderPath)?.includes(uid)) continue;
-      if (grouped.has(row.message)) {
-        found.joined.push({ folderPath, uid });
-        if (!listedIds.has(identity(row))) unlistedIds.add(identity(row));
-      } else if (folderPath === inbox) found.separate.push({ folderPath, uid });
-    }
-    if (folderPath === inbox) found.separate.push(...older.map((uid) => ({ folderPath, uid })));
-  }
-  return { ...found, unlisted: unlistedIds.size };
+  const { rows, older } = yield* threadRows(session, inbox, threadIds);
+  const present = new Set(rows.map(identity));
+  const compared = [...rows, ...listed.filter((row) => !present.has(identity(row)))];
+  const grouped = messagesGroupedWith(
+    compared.map((row) => row.message).sort((left, right) => right.at - left.at || right.uid - left.uid),
+    owner,
+    new Set(compared.filter((row) => listedIds.has(identity(row))).map((row) => row.message)),
+  );
+  const listedInInbox = new Set(refsByFolder(refs).get(inbox));
+  const others = rows.filter((row) => !listedInInbox.has(row.message.uid));
+  const joined = others.filter((row) => grouped.has(row.message));
+  const inInbox = (uid: number): EmailMessageRef => ({ folderPath: inbox, uid });
+  return {
+    joined: joined.map((row) => inInbox(row.message.uid)),
+    unlisted: new Set(joined.map(identity).filter((id) => !listedIds.has(id))).size,
+    separate: [
+      ...others.filter((row) => !grouped.has(row.message)).map((row) => inInbox(row.message.uid)),
+      ...older.map(inInbox),
+    ],
+  } satisfies EmailConversationRefs;
 });

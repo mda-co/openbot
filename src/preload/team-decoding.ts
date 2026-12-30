@@ -12,9 +12,7 @@ import {
   type InvitePreview,
   type InviteSummary,
   isAvatarColor,
-  isRemoteControlAccess,
   REMOTE_DESKTOP_ERROR_CODES,
-  type RemoteControlPolicy,
   type RemoteDesktopConnectResult,
   type RemoteDesktopDisplay,
   type RemoteDesktopSession,
@@ -42,6 +40,7 @@ import {
   requiredNumber,
   requiredString,
 } from "@openbot/contracts/ipc-decoding";
+import { readOrganizationName } from "@openbot/contracts/license";
 import { type DynamicRecord, isBoolean, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { type ServerAppearance, serverAppearanceOrNull } from "@openbot/contracts/team-protocol/host-appearance-v1";
 
@@ -72,6 +71,12 @@ export function decodeServer(value: unknown): ServerSummary {
 
 export function decodeServers(value: unknown): ServerSummary[] {
   return decodeList(value, "server list", server);
+}
+
+export function decodeAccountServerIds(value: unknown): string[] | null {
+  if (value === null) return null;
+  if (!Array.isArray(value) || !value.every(isString)) throw new Error("Invalid account server IDs.");
+  return value;
 }
 
 export function decodeInvitePreview(value: unknown): InvitePreview {
@@ -117,13 +122,8 @@ export function decodeHostStatus(value: unknown): HostStatus {
     remoteDesktopActiveSessions: requiredNumber(status, "remoteDesktopActiveSessions"),
     remoteDesktopMaxSessions: requiredNumber(status, "remoteDesktopMaxSessions"),
     message: nullableString(status, "message"),
+    ...(Array.isArray(status.formerMemberIds) && { formerMemberIds: status.formerMemberIds.filter(isString) }),
   };
-}
-
-export function decodeRemoteControlPolicy(value: unknown): RemoteControlPolicy {
-  const policy = decodeRecord(value, "remote control policy");
-  if (!isRemoteControlAccess(policy.access)) throw new Error("Invalid remote control access.");
-  return { access: policy.access, askOnHost: requiredBoolean(policy, "askOnHost") };
 }
 
 export function decodeTeamMember(value: unknown): TeamMemberSummary {
@@ -276,7 +276,9 @@ function server(summary: DynamicRecord): ServerSummary {
     hostedIssue,
     hostedStart,
     memberLimit,
+    organization,
     licenseRaisesMemberLimit,
+    planRaisesMemberLimit,
     hosted,
     restartAvailable,
     storageGb,
@@ -284,10 +286,12 @@ function server(summary: DynamicRecord): ServerSummary {
     customPlan,
     keyChangedAt,
     thisComputer,
+    sharedWithAnotherAccount,
     mobileConnectAvailable,
     hidden,
     appearance,
     username,
+    memberId,
   } = summary;
   if (!isOneOf(SERVER_NOTIFICATION_LEVELS, notificationLevel)) throw new Error("Invalid notificationLevel.");
   if (!isOneOf(SERVER_KINDS, kind)) throw new Error("Invalid kind.");
@@ -296,8 +300,14 @@ function server(summary: DynamicRecord): ServerSummary {
   if (memberLimit !== undefined && !(isNumber(memberLimit) && Number.isSafeInteger(memberLimit) && memberLimit >= 1)) {
     throw new Error("Invalid memberLimit.");
   }
+  if (organization !== undefined && (!isString(organization) || readOrganizationName(organization) !== organization)) {
+    throw new Error("Invalid organization.");
+  }
   if (licenseRaisesMemberLimit !== undefined && !isBoolean(licenseRaisesMemberLimit)) {
     throw new Error("Invalid licenseRaisesMemberLimit.");
+  }
+  if (planRaisesMemberLimit !== undefined && !isBoolean(planRaisesMemberLimit)) {
+    throw new Error("Invalid planRaisesMemberLimit.");
   }
   if (hosted !== undefined && !isBoolean(hosted)) throw new Error("Invalid hosted.");
   if (restartAvailable !== undefined && !isBoolean(restartAvailable)) throw new Error("Invalid restartAvailable.");
@@ -313,8 +323,11 @@ function server(summary: DynamicRecord): ServerSummary {
   if (mobileConnectAvailable !== undefined && mobileConnectAvailable !== true)
     throw new Error("Invalid mobileConnectAvailable.");
   if (thisComputer !== undefined && thisComputer !== true) throw new Error("Invalid thisComputer.");
+  if (sharedWithAnotherAccount !== undefined && sharedWithAnotherAccount !== true)
+    throw new Error("Invalid sharedWithAnotherAccount.");
   if (hidden !== undefined && !isBoolean(hidden)) throw new Error("Invalid hidden.");
   if (username !== undefined && !isString(username)) throw new Error("Invalid username.");
+  if (memberId !== undefined && !isString(memberId)) throw new Error("Invalid memberId.");
   if (paymentRequired !== undefined && paymentRequired !== true) throw new Error("Invalid paymentRequired.");
   const plan = customPlan === undefined ? undefined : parseCustomServerPlan(customPlan);
   if (plan === null) throw new Error("Invalid customPlan.");
@@ -334,6 +347,7 @@ function server(summary: DynamicRecord): ServerSummary {
     logoUrl: nullableString(summary, "logoUrl"),
     ...(appearance === undefined ? {} : { appearance: serverAppearance(appearance) }),
     role: role === null ? null : teamRole(role),
+    ...(memberId === undefined ? {} : { memberId }),
     ...(username === undefined ? {} : { username }),
     active: requiredBoolean(summary, "active"),
     ...(compatibility === undefined
@@ -349,7 +363,9 @@ function server(summary: DynamicRecord): ServerSummary {
     ...(hostedIssue === undefined ? {} : { hostedIssue: decodeHostedIssue(hostedIssue) }),
     ...(hostedStart === undefined ? {} : { hostedStart: decodeHostedStart(hostedStart) }),
     ...(memberLimit === undefined ? {} : { memberLimit }),
+    ...(organization === undefined ? {} : { organization }),
     ...(licenseRaisesMemberLimit === undefined ? {} : { licenseRaisesMemberLimit }),
+    ...(planRaisesMemberLimit === undefined ? {} : { planRaisesMemberLimit }),
     ...(hosted === undefined ? {} : { hosted }),
     ...(restartAvailable === undefined ? {} : { restartAvailable }),
     ...(storageGb === undefined ? {} : { storageGb }),
@@ -358,6 +374,7 @@ function server(summary: DynamicRecord): ServerSummary {
     ...(keyChangedAt === undefined ? {} : { keyChangedAt }),
     ...(mobileConnectAvailable === undefined ? {} : { mobileConnectAvailable }),
     ...(thisComputer === undefined ? {} : { thisComputer }),
+    ...(sharedWithAnotherAccount === undefined ? {} : { sharedWithAnotherAccount }),
     ...(hidden === undefined ? {} : { hidden }),
   };
 }
@@ -425,11 +442,13 @@ function optionalReadState(conversation: DynamicRecord): { readState?: DirectCon
 }
 
 function teamMember(member: DynamicRecord): TeamMemberSummary {
-  const { avatarUrl, chatColor } = member;
+  const { avatarUrl, chatColor, licensed, guest } = member;
   if (avatarUrl !== undefined && avatarUrl !== null && !isString(avatarUrl)) {
     throw new Error("Invalid avatarUrl.");
   }
   if (chatColor !== undefined && !isAvatarColor(chatColor)) throw new Error("Invalid chatColor.");
+  if (licensed !== undefined && !isBoolean(licensed)) throw new Error("Invalid licensed.");
+  if (guest !== undefined && !isBoolean(guest)) throw new Error("Invalid guest.");
   return {
     id: requiredString(member, "id"),
     username: requiredString(member, "username"),
@@ -439,6 +458,8 @@ function teamMember(member: DynamicRecord): TeamMemberSummary {
     role: teamRole(member.role),
     createdAt: requiredString(member, "createdAt"),
     disabled: requiredBoolean(member, "disabled"),
+    ...(licensed === true ? { licensed: true } : {}),
+    ...(guest === true ? { guest: true } : {}),
     ...(chatColor === undefined ? {} : { chatColor }),
   };
 }
