@@ -61,7 +61,7 @@ class VoiceLink(context: Context, private val listener: VoiceLinkListener) {
     val opened =
       withTimeoutOrNull(OPEN_LIMIT_MS) {
         runCatching {
-          val node = PhoneLink(application).phoneNode() ?: return@runCatching null
+          val node = PhoneLink(application).nearbyPhone() ?: return@runCatching null
           hold(node.id)
           client.openChannel(node.id, CHANNEL_PATH).await()
         }.getOrNull()

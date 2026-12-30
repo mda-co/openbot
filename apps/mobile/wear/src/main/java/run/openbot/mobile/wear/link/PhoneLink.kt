@@ -103,9 +103,16 @@ class PhoneLink(context: Context) {
     }.getOrNull()
 
   suspend fun phoneNode(): Node? {
-    val nodes = capabilities.getCapability(PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE).await().nodes
+    val nodes = phoneNodes()
     return nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull()
   }
+
+  suspend fun nearbyPhone(): Node? = phoneNodes().firstOrNull { it.isNearby }
+
+  suspend fun isPhoneNear(): Boolean = runCatching { nearbyPhone() }.getOrNull() != null
+
+  private suspend fun phoneNodes(): Set<Node> =
+    capabilities.getCapability(PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE).await().nodes
 
   suspend fun exchange(command: WatchCommand, timeoutMs: Long, failed: WatchResult, timeout: WatchResult): WatchResult {
     if (!mutableState.value.activated) return failed

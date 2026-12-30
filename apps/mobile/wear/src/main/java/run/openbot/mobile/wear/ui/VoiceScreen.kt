@@ -108,6 +108,7 @@ fun VoiceScreen(recipient: Recipient, onDone: () -> Unit) {
   val text = watchText
   var granted by remember { mutableStateOf(canRecord(context)) }
   var refused by remember { mutableStateOf(false) }
+  var phoneMissing by remember { mutableStateOf(false) }
   val permission =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
       granted = allowed
@@ -119,8 +120,12 @@ fun VoiceScreen(recipient: Recipient, onDone: () -> Unit) {
       is Recipient.Channel -> recipient.channel.key
     }
   LaunchedEffect(granted) {
-    if (granted) VoiceCalls.start(context, key, recipient is Recipient.Channel, recipient.name)
-    else if (!refused) permission.launch(Manifest.permission.RECORD_AUDIO)
+    when {
+      granted -> VoiceCalls.start(context, key, recipient is Recipient.Channel, recipient.name)
+      refused -> Unit
+      VoiceCalls.phoneNear(context) -> permission.launch(Manifest.permission.RECORD_AUDIO)
+      else -> phoneMissing = true
+    }
   }
   DisposableEffect(view) {
     view.keepScreenOn = true
@@ -134,11 +139,14 @@ fun VoiceScreen(recipient: Recipient, onDone: () -> Unit) {
   LaunchedEffect(finished) { if (finished) onDone() }
   val problem =
     when {
-      refused -> text(TextKey.VOICE_MICROPHONE)
-      call?.failure == VoiceFailure.Microphone -> text(TextKey.VOICE_MICROPHONE)
-      call?.failure == VoiceFailure.Phone -> text(TextKey.OFFLINE_TITLE)
-      call?.failure == VoiceFailure.Timeout -> text(TextKey.error(WatchErrorCode.Timeout))
-      else -> call?.error
+      refused || call?.failure == VoiceFailure.Microphone -> CallProblem(text(TextKey.VOICE_MICROPHONE))
+      phoneMissing || call?.failure == VoiceFailure.Phone ->
+        CallProblem(
+          text.optional(TextKey.VOICE_PHONE_DETAIL) ?: text(TextKey.OFFLINE_DETAIL),
+          text.optional(TextKey.VOICE_PHONE_TITLE) ?: text(TextKey.OFFLINE_TITLE),
+        )
+      call?.failure == VoiceFailure.Timeout -> CallProblem(text(TextKey.error(WatchErrorCode.Asleep)))
+      else -> call?.error?.let { CallProblem(it) }
     }
   val phase = call?.phase ?: VoicePhase.Starting
   val aurora = AuroraVoice(phase, muted = call?.muted == true && phase == VoicePhase.Listening)
@@ -163,8 +171,10 @@ fun VoiceScreen(recipient: Recipient, onDone: () -> Unit) {
   }
 }
 
+private data class CallProblem(val detail: String, val title: String? = null)
+
 @Composable
-private fun CallWords(recipient: Recipient, call: VoiceCallState?, problem: String?, text: WatchText) {
+private fun CallWords(recipient: Recipient, call: VoiceCallState?, problem: CallProblem?, text: WatchText) {
   val label = call?.label?.ifEmpty { null } ?: text(TextKey.VOICE_STARTING)
   when {
     problem != null ->
@@ -173,9 +183,9 @@ private fun CallWords(recipient: Recipient, call: VoiceCallState?, problem: Stri
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
       ) {
-        CallName(recipient.name)
+        CallName(problem.title ?: recipient.name, maxLines = if (problem.title == null) 1 else 2)
         Text(
-          problem,
+          problem.detail,
           style = MaterialTheme.typography.bodyExtraSmall,
           color = WatchTones.Orange,
           textAlign = TextAlign.Center,
@@ -197,11 +207,11 @@ private fun CallWords(recipient: Recipient, call: VoiceCallState?, problem: Stri
 }
 
 @Composable
-private fun CallName(name: String) {
+private fun CallName(name: String, maxLines: Int = 1) {
   Text(
     name,
     style = MaterialTheme.typography.titleSmall,
-    maxLines = 1,
+    maxLines = maxLines,
     overflow = TextOverflow.Ellipsis,
     textAlign = TextAlign.Center,
   )

@@ -40,6 +40,8 @@ export const messages = {
   "mobile.watch.done.onPhone": "Lihat iPhone Anda",
   "mobile.watch.listen.reading": "Membacakan balasan",
   "mobile.watch.voice.microphone": "Izinkan mikrofon untuk OpenBot di pengaturan jam tangan. Lalu coba lagi.",
+  "mobile.watch.voice.phone.title": "Suara memerlukan iPhone",
+  "mobile.watch.voice.phone.detail": "Dekatkan iPhone ke jam tangan dan aktifkan Bluetooth atau Wi-Fi. Lalu coba lagi.",
   "mobile.watch.voice.phonePermission":
     "Mulai percakapan suara di OpenBot di ponsel sekali dan izinkan yang diminta. Lalu coba lagi.",
   "mobile.watch.reply.none": "Belum ada balasan.",
@@ -47,8 +49,10 @@ export const messages = {
   "mobile.watch.offline.detail": "Dekatkan iPhone dan aktifkan Bluetooth atau Wi-Fi.",
   "mobile.watch.updated": "Diperbarui {time}",
   "mobile.watch.offline.unlock": "iPhone Anda dimulai ulang. Buka kuncinya sekali agar jam tangan dapat terhubung.",
+  "mobile.watch.offline.network": "Jam tangan tidak dapat terhubung. Periksa Wi-Fi atau data selulernya.",
+  "mobile.watch.offline.phoneUpdate": "Buka OpenBot di iPhone di dekat jam tangan untuk memperbarui.",
   "mobile.watch.disconnected.title": "Server offline",
-  "mobile.watch.disconnected.detail": "OpenBot di iPhone tidak dapat menjangkau server Anda saat ini.",
+  "mobile.watch.disconnected.detail": "OpenBot tidak dapat menjangkau server Anda saat ini.",
   "mobile.watch.locked.title": "OpenBot terkunci",
   "mobile.watch.locked.detail": "Buka OpenBot di iPhone dan buka kuncinya untuk melihat agen Anda di sini.",
   "mobile.watch.empty": "Belum ada agen. Tambahkan agen di OpenBot di iPhone.",
@@ -76,7 +80,10 @@ export const messages = {
   "mobile.watch.android.offline.detail": "Dekatkan ponsel dan aktifkan Bluetooth atau Wi-Fi.",
   "mobile.watch.android.offline.unlock":
     "Ponsel Anda dimulai ulang. Buka kuncinya sekali agar jam tangan dapat terhubung.",
-  "mobile.watch.android.disconnected.detail": "OpenBot di ponsel tidak dapat menjangkau server Anda saat ini.",
+  "mobile.watch.android.offline.phoneUpdate": "Buka OpenBot di ponsel di dekat jam tangan untuk memperbarui.",
+  "mobile.watch.android.voice.phone.title": "Suara memerlukan ponsel",
+  "mobile.watch.android.voice.phone.detail":
+    "Dekatkan ponsel ke jam tangan dan aktifkan Bluetooth atau Wi-Fi. Lalu coba lagi.",
   "mobile.watch.android.locked.detail": "Buka OpenBot di ponsel dan buka kuncinya untuk melihat agen Anda di sini.",
   "mobile.watch.android.empty": "Belum ada agen. Tambahkan agen di OpenBot di ponsel Anda.",
   "mobile.watch.android.error.timeout": "Ponsel Anda tidak merespons. Coba lagi.",

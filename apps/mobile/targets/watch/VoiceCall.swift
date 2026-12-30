@@ -11,6 +11,7 @@ enum VoiceStatus: Equatable {
   case idle
   case running
   case denied
+  case phoneMissing(needsUnlock: Bool)
   case failed(String)
   case ended
 }
@@ -53,6 +54,8 @@ final class VoiceCall: ObservableObject {
   static let shared = VoiceCall()
 
   private static let answerLimit: TimeInterval = 20
+  private static let phoneAnswerLimit: TimeInterval = 15
+  private static let phoneLostLimit: TimeInterval = 3
   private static let lostLimit: TimeInterval = 10
   private static let lostGap: TimeInterval = 3
   private static let spokenLimit = 400
@@ -96,15 +99,26 @@ final class VoiceCall: ObservableObject {
     heard = ""
     answered = false
     lostSince = nil
+    let phoneNear = await Self.phoneReachable()
+    guard call == own else { return }
+    guard phoneNear else {
+      phoneMissing()
+      return
+    }
+    let asks = AVAudioApplication.shared.recordPermission == .undetermined
     let allowed = await AVAudioApplication.requestRecordPermission()
     guard call == own else { return }
     guard allowed else {
       close(.denied)
       return
     }
-    guard WCSession.default.activationState == .activated, WCSession.default.isReachable else {
-      fail(text(TextKey.offlineTitle))
-      return
+    if asks {
+      let stillNear = await Self.phoneReachable()
+      guard call == own else { return }
+      guard stillNear else {
+        phoneMissing()
+        return
+      }
     }
     let audio = VoiceAudio(
       send: { VoiceLink.send($0) },
@@ -127,7 +141,7 @@ final class VoiceCall: ObservableObject {
         type: "start", call: own, kind: target.kind, serverId: target.key.serverId, id: target.key.id))
     Task {
       try? await Task.sleep(nanoseconds: UInt64(Self.answerLimit * 1_000_000_000))
-      if call == own, !answered { hangUp(.failed(text(TextKey.error(.timeout)))) }
+      if call == own, !answered { hangUp(.failed(text(TextKey.error(.asleep)))) }
     }
   }
 
@@ -217,7 +231,26 @@ final class VoiceCall: ObservableObject {
     lostAt = now
     let since = lostSince ?? now
     lostSince = since
-    if now.timeIntervalSince(since) >= Self.lostLimit { fail(text(TextKey.offlineTitle)) }
+    if now.timeIntervalSince(since) >= Self.lostLimit { phoneMissing() }
+  }
+
+  private static func phoneReachable() async -> Bool {
+    let deadline = Date().addingTimeInterval(phoneAnswerLimit)
+    var seen = Date()
+    var check: PhoneCheck?
+    while Date() < deadline, Date().timeIntervalSince(seen) < phoneLostLimit {
+      if VoiceLink.phoneNear {
+        seen = Date()
+        if check == nil || check?.state == .failed { check = VoiceLink.askPhone() }
+      }
+      if check?.state == .answered { return true }
+      guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return false }
+    }
+    return false
+  }
+
+  private func phoneMissing() {
+    close(.phoneMissing(needsUnlock: WCSession.default.iOSDeviceNeedsUnlockAfterRebootForReachability))
   }
 
   private func hear(_ next: Double, call own: String) {
@@ -253,6 +286,15 @@ final class VoiceCall: ObservableObject {
   }
 }
 
+@MainActor
+final class PhoneCheck {
+  enum State {
+    case waiting, answered, failed
+  }
+
+  var state = State.waiting
+}
+
 enum VoiceLink {
   private static let lock = NSLock()
   nonisolated(unsafe) private static var current: VoiceAudio?
@@ -286,6 +328,21 @@ enum VoiceLink {
 
   static func send(_ frame: Data) {
     outbox.send(frame)
+  }
+
+  static var phoneNear: Bool {
+    WCSession.default.activationState == .activated && WCSession.default.isReachable
+  }
+
+  @MainActor
+  static func askPhone() -> PhoneCheck {
+    let check = PhoneCheck()
+    WCSession.default.sendMessageData(Data()) { _ in
+      Task { @MainActor in check.state = .answered }
+    } errorHandler: { _ in
+      Task { @MainActor in check.state = .failed }
+    }
+    return check
   }
 
   static func receive(_ message: Data) {

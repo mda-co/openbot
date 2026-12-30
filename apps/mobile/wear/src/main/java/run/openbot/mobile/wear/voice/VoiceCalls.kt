@@ -16,6 +16,7 @@ import org.json.JSONObject
 import run.openbot.mobile.wear.core.AgentKey
 import run.openbot.mobile.wear.core.WearHaptic
 import run.openbot.mobile.wear.core.WearHaptics
+import run.openbot.mobile.wear.link.PhoneLink
 
 enum class VoicePhase {
   Starting,
@@ -92,6 +93,8 @@ object VoiceCalls {
     mutableState.value = VoiceCallState(call.id, name)
     call.start()
   }
+
+  suspend fun phoneNear(context: Context): Boolean = PhoneLink(context.applicationContext).isPhoneNear()
 
   fun toggleMute() {
     val muted = mutableState.value?.muted ?: return

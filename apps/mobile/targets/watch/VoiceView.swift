@@ -11,6 +11,10 @@ struct VoiceView: View {
       switch call.status {
       case .denied:
         notice(text(TextKey.voiceMicrophone), symbol: "mic.slash.fill")
+      case .phoneMissing(let needsUnlock):
+        notice(
+          needsUnlock ? text(TextKey.offlineUnlock) : phoneDetail,
+          title: text.optional(TextKey.voicePhoneTitle) ?? text(TextKey.offlineTitle), symbol: "iphone.slash")
       case .failed(let message):
         notice(message, symbol: "exclamationmark.circle.fill")
       case .idle, .running, .ended:
@@ -107,13 +111,20 @@ struct VoiceView: View {
     if call.canInterrupt { call.interrupt() } else { call.sendNow() }
   }
 
-  private func notice(_ message: String, symbol: String) -> some View {
+  private var phoneDetail: String { text.optional(TextKey.voicePhoneDetail) ?? text(TextKey.offlineDetail) }
+
+  private func notice(_ message: String, title: String? = nil, symbol: String) -> some View {
     ScrollView {
       VStack(spacing: 8) {
         Image(systemName: symbol)
           .font(.system(size: 30))
           .foregroundStyle(.orange)
           .accessibilityHidden(true)
+        if let title {
+          Text(title)
+            .font(.headline)
+            .multilineTextAlignment(.center)
+        }
         Text(message)
           .font(.footnote)
           .multilineTextAlignment(.center)
@@ -121,6 +132,7 @@ struct VoiceView: View {
           Task { await call.start(target, text: text) }
         }
       }
+      .padding(.horizontal, 6)
       .frame(maxWidth: .infinity)
     }
   }

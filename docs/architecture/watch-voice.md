@@ -8,8 +8,9 @@ reply voice that the user chose (Supertonic, ElevenLabs or the voice server), or
 live when that is on. The watch keeps no key, no model and no recording.
 
 The phone must be reachable. The direct link of the watch (see [Apple Watch direct link](watch-relay.md))
-carries small sealed requests, not audio, so without the phone the watch shows that the phone is not
-reachable.
+carries small sealed requests, not audio. The watch checks the phone when the user taps **Talk**, before it
+asks for the microphone, and says that voice needs the phone when it is not reachable. Other screens do not
+need the phone and do not check it.
 
 ## Parts
 
@@ -25,7 +26,11 @@ The paths are in `apps/mobile`. The control messages are in `packages/contracts/
 
 ## Call
 
-1. The watch asks for its microphone permission, opens its audio session and sends `start`.
+1. The watch checks the phone. The Apple Watch sends an empty voice message, which also starts a closed iPhone
+   app, and waits up to 15 seconds for the answer, because `isReachable` can stay true for some time after the
+   phone is gone. It stops after 3 seconds when `isReachable` stays false. Wear OS needs a nearby node: a phone
+   that only the Google cloud connects is not enough. Then the watch asks for its microphone permission, opens
+   its audio session and sends `start`.
 2. The phone checks the agent or channel, the access of the user and the reply voice. It starts the global
    voice call (`beginVoiceCall`) with `audio: "watch"`. The mode is GPT live or Gemini live when that is on
    and the server has it, else the phone voice.
