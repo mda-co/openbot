@@ -24,13 +24,14 @@ public key, fingerprint, and service URLs are public defaults.
 `.github/workflows/mda-desktop.yml` runs on the public fork and builds all
 platforms on GitHub-hosted runners:
 
-- Manual run with publish enabled:
+- Push to branch `mda` touching `mda/desktop/**` or the workflow builds Linux
+  and Windows artifacts and creates/updates release tag `mda-v<version>` with
+  those assets plus `manifest.json`.
+- Manual run:
   - Actions → **MDA desktop builds** → **Run workflow**
   - Optional version input (blank reads `mda/desktop/version`)
-  - `publish=true` creates/updates release tag `mda-v<version>` with Linux and
-    Windows assets plus `manifest.json`.
-- Push to branch `mda` touching `mda/desktop/**` builds Linux and Windows
-  artifacts without publishing.
+  - `publish=true` creates/updates the release; set `publish=false` for a
+    build-only run.
 - macOS is a separate **MDA desktop macOS build** workflow because GitHub's
   hosted macOS runners can be capacity-constrained and should not block the
   Linux/Windows release or fail their workflow. Its artifacts can be attached
@@ -38,7 +39,8 @@ platforms on GitHub-hosted runners:
 
 `mda/desktop/version` should match the server pin in the private infra repo.
 Upgrade flow: update the server pin and deploy the server/account plane first,
-then bump `mda/desktop/version` here and publish a new desktop release.
+then bump `mda/desktop/version` here and merge it to `mda`; the push publishes
+the new desktop release.
 
 ## Local builds
 
