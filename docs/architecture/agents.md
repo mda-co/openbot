@@ -3861,8 +3861,10 @@ the same sandbox without `allow-same-origin`. The page runs its scripts and can 
 network, but it has an opaque origin, gets no permission, and talks to the app only with the checked
 messages of `parseChatVisualMessage`: its height, its theme, its display mode, a link, a message, its
 context, text to copy, the selected text, an image and an app shortcut. The frame script gives the page `window.openbotPage`
-(`sendMessage`, `setContext`, `copyText`, `requestFullscreen`, `exitFullscreen`, `displayMode`) over the MCP Apps
-methods `ui/message`, `ui/update-model-context` and `ui/request-display-mode`, and `openbot/copy-text`. A link, a message, the
+(`sendMessage`, `setContext`, `copyText`, `refresh`, `requestFullscreen`, `exitFullscreen`, `displayMode`) over the MCP Apps
+methods `ui/message`, `ui/update-model-context` and `ui/request-display-mode`, and `openbot/copy-text` and `openbot/refresh`.
+`refresh` exists only on a Dashboard page with a host live refresh source (`live: true`); see
+[dashboard-page-refresh.md](dashboard-page-refresh.md). A link, a message, the
 context, a copy, an image, full screen and a shortcut need the frame to have the focus and the user's
 activation, so a page acts only after a click or a key in it. The frame gets no clipboard permission,
 so `navigator.clipboard` fails in it: for `copyText` the app writes the text with its own clipboard

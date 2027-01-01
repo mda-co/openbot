@@ -19,6 +19,26 @@ describe("ChatVisual from HTML", () => {
     expect(frame).not.toHaveAttribute("src");
     expect(frame.getAttribute("sandbox")).toBe(CHAT_VISUAL_FRAME_SANDBOX);
     expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
+    expect(frame.getAttribute("srcdoc")).not.toContain('refresh:()=>request("openbot/refresh"');
+  });
+
+  it("gives the page refresh only when the host provides live data", async () => {
+    render(() => (
+      <ChatVisual
+        html="<p>Live</p>"
+        title="Live chart"
+        onOpenLink={vi.fn()}
+        onRefreshData={() => Promise.resolve({ value: 42 })}
+        remoteContent
+      />
+    ));
+
+    const frame = screen.getByTitle("Live chart");
+    await waitFor(() => expect(frame.getAttribute("srcdoc")).toContain('refresh:()=>request("openbot/refresh"'));
+    expect(parseChatVisualMessage({ jsonrpc: "2.0", id: 12, method: "openbot/refresh", params: {} })).toEqual({
+      type: "refresh",
+      id: 12,
+    });
   });
 
   it("shows the page with no scripts and no remote loads until the user runs it", async () => {

@@ -3,6 +3,7 @@ import {
   type ChatVisualAppearance,
   type ChatVisualDocumentOptions,
   type ChatVisualMessage,
+  type ChatVisualReplyResult,
   chatVisualAppTheme,
   chatVisualDocument,
   chatVisualReplyMessage,
@@ -21,6 +22,7 @@ export function htmlPageDocument({
   screen,
   scripts,
   bridged,
+  refresh = false,
   top,
   bottom,
 }: {
@@ -29,6 +31,7 @@ export function htmlPageDocument({
   screen: boolean;
   scripts: boolean;
   bridged: boolean;
+  refresh?: boolean;
   top: number;
   bottom: number;
 }): string {
@@ -39,6 +42,7 @@ export function htmlPageDocument({
     theme: { ...chatVisualAppTheme(appearance), "--background": "transparent" },
     appearance,
     bootstrap: bridged,
+    refresh,
     head: `${FORM_POLICY}${scriptHead}${screen ? `<style>:root{padding:${padding}}</style>` : ""}`,
   };
   return scripts ? chatVisualDocument(source, options) : chatVisualStaticDocument(source, options);
@@ -53,6 +57,7 @@ export function parseHtmlPageMessage(data: string): Extract<ChatVisualMessage, {
   }
 }
 
-export function htmlPageReplyScript(id: number | string, accepted: boolean): string {
-  return `window.postMessage(${JSON.stringify(chatVisualReplyMessage(id, accepted ? {} : null))},"*");true;`;
+export function htmlPageReplyScript(id: number | string, result: boolean | ChatVisualReplyResult | null): string {
+  const reply = typeof result === "boolean" ? (result ? {} : null) : result;
+  return `window.postMessage(${JSON.stringify(chatVisualReplyMessage(id, reply))},"*");true;`;
 }

@@ -33,6 +33,7 @@ import {
   decodeChannelSummaries,
   decodeCreditsAskMuted,
   decodeDashboardPageList,
+  decodeDashboardPageRefreshResult,
   decodeDashboardRefreshResult,
   decodeDashboardSnapshot,
   decodeFoundWorkspacePath,
@@ -201,6 +202,7 @@ import { CUSTOM_WIDGETS_CAPABILITY, CUSTOM_WIDGETS_ROUTES } from "@openbot/contr
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
+  dashboardPageLivePath,
 } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import {
   DASHBOARD_CAPABILITY,
@@ -2249,17 +2251,33 @@ export function createHostRequestActions({
     },
     loadDashboardPages: async (serverId) => {
       requireCapability(capabilities, serverId, DASHBOARD_PAGES_CAPABILITY, "mobile.server.dashboard.unsupported");
-      return request("POST", DASHBOARD_PAGES_ROUTES.list, decodeDashboardPageList, {}, serverId);
+      return request("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.list), decodeDashboardPageList, {}, serverId);
     },
     loadDashboardPage: async (pageId, serverId) => {
       requireCapability(capabilities, serverId, DASHBOARD_PAGES_CAPABILITY, "mobile.server.dashboard.unsupported");
-      return request("POST", DASHBOARD_PAGES_ROUTES.read, decodeDashboardPageResponse, { pageId }, serverId);
+      return request(
+        "POST",
+        dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.read),
+        decodeDashboardPageResponse,
+        { pageId },
+        serverId,
+      );
+    },
+    refreshDashboardPage: async (pageId, serverId) => {
+      requireCapability(capabilities, serverId, DASHBOARD_PAGES_CAPABILITY, "mobile.server.dashboard.unsupported");
+      return request(
+        "POST",
+        dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.refresh),
+        decodeDashboardPageRefreshResult,
+        { pageId },
+        serverId,
+      );
     },
     changeDashboardPages: async (action, serverId) => {
       requireCapability(capabilities, serverId, DASHBOARD_PAGES_CAPABILITY, "mobile.server.dashboard.unsupported");
       return request(
         "POST",
-        DASHBOARD_PAGES_ROUTES.actions,
+        dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.actions),
         decodeDashboardPageList,
         decodeTeamProtocolV2Json(action),
         serverId,

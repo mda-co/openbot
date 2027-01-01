@@ -79,6 +79,8 @@ import type {
   CreateRoutineInput,
   CustomProviderHarness,
   CustomProviderRestart,
+  DashboardPageRefreshResult,
+  DashboardPageRefreshSource,
   DeleteAgentMemoryInput,
   DeleteChannelMemoryInput,
   DeleteChannelRoutineInput,
@@ -630,6 +632,11 @@ import { isWrittenAnswer } from "./conversation-snapshots";
 import type { CrmHandle } from "./crm/crm";
 import { crmChangedEvent } from "./crm/crm-changed-event";
 import type { CustomAgentSource } from "./custom-acp-agents-client";
+import {
+  type DashboardPageRefreshFailed,
+  DashboardPageRefreshUnavailable,
+  runDashboardPageRefresh,
+} from "./dashboard-page-refresh";
 import { noteThreadRun } from "./database/agent-usage";
 import type { ConversationMarkerExclusions, ConversationPageOptions } from "./database/conversation-queries";
 import type { ProviderSession } from "./database/provider-sessions";
@@ -5204,6 +5211,21 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     if (agentId === undefined) return enabled;
     return this.#mcpServersFor(enabled, agentId);
   }
+
+  readonly refreshDashboardPageData = Effect.fn("AgentService.refreshDashboardPageData")(function* (
+    this: AgentService,
+    agentId: string,
+    source: DashboardPageRefreshSource,
+  ): Effect.fn.Return<DashboardPageRefreshResult, DashboardPageRefreshUnavailable | DashboardPageRefreshFailed> {
+    const config = this.enabledMcpServers(agentId).find((server) => server.name === source.server);
+    if (!config) return yield* Effect.fail(new DashboardPageRefreshUnavailable());
+    return yield* runDashboardPageRefresh(
+      (candidate) => this.#mcp.inspect(candidate),
+      (candidate, tool, args) => this.#mcp.callTool(candidate, tool, args, agentId),
+      config,
+      source,
+    );
+  });
 
   #mcpServersFor(configs: readonly McpServerConfig[], agentId: string | null | undefined): McpServerConfig[] {
     const allows = this.#mcpAgentAccess;

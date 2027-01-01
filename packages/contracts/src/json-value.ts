@@ -1,10 +1,10 @@
 import { type DynamicRecord, isDynamicRecord } from "./runtime-values";
 
-interface JsonObject {
+export interface JsonObject {
   [key: string]: JsonValue;
 }
 
-type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;
+export type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;
 
 export const parseJsonValue: (text: string) => JsonValue = JSON.parse;
 

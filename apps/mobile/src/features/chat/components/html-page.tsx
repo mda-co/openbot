@@ -1,3 +1,4 @@
+import type { JsonValue } from "@openbot/contracts/json-value";
 import type { ComponentType } from "react";
 import { TurboModuleRegistry } from "react-native";
 
@@ -6,6 +7,7 @@ export interface HtmlPageProps {
   title: string;
   mode: "screen" | "chat";
   scripts?: boolean;
+  refreshData?: (() => Promise<JsonValue>) | undefined;
   onHeight?: (height: number) => void;
   onFailed?: () => void;
   onMessage?: (text: string) => void;

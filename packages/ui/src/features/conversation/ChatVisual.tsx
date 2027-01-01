@@ -20,6 +20,7 @@ import {
   parseChatVisualMessage,
 } from "@openbot/contracts/chat-visual";
 import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import type { JsonValue } from "@openbot/contracts/json-value";
 import type { StudioAnswerFields, StudioAppPatch } from "@openbot/contracts/studio-apps";
 import { Button, buttonVariants, DropdownMenu, Ellipsis, Maximize2, PanelRight, toast, Wallpaper } from "@openbot/ui";
 import { Portal } from "@solidjs/web";
@@ -111,6 +112,7 @@ interface ChatVisualProps {
   onMessage?: ((text: string) => void) | undefined;
   onContext?: ((text: string) => void) | undefined;
   onCopyText?: ((text: string) => Promise<void>) | undefined;
+  onRefreshData?: (() => Promise<JsonValue>) | undefined;
   onUse?: (() => void) | undefined;
   isAppShortcut?: ((event: KeyboardEvent) => boolean) | undefined;
   onQuote?: ((text: string) => void) | undefined;
@@ -178,7 +180,10 @@ function VisualFrame(props: ChatVisualProps) {
     if (!current || props.html === undefined) return undefined;
     return staticPage()
       ? chatVisualStaticDocument(props.html, { theme: current })
-      : chatVisualDocument(props.html, props.standalone ? { standalone: true } : { theme: current });
+      : chatVisualDocument(
+          props.html,
+          props.standalone ? { standalone: true } : { theme: current, refresh: props.onRefreshData !== undefined },
+        );
   };
   const filled = () => props.fill === true || fullscreen();
   const expandable = () => props.fill !== true || props.fullscreenRef !== undefined;
@@ -322,6 +327,14 @@ function VisualFrame(props: ChatVisualProps) {
             toast.error(t("app.clipboard.copyFailed"));
             reply(null);
           },
+        );
+        return;
+      }
+      case "refresh": {
+        if (!props.onRefreshData) return reply(null);
+        props.onRefreshData().then(
+          (data) => reply({ data }),
+          () => reply(null),
         );
         return;
       }

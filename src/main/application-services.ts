@@ -2628,6 +2628,9 @@ export async function createApplicationServices({
     language,
   });
   dashboardPagesService.bindPublishing(dashboardPagePublisher);
+  dashboardPagesService.bindRefresh({
+    refresh: (page, source) => service.refreshDashboardPageData(page.agentId, source),
+  });
   dashboardPagePublisher.start();
   centralAuth.on("changed", dashboardPagePublisher.resumeDeletes);
   teardown.push(TEARDOWN_ORDER.dashboardPagePublisher, "the Dashboard page publisher", () => {

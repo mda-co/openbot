@@ -80,7 +80,7 @@ export function DashboardScreen(props: {
     props.port,
   );
   const pageSource = createDashboardHtmlPageSource(
-    () => pages.page()?.html,
+    () => (pages.page()?.live === true ? undefined : pages.page()?.html),
     untrack(() => (props.port ?? dashboardPort)().htmlPages),
   );
   const pagesLoaded = () => props.pagesEnabled !== true || pages.listed();
@@ -203,6 +203,7 @@ export function DashboardScreen(props: {
           pageSource={pageSource()}
           onSelectPage={pages.select}
           onSendPageRequest={(page, text) => pages.send(page.agentId, text)}
+          onRefreshPage={pages.refresh}
           onRemovePage={pages.remove}
           onMakeMainPage={pages.setMain}
           onSetPageIcon={pages.setIcon}

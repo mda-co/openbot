@@ -95,6 +95,7 @@ export interface McpProbeOutcome {
   toolCount: number;
   error: string | null;
   tools: string[];
+  readOnlyTools?: string[];
   toolSignature: string;
   codexLeftOut?: CodexLeftOutTools;
   needs: McpProbeNeed | null;
@@ -555,6 +556,7 @@ const probeMcpServerEffect = Effect.fnUntraced(function* (
     toolCount: listed.count,
     error: null,
     tools: listed.names,
+    readOnlyTools: listed.readOnlyTools,
     toolSignature: listed.signature,
     codexLeftOut: listed.codexLeftOut,
     ...(listed.codexRefusal ? { codexRefusal: listed.codexRefusal } : {}),
@@ -764,15 +766,22 @@ const connectAndCountOlderEffect = Effect.fnUntraced(function* (
   });
 });
 
+const TOOL_ANNOTATIONS = z.looseObject({ readOnlyHint: z.boolean().nullish() });
+
 const LISTED_TOOLS_PAGE = z.looseObject({
   tools: z.array(
-    z.looseObject({ name: z.string(), description: z.string().nullish(), inputSchema: z.unknown().optional() }),
+    z.looseObject({
+      name: z.string(),
+      description: z.string().nullish(),
+      inputSchema: z.unknown().optional(),
+      annotations: TOOL_ANNOTATIONS.nullish(),
+    }),
   ),
   nextCursor: z.string().optional(),
 });
 
 const CHECKED_TOOLS_PAGE = z.object({
-  tools: z.array(z.looseObject({ name: z.string() })),
+  tools: z.array(z.looseObject({ name: z.string(), annotations: TOOL_ANNOTATIONS.nullish() })),
   nextCursor: z.string().optional(),
 });
 
@@ -917,7 +926,12 @@ interface ProbeClient {
     params: { cursor: string } | undefined,
     options: { signal: AbortSignal },
   ): Promise<{
-    tools: ReadonlyArray<{ name: string; description?: unknown; inputSchema?: unknown }>;
+    tools: ReadonlyArray<{
+      name: string;
+      description?: unknown;
+      inputSchema?: unknown;
+      annotations?: { readOnlyHint?: boolean | null | undefined } | null | undefined;
+    }>;
     nextCursor?: string | undefined;
   }>;
   close(): Promise<void>;
@@ -1151,6 +1165,7 @@ interface UnsupportedMcpTool {
 interface ListedTools {
   count: number;
   names: string[];
+  readOnlyTools: string[];
   signature: string;
   codexLeftOut: CodexLeftOutTools;
   unsupported: UnsupportedMcpTool | null;
@@ -1193,12 +1208,14 @@ const LINKED_SERVER_URL = /^http:\/\/127\.0\.0\.1:\d+\/link\/[^/]+\/mcp$/u;
 const countToolsEffect = Effect.fnUntraced(function* (client: ProbeClient, checkTool?: McpToolRule) {
   const seen = new Set<string>();
   const names: string[] = [];
+  const readOnlyTools: string[] = [];
   const toolDigests: string[] = [];
   const tools: DynamicRecord[] = [];
   let codexRefusal: CodexMcpRefusal | null = null;
   const listed = (count: number, unsupported: UnsupportedMcpTool | null): ListedTools => ({
     count,
     names,
+    readOnlyTools,
     signature: sha256([...toolDigests].sort().join("\n")),
     codexLeftOut: codexLeftOutTools(tools),
     unsupported,
@@ -1212,8 +1229,10 @@ const countToolsEffect = Effect.fnUntraced(function* (client: ProbeClient, check
     ).pipe(Effect.mapError(unreadableToolList));
     codexRefusal ??= codexToolsPageRefusal(page);
     for (const tool of page.tools) {
-      tools.push({ ...tool, name: tool.name.slice(0, MCP_PROBE_TOOL_NAME_LENGTH) });
+      const name = tool.name.slice(0, MCP_PROBE_TOOL_NAME_LENGTH);
+      tools.push({ ...tool, name });
       if (names.length < MCP_PROBE_TOOL_NAMES) names.push(tool.name.slice(0, MCP_PROBE_TOOL_NAME_LENGTH));
+      if (tool.annotations?.readOnlyHint === true && !readOnlyTools.includes(name)) readOnlyTools.push(name);
       toolDigests.push(
         sha256(
           sortedKeysJson([tool.name, tool.description ?? null, tool.inputSchema ?? null, isMcpToolForModel(tool)]),

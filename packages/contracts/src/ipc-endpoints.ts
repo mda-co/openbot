@@ -432,6 +432,7 @@ import type {
   DashboardPageAction,
   DashboardPageList,
   DashboardPageRead,
+  DashboardPageRefreshResult,
   DashboardPageView,
 } from "./ipc-dashboard-pages";
 import type {
@@ -2672,6 +2673,9 @@ export const IPC_ENDPOINTS = {
     listDashboardPages: scopedQuery<DashboardPageList | null, "required">()("storage:list-dashboard-pages"),
     getDashboardPage: scopedRequest<DashboardPageRead, DashboardPageView | null, "required">()(
       "storage:get-dashboard-page",
+    ),
+    refreshDashboardPage: scopedRequest<DashboardPageRead, DashboardPageRefreshResult, "required">()(
+      "storage:refresh-dashboard-page",
     ),
     changeDashboardPages: scopedRequest<DashboardPageAction, DashboardPageList, "required">()(
       "storage:change-dashboard-pages",

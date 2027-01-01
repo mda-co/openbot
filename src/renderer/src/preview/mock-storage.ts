@@ -33,6 +33,7 @@ export function createMockStorage(
   | "refreshDashboardCard"
   | "listDashboardPages"
   | "getDashboardPage"
+  | "refreshDashboardPage"
   | "changeDashboardPages"
 > {
   let files = structuredClone([...FILES_ROWS, ...FILES_WORKFLOW_ROWS]);

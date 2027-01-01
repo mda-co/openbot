@@ -12,6 +12,7 @@ import {
   dashboardPageSections,
 } from "@openbot/contracts/dashboard-page-document";
 import { type DashboardPageIcon, type DashboardPageView, isDashboardPagePassword } from "@openbot/contracts/ipc";
+import type { JsonValue } from "@openbot/contracts/json-value";
 import {
   ArrowUp,
   Bot,
@@ -96,6 +97,7 @@ export type DashboardPageDocumentProps = Readonly<{
   publishing?: DashboardPagePublishing | undefined;
   remoteContent?: boolean | undefined;
   htmlSource?: string | null | undefined;
+  onRefreshData?: (() => Promise<JsonValue>) | undefined;
   actionsMount?: HTMLElement | undefined;
   modelPicker?: DashboardModelPicker | undefined;
 }>;
@@ -1395,6 +1397,7 @@ export function DashboardPageDocument(props: DashboardPageDocumentProps) {
                   onOpenLink={props.onOpenLink}
                   onQuote={props.readOnly ? undefined : quoteVisual}
                   onMessage={props.readOnly ? undefined : draftVisual}
+                  onRefreshData={props.onRefreshData}
                   remoteContent={props.remoteContent}
                 />
               </div>

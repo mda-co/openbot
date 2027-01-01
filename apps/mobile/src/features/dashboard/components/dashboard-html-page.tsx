@@ -1,4 +1,5 @@
 import type { DashboardPageView } from "@openbot/contracts/ipc";
+import type { JsonValue } from "@openbot/contracts/json-value";
 import { Button, Spinner, Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useState } from "react";
@@ -31,6 +32,7 @@ export function DashboardHtmlPage({
   coveredBottom,
   onQuote,
   onMessage,
+  refreshData,
 }: {
   page: DashboardPageView;
   html: string;
@@ -39,6 +41,7 @@ export function DashboardHtmlPage({
   coveredBottom: number;
   onQuote: ((text: string) => void) | undefined;
   onMessage: ((text: string) => void) | undefined;
+  refreshData?: (() => Promise<JsonValue>) | undefined;
 }) {
   const { t } = useText();
   const [running, setRunning] = useState(false);
@@ -82,6 +85,7 @@ export function DashboardHtmlPage({
           title={page.title}
           mode="screen"
           scripts={scripts}
+          refreshData={refreshData}
           insets={{ top: 0, bottom: bottomInset }}
           coveredBottom={coveredBottom}
           onFailed={() => setFailed(true)}

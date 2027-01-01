@@ -27,6 +27,7 @@ export function HtmlPageView({
   title,
   mode,
   scripts = false,
+  refreshData,
   insets = { top: 0, bottom: 0 },
   onHeight,
   onFailed,
@@ -41,7 +42,8 @@ export function HtmlPageView({
   const screen = mode === "screen";
   const lastTouch = useRef(0);
   const webView = useRef<WebView<object>>(null);
-  const bridged = scripts && onMessage !== undefined;
+  const canRefresh = refreshData !== undefined;
+  const bridged = scripts && (onMessage !== undefined || canRefresh);
   const [restarts, setRestarts] = useState(0);
   const lastRestart = useRef(0);
   const processGone = () => {
@@ -53,8 +55,18 @@ export function HtmlPageView({
     setRestarts((count) => count + 1);
   };
   const html = useMemo(
-    () => htmlPageDocument({ source, appearance, screen, scripts, bridged, top: insets.top, bottom: insets.bottom }),
-    [source, appearance, screen, scripts, bridged, insets.top, insets.bottom],
+    () =>
+      htmlPageDocument({
+        source,
+        appearance,
+        screen,
+        scripts,
+        bridged,
+        refresh: canRefresh,
+        top: insets.top,
+        bottom: insets.bottom,
+      }),
+    [source, appearance, screen, scripts, bridged, canRefresh, insets.top, insets.bottom],
   );
   const tapped = () => screen && Date.now() - lastTouch.current < TAP_WINDOW_MS;
   const receive = (data: string) => {
@@ -68,6 +80,17 @@ export function HtmlPageView({
     if (message.type === "open-link") {
       reply(true);
       if (tapped()) openWebLink(message.url);
+      return;
+    }
+    if (message.type === "refresh") {
+      if (!refreshData) {
+        reply(false);
+        return;
+      }
+      void refreshData().then(
+        (data) => webView.current?.injectJavaScript(htmlPageReplyScript(message.id, { data })),
+        () => reply(false),
+      );
       return;
     }
     if (message.type !== "message" || !onMessage || !tapped()) {

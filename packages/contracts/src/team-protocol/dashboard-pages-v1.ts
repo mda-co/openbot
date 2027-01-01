@@ -1,9 +1,11 @@
 import {
   type DashboardPageAction,
   type DashboardPageList,
+  type DashboardPageRefreshResult,
   type DashboardPageSummary,
   type DashboardPageView,
   decodeDashboardPageList,
+  decodeDashboardPageRefreshResult,
   decodeDashboardPageView,
   parseDashboardPageAction,
   parseDashboardPageRead,
@@ -13,11 +15,17 @@ import { type AdminDecoder, adminRoute, empty, type OptionalRouteCodec } from ".
 import type { TeamProtocolV2Json } from "./webrtc-framing";
 
 export const DASHBOARD_PAGES_CAPABILITY = "dashboard-pages-v1";
+export const DASHBOARD_PAGE_LIVE_QUERY = "dashboard-page-live";
 export const DASHBOARD_PAGES_ROUTES = {
   list: "/v1/dashboard/pages",
   read: "/v1/dashboard/pages/read",
   actions: "/v1/dashboard/pages/actions",
+  refresh: "/v1/dashboard/pages/refresh",
 } as const;
+
+export function dashboardPageLivePath(path: string): string {
+  return `${path}${path.includes("?") ? "&" : "?"}${DASHBOARD_PAGE_LIVE_QUERY}=1`;
+}
 
 export type DashboardPagesEvent = { type: "dashboard-pages-changed" };
 
@@ -34,6 +42,7 @@ function summaryFields(page: Omit<DashboardPageSummary, "html">): { [key: string
     updatedAt: page.updatedAt,
   };
   if (page.icon !== undefined) json.icon = page.icon;
+  if (page.live === true) json.live = true;
   if (page.sources !== undefined) json.sources = [...page.sources];
   if (page.nextRefreshAt !== undefined) json.nextRefreshAt = page.nextRefreshAt;
   if (page.publicUrl !== undefined) json.publicUrl = page.publicUrl;
@@ -84,9 +93,14 @@ const readResponse: AdminDecoder = (input) => {
   return { page: input.page === null ? null : pageJson(decodeDashboardPageView(input.page)) };
 };
 const action: AdminDecoder = (input) => actionJson(parseDashboardPageAction(input));
+const refreshResponse: AdminDecoder = (input) => {
+  const result: DashboardPageRefreshResult = decodeDashboardPageRefreshResult(input);
+  return { data: result.data };
+};
 
 export const DASHBOARD_PAGES_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   [DASHBOARD_PAGES_ROUTES.list, adminRoute(empty, list)],
   [DASHBOARD_PAGES_ROUTES.read, adminRoute(readRequest, readResponse)],
   [DASHBOARD_PAGES_ROUTES.actions, adminRoute(action, list)],
+  [DASHBOARD_PAGES_ROUTES.refresh, adminRoute(readRequest, refreshResponse)],
 ]);

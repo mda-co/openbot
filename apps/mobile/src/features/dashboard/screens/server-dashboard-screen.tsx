@@ -39,7 +39,10 @@ import { ServerUnavailableView } from "@/features/servers/components/server-unav
 import { useServerUnavailableCause } from "@/features/servers/model/server-unavailable-cause";
 import { useRemoteChatContent } from "@/features/servers/model/use-remote-chat-content";
 import { useAgentAccessLevels } from "@/features/servers/model/use-server-roles";
-import { useMobileWorkspaceSelector } from "@/features/workspace/context/mobile-workspace-context";
+import {
+  useMobileWorkspaceActions,
+  useMobileWorkspaceSelector,
+} from "@/features/workspace/context/mobile-workspace-context";
 import { LargeTitleScrollView, useLargeTitleScroll } from "@/shared/components/large-title";
 import { RetryLine } from "@/shared/components/states/state-views";
 import { afterKeyboardDismiss } from "@/shared/lib/after-keyboard-dismiss";
@@ -136,6 +139,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
   const { supported: pagesSupported, query: list } = useDashboardPageList(serverId);
   const selected = useDashboardView(serverId);
   const agents = useMobileWorkspaceSelector((workspace) => workspace.agents);
+  const { refreshDashboardPage } = useMobileWorkspaceActions();
   const access = useAgentAccessLevels(serverId);
   const unavailable = useServerUnavailableCause(serverId, (checks) => checks.canUseDashboard(serverId), "member");
   const remoteContent = useRemoteChatContent(serverId);
@@ -164,6 +168,14 @@ function ServerDashboard({ serverId }: { serverId: string }) {
   );
   const pageQuery = useDashboardPage(serverId, activePageId);
   const page = pageQuery.data ?? null;
+  const refreshPageData = useCallback(
+    (pageId: string) => refreshDashboardPage(pageId, serverId).then((result) => result.data),
+    [refreshDashboardPage, serverId],
+  );
+  const onRefreshPageData = useCallback(
+    () => (page ? refreshPageData(page.id) : Promise.reject(new Error(t("dashboard.error.load")))),
+    [page, refreshPageData, t],
+  );
   useRequestedPage(serverId, list.isFetchedAfterMount && !list.isFetching && list.isSuccess ? pages : null);
 
   const agentName = useCallback(
@@ -434,6 +446,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
               coveredBottom={barShown ? barHeight : 0}
               onQuote={readOnly ? undefined : (text) => draft.addText(`“${text}” `)}
               onMessage={readOnly ? undefined : draft.addText}
+              refreshData={page.live === true ? onRefreshPageData : undefined}
             />
           </HtmlPageFrame>
         ) : (

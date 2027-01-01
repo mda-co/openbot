@@ -1,6 +1,7 @@
 import {
   type DashboardPageView,
   decodeDashboardPageList,
+  decodeDashboardPageRefreshResult,
   decodeDashboardPageView,
   decodeDashboardRefreshResult,
   decodeDashboardSnapshot,
@@ -14,6 +15,7 @@ import {
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
+  dashboardPageLivePath,
 } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import {
   DASHBOARD_CAPABILITY,
@@ -58,6 +60,7 @@ export function webMachineCalls(
     | "refreshDashboardCard"
     | "listDashboardPages"
     | "getDashboardPage"
+    | "refreshDashboardPage"
     | "changeDashboardPages"
   >;
   hostAdmin: NonNullable<FilesPort["hostAdmin"]>;
@@ -120,16 +123,33 @@ export function webMachineCalls(
       },
       listDashboardPages: async (serverId) =>
         hasCapability(DASHBOARD_PAGES_CAPABILITY)
-          ? request(serverId)("POST", DASHBOARD_PAGES_ROUTES.list, decodeDashboardPageList, {})
+          ? request(serverId)("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.list), decodeDashboardPageList, {})
           : null,
       getDashboardPage: async (read, serverId) =>
         hasCapability(DASHBOARD_PAGES_CAPABILITY)
-          ? request(serverId)("POST", DASHBOARD_PAGES_ROUTES.read, decodeDashboardPageRead, { pageId: read.pageId })
+          ? request(serverId)("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.read), decodeDashboardPageRead, {
+              pageId: read.pageId,
+            })
           : null,
+      refreshDashboardPage: async (read, serverId) => {
+        if (!hasCapability(DASHBOARD_PAGES_CAPABILITY))
+          throw new Error(currentText().t("error.team.dashboardPagesUnsupported"));
+        return request(serverId)(
+          "POST",
+          dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.refresh),
+          decodeDashboardPageRefreshResult,
+          { pageId: read.pageId },
+        );
+      },
       changeDashboardPages: async (action, serverId) => {
         if (!hasCapability(DASHBOARD_PAGES_CAPABILITY))
           throw new Error(currentText().t("error.team.dashboardPagesUnsupported"));
-        return request(serverId)("POST", DASHBOARD_PAGES_ROUTES.actions, decodeDashboardPageList, action);
+        return request(serverId)(
+          "POST",
+          dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.actions),
+          decodeDashboardPageList,
+          action,
+        );
       },
     },
     hostAdmin: {

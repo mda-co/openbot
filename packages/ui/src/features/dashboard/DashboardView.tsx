@@ -25,6 +25,7 @@ import {
   dashboardTrendReading,
   dashboardTrendValue,
 } from "@openbot/contracts/ipc";
+import type { JsonValue } from "@openbot/contracts/json-value";
 import type { AppTextKey } from "@openbot/i18n";
 import {
   AppWindow,
@@ -125,6 +126,7 @@ export type DashboardViewProps = Readonly<{
   pageSource?: string | null | undefined;
   onSelectPage?: ((pageId: string | null) => void) | undefined;
   onSendPageRequest: (page: DashboardPageView, text: string) => Promise<void>;
+  onRefreshPage?: ((pageId: string) => Promise<JsonValue>) | undefined;
   onRemovePage?: ((pageId: string) => void) | undefined;
   onMakeMainPage?: ((pageId: string) => void) | undefined;
   onSetPageIcon?: ((pageId: string, icon: DashboardPageIcon | null) => void) | undefined;
@@ -1179,6 +1181,12 @@ function DashboardPageArea(
     const pageId = props.page.id;
     return (icon: DashboardPageIcon | null) => set(pageId, icon);
   };
+  const refreshData = (): (() => Promise<JsonValue>) | undefined => {
+    const refresh = props.onRefreshPage;
+    if (props.page.live !== true || !refresh) return undefined;
+    const pageId = props.page.id;
+    return () => refresh(pageId);
+  };
   const publishing = (): DashboardPagePublishing | undefined => {
     const publish = props.onPublishPage;
     const unpublish = props.onUnpublishPage;
@@ -1220,6 +1228,7 @@ function DashboardPageArea(
           publishing={publishing()}
           remoteContent={props.remoteContent}
           htmlSource={props.pageSource}
+          onRefreshData={refreshData()}
           actionsMount={props.actionsMount}
           modelPicker={props.modelPicker?.(props.page.agentId)}
         />

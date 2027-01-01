@@ -7,6 +7,7 @@ import {
   type DashboardPage,
   type DashboardPageChange,
   type DashboardPageEventAction,
+  type DashboardPageRefreshSource,
   type DashboardPagesSnapshot,
   dashboardPagePublicOutdated,
   isDashboardPagePassword,
@@ -82,6 +83,12 @@ const DASHBOARD_PAGE_TOOL_ACTIONS = ["list", "read", "write", "remove", "show", 
 
 const identifierArgument = z.string().min(1).max(INPUT_LIMITS.identifier);
 
+const dashboardPageRefreshSchema = z.strictObject({
+  server: z.string().trim().min(1).max(INPUT_LIMITS.mcpServerName),
+  tool: z.string().trim().min(1).max(INPUT_LIMITS.identifier),
+  arguments: z.record(z.string(), z.json()).optional(),
+});
+
 export const dashboardPageToolSchema = z.strictObject({
   action: z.enum(DASHBOARD_PAGE_TOOL_ACTIONS),
   pageId: identifierArgument.optional(),
@@ -91,6 +98,7 @@ export const dashboardPageToolSchema = z.strictObject({
   sources: z.array(z.string().max(DASHBOARD_PAGE_LIMITS.source)).max(DASHBOARD_PAGE_LIMITS.sources).optional(),
   routineId: z.string().nullable().optional(),
   icon: z.enum(DASHBOARD_PAGE_ICONS).nullable().optional(),
+  refresh: dashboardPageRefreshSchema.nullable().optional(),
   password: z.string().nullable().optional(),
   offset: z.number().int().min(0).optional(),
   replace: z.string().max(DASHBOARD_PAGE_LIMITS.html).optional(),
@@ -98,7 +106,8 @@ export const dashboardPageToolSchema = z.strictObject({
 
 export const DASHBOARD_PAGE_TOOL_DESCRIPTION = [
   "Dashboard reports: list, read (offset for long pages), show (chat card), remove; link via chatLink (publicUrl on request).",
-  `write: create with title, icon, markdown|html, <=8 sources (${DASHBOARD_PAGE_LIMITS.source}ch), optional routineId; with pageId updates own page (replace for exact edits).`,
+  `write: create with title, icon, markdown|html, <=8 sources (${DASHBOARD_PAGE_LIMITS.source}ch), optional routineId and html refresh {server, tool, arguments}; with pageId updates own page (replace for exact edits, refresh:null clears).`,
+  "An html refresh source calls a read-only MCP tool of this agent with host credentials; the page reads it with window.openbotPage.refresh() on open and Refresh. Never put a token in html.",
   'Markdown: finding first, ## cards, ```chart, ```stats (<=8: val|label|note|good/bad), [Approve](action:id "primary"). HTML: preview first.',
   "publish/unpublish: direct owner/admin request only; confirm private data; password 8-128ch/null.",
 ].join(" ");
@@ -122,6 +131,7 @@ const PUBLISH_UNAVAILABLE =
 const PUBLISH_NOT_PERMITTED =
   "Only a direct request from a server owner or admin in OpenBot can publish a Dashboard page. Ask them to publish it in the page options.";
 const BAD_PASSWORD = `password needs ${DASHBOARD_PAGE_LIMITS.passwordMin} to ${DASHBOARD_PAGE_LIMITS.passwordMax} characters, or null to remove it.`;
+const BAD_REFRESH = `refresh needs server, tool, and optional JSON arguments of at most ${DASHBOARD_PAGE_LIMITS.refreshArguments} characters.`;
 
 function nextRefreshAt(page: DashboardPage, routines: readonly DashboardPageRoutine[]): string | undefined {
   const routine = routines.find((candidate) => candidate.id === page.routineId);
@@ -146,6 +156,7 @@ function listedPage(page: DashboardPage, agentId: string, routines: readonly Das
     ...(publication === undefined ? {} : { publicUrl: publication.publicUrl }),
     ...(publication?.access === undefined ? {} : { publicPasswordProtected: true }),
     ...(dashboardPagePublicOutdated(page) ? { publicCopyOutdated: true } : {}),
+    ...(page.refresh === undefined ? {} : { refresh: page.refresh }),
     ...(page.sources === undefined ? {} : { sources: page.sources }),
     ...(mine && page.routineId !== undefined ? { routineId: page.routineId } : {}),
     ...(refresh === undefined ? {} : { nextRefreshAt: refresh }),
@@ -280,6 +291,26 @@ function ownPage(snapshot: DashboardPagesSnapshot, agentId: string, args: Dashbo
   return { page };
 }
 
+type RefreshChange =
+  | { kind: "keep" }
+  | { kind: "set"; refresh: DashboardPageRefreshSource | null }
+  | { kind: "error"; error: string };
+
+function refreshChange(value: z.infer<typeof dashboardPageRefreshSchema> | null | undefined): RefreshChange {
+  if (value === undefined) return { kind: "keep" };
+  if (value === null) return { kind: "set", refresh: null };
+  const server = value.server.trim();
+  const tool = value.tool.trim();
+  if (!server || !tool) return { kind: "error", error: BAD_REFRESH };
+  const args = value.arguments;
+  if (args !== undefined && JSON.stringify(args).length > DASHBOARD_PAGE_LIMITS.refreshArguments)
+    return { kind: "error", error: BAD_REFRESH };
+  return {
+    kind: "set",
+    refresh: { server, tool, ...(args === undefined ? {} : { arguments: args }) },
+  };
+}
+
 function writeChange(
   args: DashboardPageToolArguments,
   agentId: string,
@@ -290,6 +321,8 @@ function writeChange(
   if (args.offset !== undefined) return { error: PART_WRITE };
   const badRoutine = routineError(args.routineId, routines);
   if (badRoutine) return { error: badRoutine };
+  const refresh = refreshChange(args.refresh);
+  if (refresh.kind === "error") return { error: refresh.error };
   const existing = args.pageId === undefined ? undefined : findPage(snapshot, args.pageId);
   if (args.pageId !== undefined && !existing) return { error: NO_PAGE };
   if (existing && existing.agentId !== agentId) return { error: NOT_YOURS };
@@ -324,6 +357,7 @@ function writeChange(
         ...(args.sources === undefined ? {} : { sources: args.sources }),
         ...(args.routineId === undefined ? {} : { routineId: args.routineId }),
         ...(args.icon === undefined ? {} : { icon: args.icon }),
+        ...(refresh.kind === "set" ? { refresh: refresh.refresh } : {}),
       },
     },
   };

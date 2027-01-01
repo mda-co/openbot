@@ -3,6 +3,7 @@ import { INPUT_LIMITS } from "./input-limits";
 import { type AvatarColor, isAvatarColor } from "./ipc-agent-identity";
 import { isBoundedString, isIdentifier } from "./ipc-bounded-values";
 import { SIGNED_OUT_CHANNEL_MEMBER_ID } from "./ipc-chat-channels";
+import type { JsonValue } from "./json-value";
 import { LIVE_PRACTICE_CLIENT } from "./live-app-client";
 import { isLiveKey } from "./live-apps";
 import { isBoolean, isDynamicRecord, isNumber, isOneOf } from "./runtime-values";
@@ -20,6 +21,7 @@ export const CHAT_VISUAL_HOST_CONTEXT_CHANGED = "ui/notifications/host-context-c
 export const CHAT_VISUAL_OPEN_LINK = "ui/open-link";
 export const CHAT_VISUAL_OPEN_FILE = "openbot/open-file";
 export const CHAT_VISUAL_COPY_TEXT = "openbot/copy-text";
+export const CHAT_VISUAL_REFRESH = "openbot/refresh";
 export const CHAT_VISUAL_REQUEST_DISPLAY_MODE = "ui/request-display-mode";
 export const CHAT_VISUAL_MESSAGE = "ui/message";
 export const CHAT_VISUAL_UPDATE_MODEL_CONTEXT = "ui/update-model-context";
@@ -247,6 +249,7 @@ export type ChatVisualMessage =
   | { type: "message"; id: number | string; text: string }
   | { type: "context"; id: number | string; text: string }
   | { type: "copy-text"; id: number | string; text: string }
+  | { type: "refresh"; id: number | string }
   | { type: "refused"; id: number | string }
   | { type: "open-image"; src: string; name: string }
   | { type: "key"; key: ChatVisualKey }
@@ -317,6 +320,7 @@ export function chatVisualDisplayModeMessage(mode: ChatVisualDisplayMode) {
 
 export interface ChatVisualReplyResult {
   mode?: ChatVisualDisplayMode;
+  data?: JsonValue;
 }
 
 export function chatVisualReplyMessage(id: number | string, result: ChatVisualReplyResult | null) {
@@ -363,6 +367,10 @@ export function parseChatVisualMessage(data: unknown): ChatVisualMessage | null 
       const id = requestId(data.id);
       const text = isBoundedString(params.text, INPUT_LIMITS.messageText) ? params.text : "";
       return id !== null && text ? { type: "copy-text", id, text } : refused(id);
+    }
+    case CHAT_VISUAL_REFRESH: {
+      const id = requestId(data.id);
+      return id === null ? null : { type: "refresh", id };
     }
     case CHAT_VISUAL_OPEN_IMAGE: {
       const src = isBoundedString(params.src, IMAGE_SOURCE_LIMIT) ? imageUrl(params.src) : null;
@@ -651,7 +659,7 @@ if(document.readyState==="complete")watchBlank();else addEventListener("load",wa
 addEventListener("error",(event)=>{if(event.target instanceof HTMLScriptElement||event.error&&event.error.name==="SecurityError")pageBlocked();},true);
 addEventListener("unhandledrejection",(event)=>{if(event.reason&&event.reason.name==="SecurityError")pageBlocked();});
 `;
-const bootstrap = (standalone: boolean) => `(()=>{
+const bootstrap = (standalone: boolean, refresh = false) => `(()=>{
 const parentWindow=window.parent,root=document.documentElement;
 const send=(message)=>parentWindow.postMessage(Object.assign({jsonrpc:"2.0"},message),"*");
 const standaloneFrame=window.name.startsWith("${STANDALONE_FRAME}");
@@ -699,6 +707,7 @@ window.openbotPage=Object.freeze({
 sendMessage:(value)=>request("${CHAT_VISUAL_MESSAGE}",{role:"user",content:text(value)}),
 setContext:(value)=>request("${CHAT_VISUAL_UPDATE_MODEL_CONTEXT}",{content:text(value)}),
 copyText:(value)=>request("${CHAT_VISUAL_COPY_TEXT}",{text:value===undefined||value===null?"":String(value)}),
+${refresh ? `refresh:()=>request("${CHAT_VISUAL_REFRESH}",{}).then((result)=>result&&result.data),` : ""}
 requestFullscreen:()=>request("${CHAT_VISUAL_REQUEST_DISPLAY_MODE}",{mode:"fullscreen"}),
 exitFullscreen:()=>request("${CHAT_VISUAL_REQUEST_DISPLAY_MODE}",{mode:"inline"}),
 get displayMode(){return displayMode;}
@@ -902,6 +911,7 @@ export interface ChatVisualDocumentOptions {
   appearance?: ChatVisualAppearance;
   bootstrap?: boolean;
   standalone?: boolean;
+  refresh?: boolean;
   head?: string;
 }
 
@@ -921,7 +931,7 @@ function preamble(options: ChatVisualDocumentOptions): string {
     options.head ?? "",
     options.bootstrap === false
       ? ""
-      : `<script id="openbot-visual-bootstrap">${bootstrap(options.standalone === true)}</script>`,
+      : `<script id="openbot-visual-bootstrap">${bootstrap(options.standalone === true, options.refresh === true)}</script>`,
   ].join("");
 }
 

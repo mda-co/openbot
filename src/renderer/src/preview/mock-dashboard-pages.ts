@@ -206,6 +206,7 @@ export function mockDashboardPages(): DashboardPageView[] {
       title: "Launch status",
       icon: "megaphone",
       html: LAUNCH_HTML,
+      live: true,
       publishedAt: minutesAgo(40),
       publicUrl: "https://openbot.run/artifacts/launch-status-4k2m9x7q1d",
       publicOutdated: true,
@@ -273,7 +274,10 @@ function published(page: DashboardPageView, password: string | null | undefined)
 export function createMockDashboardPages(
   seed: readonly DashboardPageView[],
   onChanged: () => void,
-): Pick<StorageDesktopApi, "listDashboardPages" | "getDashboardPage" | "changeDashboardPages"> & {
+): Pick<
+  StorageDesktopApi,
+  "listDashboardPages" | "getDashboardPage" | "refreshDashboardPage" | "changeDashboardPages"
+> & {
   answer: (text: string) => void;
 } {
   let pages = structuredClone([...seed]);
@@ -286,6 +290,10 @@ export function createMockDashboardPages(
   return {
     listDashboardPages: async () => list(),
     getDashboardPage: async ({ pageId }) => structuredClone(pages.find((page) => page.id === pageId) ?? null),
+    refreshDashboardPage: async ({ pageId }) => {
+      if (!pages.some((page) => page.id === pageId)) throw new Error(sourceText("error.backend.dashboardPageGone"));
+      return { data: { pageId, refreshedAt: new Date().toISOString(), live: true } };
+    },
     changeDashboardPages: async (action) => {
       if (action.type === "set-main") mainPageId = action.pageId;
       else if (action.type === "set-icon")

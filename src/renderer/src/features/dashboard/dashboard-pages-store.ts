@@ -5,6 +5,7 @@ import type {
   DashboardPageSummary,
   DashboardPageView,
 } from "@openbot/contracts/ipc";
+import type { JsonValue } from "@openbot/contracts/json-value";
 import { classifyFailure } from "@openbot/telemetry";
 import { currentText } from "@openbot/ui/text";
 import { createEffect, createMemo, createSignal, untrack } from "solid-js";
@@ -262,6 +263,11 @@ export function createDashboardPagesStore(
     await untrack(calls).sendMessage(untrack(serverId), agentId, text);
   }
 
+  async function refreshPage(pageId: string): Promise<JsonValue> {
+    const result = await untrack(calls).storage.refreshDashboardPage({ pageId }, untrack(serverId));
+    return result.data;
+  }
+
   return {
     pages,
     listed,
@@ -282,6 +288,7 @@ export function createDashboardPagesStore(
     unpublish,
     copyLink,
     load: (pageId: string | null) => readPage(untrack(serverId), pageId),
+    refresh: refreshPage,
     remove,
     send,
   };

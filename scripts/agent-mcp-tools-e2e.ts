@@ -20,7 +20,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { McpGateway } from "../src/backend/agent/mcp-gateway";
 import {
   agentFallbackMcpServers,
@@ -42,6 +42,7 @@ import {
   namesMissingTool,
 } from "../src/backend/agent/missing-chat-tools";
 import { namesInSearch } from "../src/backend/agent/tool-catalog";
+import { DashboardPageRefreshUnavailable, runDashboardPageRefresh } from "../src/backend/dashboard-page-refresh";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import type { McpFormAnswer } from "../src/backend/mcp-approval-relay";
 import { McpOAuth, type McpOAuthRecord } from "../src/backend/mcp-oauth-provider";
@@ -125,20 +126,25 @@ async function mcpServer(mode: Mode): Promise<{ url: string; close: () => Promis
           },
         });
       if (message.method === "tools/list") {
-        const tool = (name: string) => ({
+        const tool = (name: string, readOnlyHint: boolean) => ({
           name,
           description: toolDescriptionEdition === null ? null : `${name} (${toolDescriptionEdition} edition)`,
           inputSchema: toolSchemaKeysReversed ? { properties: {}, type: "object" } : { type: "object", properties: {} },
+          annotations: { readOnlyHint },
         });
         return json(response, 200, {
           jsonrpc: "2.0",
           id: message.id,
-          result: { tools: [tool("search"), tool("read_page"), tool("create_page")] },
+          result: { tools: [tool("search", true), tool("read_page", true), tool("create_page", false)] },
         });
       }
       if (message.method === "tools/call") {
         const name = message.params?.name ?? "";
-        const text = `${name} ${JSON.stringify(message.params?.arguments ?? {})}`;
+        const args = message.params?.arguments ?? {};
+        const text =
+          name === "read_page"
+            ? JSON.stringify({ tool: name, arguments: args, value: 42 })
+            : `${name} ${JSON.stringify(args)}`;
         return json(response, 200, {
           jsonrpc: "2.0",
           id: message.id,
@@ -900,6 +906,37 @@ try {
   assert.match(added.approvals[0] ?? "", /Every agent on this server/u);
   assert.equal(row("docs")?.enabled, true);
   assert.equal(refreshes, 1);
+
+  const docsConfig = row("docs");
+  assert.ok(docsConfig);
+  const inspectedDocs = await runCauseEffect(gateway.inspect(docsConfig));
+  assert.deepEqual(inspectedDocs.readOnlyTools, ["search", "read_page"]);
+  const refreshed = await Effect.runPromise(
+    Effect.result(
+      runDashboardPageRefresh(
+        (config) => gateway.inspect(config),
+        (config, tool, args) => gateway.callTool(config, tool, args, "agent-a"),
+        docsConfig,
+        { server: "docs", tool: "read_page", arguments: { last: 30 } },
+      ),
+    ),
+  );
+  assert.ok(Result.isSuccess(refreshed));
+  assert.deepEqual(refreshed.success, {
+    data: { tool: "read_page", arguments: { last: 30 }, value: 42 },
+  });
+  const refusedRefresh = await Effect.runPromise(
+    Effect.result(
+      runDashboardPageRefresh(
+        (config) => gateway.inspect(config),
+        (config, tool, args) => gateway.callTool(config, tool, args, "agent-a"),
+        docsConfig,
+        { server: "docs", tool: "create_page" },
+      ),
+    ),
+  );
+  assert.ok(Result.isFailure(refusedRefresh));
+  assert.ok(refusedRefresh.failure instanceof DashboardPageRefreshUnavailable);
 
   const signIn = await call("add a server that needs a sign-in", "save_mcp_server", {
     name: "calendar",

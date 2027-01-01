@@ -3,6 +3,8 @@ import {
   type DashboardPageAction,
   type DashboardPageChange,
   type DashboardPageList,
+  type DashboardPageRefreshResult,
+  type DashboardPageRefreshSource,
   type DashboardPagesSnapshot,
   type DashboardPageView,
   dashboardPageSummary,
@@ -12,6 +14,7 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { AgentDashboardPages, DashboardPageRoutine } from "../backend/agent/dashboard-page-tools";
+import { type DashboardPageRefreshFailed, DashboardPageRefreshUnavailable } from "../backend/dashboard-page-refresh";
 import {
   DashboardPageChangeRefused,
   type DashboardPagesStore,
@@ -27,12 +30,21 @@ export type DashboardPagePublishing = Pick<DashboardPagePublisher, "canPublish" 
 export interface DashboardPageListOptions {
   keep?: (agentId: string) => boolean;
   canPublish?: boolean;
+  live?: boolean;
+}
+
+export interface DashboardPageRefreshRunner {
+  refresh(
+    page: DashboardPage,
+    source: DashboardPageRefreshSource,
+  ): Effect.Effect<DashboardPageRefreshResult, DashboardPageRefreshUnavailable | DashboardPageRefreshFailed>;
 }
 
 export class DashboardPagesService {
   readonly #store: Pick<DashboardPagesStore, "getSnapshot" | "mutate" | "removeAgent">;
   #routines: DashboardPageRoutines = () => [];
   #publishing: DashboardPagePublishing | null = null;
+  #refresh: DashboardPageRefreshRunner | null = null;
 
   constructor(store: Pick<DashboardPagesStore, "getSnapshot" | "mutate" | "removeAgent">) {
     this.#store = store;
@@ -46,19 +58,52 @@ export class DashboardPagesService {
     this.#publishing = publishing;
   }
 
+  bindRefresh(refresh: DashboardPageRefreshRunner): void {
+    this.#refresh = refresh;
+  }
+
   canPublish(): boolean {
     return this.#publishing?.canPublish() ?? false;
+  }
+
+  canRefresh(): boolean {
+    return this.#refresh !== null;
   }
 
   list(options: DashboardPageListOptions = {}): DashboardPageList {
     return this.#list(this.#store.getSnapshot(), options);
   }
 
-  read(pageId: string, keep?: (agentId: string) => boolean): DashboardPageView | null {
+  read(pageId: string, options: DashboardPageListOptions = {}): DashboardPageView | null {
     const page = this.#store.getSnapshot().pages.find((candidate) => candidate.id === pageId);
-    if (!page || (keep && !keep(page.agentId))) return null;
-    return dashboardPageView(dashboardPageForSharing(page), this.#nextRefreshAt(page));
+    if (!page || (options.keep && !options.keep(page.agentId))) return null;
+    return dashboardPageView(dashboardPageForSharing(page), this.#nextRefreshAt(page), options.live !== false);
   }
+
+  readonly refresh = Effect.fn("DashboardPages.refresh")(function* (
+    this: DashboardPagesService,
+    pageId: string,
+    options: Pick<DashboardPageListOptions, "keep"> = {},
+  ) {
+    const page = this.#store.getSnapshot().pages.find((candidate) => candidate.id === pageId);
+    if (!page || (options.keep && !options.keep(page.agentId)))
+      return yield* storedSync(() => {
+        throw new DashboardPageChangeRefused("unknown-page");
+      });
+    const runner = this.#refresh;
+    const source = page.refresh;
+    if (!runner || !source)
+      return yield* storedSync(() => {
+        throw new DashboardPageRefreshUnavailable();
+      });
+    return yield* runner.refresh(page, source).pipe(
+      Effect.catch((error) =>
+        storedSync(() => {
+          throw error;
+        }),
+      ),
+    );
+  }).bind(this);
 
   readonly change = Effect.fn("DashboardPages.change")(function* (
     this: DashboardPagesService,
@@ -111,10 +156,10 @@ export class DashboardPagesService {
     };
   }
 
-  #list(snapshot: DashboardPagesSnapshot, { keep, canPublish }: DashboardPageListOptions): DashboardPageList {
+  #list(snapshot: DashboardPagesSnapshot, { keep, canPublish, live }: DashboardPageListOptions): DashboardPageList {
     const shown = snapshot.pages.filter((page) => !keep || keep(page.agentId));
     const pages = shown.map((page) =>
-      dashboardPageSummary(dashboardPageForSharing(page, false), this.#nextRefreshAt(page)),
+      dashboardPageSummary(dashboardPageForSharing(page, false), this.#nextRefreshAt(page), live !== false),
     );
     const main = shown.some((page) => page.id === snapshot.mainPageId) ? snapshot.mainPageId : undefined;
     const list: DashboardPageList = { revision: snapshot.revision, pages };

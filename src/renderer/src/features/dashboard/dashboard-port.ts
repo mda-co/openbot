@@ -9,6 +9,7 @@ export interface DashboardPort {
     | "refreshDashboardCard"
     | "listDashboardPages"
     | "getDashboardPage"
+    | "refreshDashboardPage"
     | "changeDashboardPages"
   >;
   onDashboardChanged: (serverId: string, listener: (cards: number | null) => void) => () => void;

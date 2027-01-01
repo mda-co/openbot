@@ -4,6 +4,7 @@ import { isIdentifier } from "./ipc-bounded-values";
 import { CHANNEL_ICON_NAMES, type ChannelIconName } from "./ipc-chat-channels";
 import type { ConversationMessage } from "./ipc-conversation-messages";
 import { decodeBoundedText, decodeExactRecord, decodeIdentifier, decodeTime, invalid } from "./ipc-decoding";
+import { copyJsonValue, type JsonValue } from "./json-value";
 import { type DynamicRecord, decodeURIComponentSafely, isDynamicRecord, isNumber, isString } from "./runtime-values";
 
 export const DASHBOARD_PAGE_LIMITS = {
@@ -16,6 +17,8 @@ export const DASHBOARD_PAGE_LIMITS = {
   statTiles: 8,
   statValue: 40,
   statText: 120,
+  refreshArguments: 4_096,
+  refreshData: 512_000,
   hostname: 253,
   publicUrl: 2_048,
   contentHash: 128,
@@ -81,6 +84,12 @@ export interface DashboardPagePublication {
   access?: DashboardPageProtection;
 }
 
+export interface DashboardPageRefreshSource {
+  server: string;
+  tool: string;
+  arguments?: DynamicRecord;
+}
+
 export interface DashboardPage extends DashboardPageContent {
   id: string;
   agentId: string;
@@ -88,6 +97,7 @@ export interface DashboardPage extends DashboardPageContent {
   icon?: DashboardPageIcon;
   sources?: string[];
   routineId?: string;
+  refresh?: DashboardPageRefreshSource;
   published?: DashboardPagePublication;
   createdAt: string;
   updatedAt: string;
@@ -105,6 +115,7 @@ export interface DashboardPageSummary {
   title: string;
   icon?: DashboardPageIcon;
   html?: true;
+  live?: true;
   sources?: string[];
   nextRefreshAt?: string;
   publicUrl?: string;
@@ -125,6 +136,10 @@ export interface DashboardPageList {
 
 export interface DashboardPageRead {
   pageId: string;
+}
+
+export interface DashboardPageRefreshResult {
+  data: JsonValue;
 }
 
 export type DashboardPageAction =
@@ -149,6 +164,7 @@ export interface DashboardPageDraft extends DashboardPageContent {
   icon?: DashboardPageIcon | null;
   sources?: string[];
   routineId?: string | null;
+  refresh?: DashboardPageRefreshSource | null;
 }
 
 export type DashboardPageChange =
@@ -298,6 +314,31 @@ function checkedContent(draft: DashboardPageContent): DashboardPageContent {
   return { markdown: draft.markdown };
 }
 
+function checkedRefresh(source: DashboardPageRefreshSource): DashboardPageRefreshSource {
+  const server = source.server.trim();
+  const tool = source.tool.trim();
+  if (server.length === 0 || server.length > INPUT_LIMITS.mcpServerName) refuse("content");
+  if (tool.length === 0 || tool.length > INPUT_LIMITS.identifier) refuse("content");
+  if (source.arguments === undefined) return { server, tool };
+  if (!isDynamicRecord(source.arguments)) refuse("content");
+  if (JSON.stringify(source.arguments).length > DASHBOARD_PAGE_LIMITS.refreshArguments) refuse("content");
+  const copied = copyJsonValue(source.arguments);
+  if (!isDynamicRecord(copied)) refuse("content");
+  return { server, tool, arguments: copied };
+}
+
+function sameRefresh(
+  left: DashboardPageRefreshSource | undefined,
+  right: DashboardPageRefreshSource | undefined,
+): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return (
+    left.server === right.server &&
+    left.tool === right.tool &&
+    JSON.stringify(left.arguments ?? null) === JSON.stringify(right.arguments ?? null)
+  );
+}
+
 function writtenPage(draft: DashboardPageDraft, existing: DashboardPage | undefined, now: string): DashboardPage {
   if (!isIdentifier(draft.id) || !isIdentifier(draft.agentId)) refuse("content");
   if (!fitsText(draft.title, DASHBOARD_PAGE_LIMITS.title)) refuse("content");
@@ -307,6 +348,13 @@ function writtenPage(draft: DashboardPageDraft, existing: DashboardPage | undefi
   const sources = draft.sources === undefined ? existing?.sources : checkedSources(draft.sources);
   const routineId = draft.routineId === undefined ? existing?.routineId : (draft.routineId ?? undefined);
   const icon = draft.icon === undefined ? existing?.icon : (draft.icon ?? undefined);
+  const refresh =
+    draft.refresh === undefined
+      ? existing?.refresh
+      : draft.refresh === null
+        ? undefined
+        : checkedRefresh(draft.refresh);
+  if (refresh !== undefined && content.html === undefined) refuse("content");
   return {
     id: draft.id,
     agentId: existing?.agentId ?? draft.agentId,
@@ -315,6 +363,7 @@ function writtenPage(draft: DashboardPageDraft, existing: DashboardPage | undefi
     ...content,
     ...(sources === undefined ? {} : { sources }),
     ...(routineId === undefined ? {} : { routineId }),
+    ...(refresh === undefined ? {} : { refresh }),
     ...(existing?.published === undefined ? {} : { published: existing.published }),
     createdAt: existing?.createdAt ?? now,
     updatedAt:
@@ -343,6 +392,7 @@ function sameContent(left: DashboardPage, right: DashboardPage): boolean {
     left.markdown === right.markdown &&
     left.html === right.html &&
     left.routineId === right.routineId &&
+    sameRefresh(left.refresh, right.refresh) &&
     (left.sources ?? []).join("\n") === (right.sources ?? []).join("\n")
   );
 }
@@ -451,7 +501,11 @@ export function dashboardPagePublicOutdated(page: DashboardPage): boolean {
   );
 }
 
-export function dashboardPageSummary(page: DashboardPage, nextRefreshAt: string | undefined): DashboardPageSummary {
+export function dashboardPageSummary(
+  page: DashboardPage,
+  nextRefreshAt: string | undefined,
+  live = true,
+): DashboardPageSummary {
   const publication = activeDashboardPublication(page);
   return {
     id: page.id,
@@ -459,6 +513,7 @@ export function dashboardPageSummary(page: DashboardPage, nextRefreshAt: string 
     title: page.title,
     ...(page.icon === undefined ? {} : { icon: page.icon }),
     ...(page.html === undefined ? {} : { html: true as const }),
+    ...(live && page.refresh !== undefined ? { live: true as const } : {}),
     ...(page.sources === undefined ? {} : { sources: page.sources }),
     ...(nextRefreshAt === undefined ? {} : { nextRefreshAt }),
     ...(publication === undefined ? {} : { publicUrl: publication.publicUrl, publishedAt: publication.publishedAt }),
@@ -468,8 +523,12 @@ export function dashboardPageSummary(page: DashboardPage, nextRefreshAt: string 
   };
 }
 
-export function dashboardPageView(page: DashboardPage, nextRefreshAt: string | undefined): DashboardPageView {
-  const { html: _kind, ...summary } = dashboardPageSummary(page, nextRefreshAt);
+export function dashboardPageView(
+  page: DashboardPage,
+  nextRefreshAt: string | undefined,
+  live = true,
+): DashboardPageView {
+  const { html: _kind, ...summary } = dashboardPageSummary(page, nextRefreshAt, live);
   return page.html === undefined ? { ...summary, markdown: page.markdown ?? "" } : { ...summary, html: page.html };
 }
 
@@ -550,6 +609,20 @@ function decodePublication(value: unknown): DashboardPagePublication {
   return publication;
 }
 
+function decodeRefreshSource(value: unknown): DashboardPageRefreshSource {
+  const input = decodeExactRecord(value, ["server", "tool", "arguments"], "dashboard page refresh");
+  const server = decodeBoundedText(input.server, INPUT_LIMITS.mcpServerName, "dashboard page refresh server").trim();
+  const tool = decodeBoundedText(input.tool, INPUT_LIMITS.identifier, "dashboard page refresh tool").trim();
+  if (server.length === 0 || tool.length === 0) invalid("dashboard page refresh");
+  if (input.arguments === undefined) return { server, tool };
+  if (!isDynamicRecord(input.arguments)) invalid("dashboard page refresh arguments");
+  if (JSON.stringify(input.arguments).length > DASHBOARD_PAGE_LIMITS.refreshArguments)
+    invalid("dashboard page refresh arguments");
+  const copied = copyJsonValue(input.arguments);
+  if (!isDynamicRecord(copied)) invalid("dashboard page refresh arguments");
+  return { server, tool, arguments: copied };
+}
+
 function decodeStoredPage(value: unknown): DashboardPage {
   const input = decodeExactRecord(
     value,
@@ -562,6 +635,7 @@ function decodeStoredPage(value: unknown): DashboardPage {
       "html",
       "sources",
       "routineId",
+      "refresh",
       "published",
       "createdAt",
       "updatedAt",
@@ -580,7 +654,9 @@ function decodeStoredPage(value: unknown): DashboardPage {
   if (icon !== undefined) page.icon = icon;
   if (input.sources !== undefined) page.sources = decodeSources(input.sources);
   if (input.routineId !== undefined) page.routineId = decodeIdentifier(input.routineId, "dashboard page routine");
+  if (input.refresh !== undefined) page.refresh = decodeRefreshSource(input.refresh);
   if (input.published !== undefined) page.published = decodePublication(input.published);
+  if (page.html === undefined && page.refresh !== undefined) invalid("dashboard page refresh");
   return page;
 }
 
@@ -597,6 +673,7 @@ const VIEW_FIELDS = [
   "agentId",
   "title",
   "icon",
+  "live",
   "sources",
   "nextRefreshAt",
   "publicUrl",
@@ -615,6 +692,10 @@ function decodeViewFields(input: DynamicRecord): Omit<DashboardPageSummary, "htm
   };
   const icon = decodeIcon(input.icon);
   if (icon !== undefined) summary.icon = icon;
+  if (input.live !== undefined) {
+    if (input.live !== true) invalid("dashboard page live data");
+    summary.live = true;
+  }
   if (input.sources !== undefined) summary.sources = decodeSources(input.sources);
   if (input.nextRefreshAt !== undefined)
     summary.nextRefreshAt = decodeTime(input.nextRefreshAt, "dashboard page schedule");
@@ -669,6 +750,18 @@ export function decodeOptionalDashboardPageView(value: unknown): DashboardPageVi
 export function parseDashboardPageRead(value: unknown): DashboardPageRead {
   const input = decodeExactRecord(value, ["pageId"], "dashboard page request");
   return { pageId: decodeIdentifier(input.pageId, "dashboard page") };
+}
+
+export function decodeDashboardPageRefreshResult(value: unknown): DashboardPageRefreshResult {
+  const input = decodeExactRecord(value, ["data"], "dashboard page refresh result");
+  let data: JsonValue;
+  try {
+    data = copyJsonValue(input.data);
+  } catch {
+    return invalid("dashboard page refresh result");
+  }
+  if (JSON.stringify(data).length > DASHBOARD_PAGE_LIMITS.refreshData) invalid("dashboard page refresh result");
+  return { data };
 }
 
 export function isDashboardPagePassword(value: string): boolean {

@@ -560,6 +560,7 @@ import {
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
+  dashboardPageLivePath,
 } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import {
   DASHBOARD_CAPABILITY,
@@ -1160,6 +1161,7 @@ import { ChannelService } from "../src/backend/channel-service";
 import { ConversationSearchBusy, ConversationSearchTimedOut } from "../src/backend/conversation-search";
 import { CustomWidgetRefresher } from "../src/backend/custom-widget-refresher";
 import { CUSTOM_WIDGETS_FILE, CustomWidgetStore } from "../src/backend/custom-widget-store";
+import { DashboardPageRefreshFailed } from "../src/backend/dashboard-page-refresh";
 import { DASHBOARD_PAGES_FILE, DashboardPagesStore } from "../src/backend/dashboard-pages-store";
 import { DashboardRefresher, dashboardCommandEnvironment } from "../src/backend/dashboard-refresher";
 import { DASHBOARD_FILE, DashboardStore } from "../src/backend/dashboard-store";
@@ -2196,6 +2198,22 @@ const customWidgetRefresher = new CustomWidgetRefresher({
 });
 customWidgetStore.bindRefresher((widgetId) => customWidgetRefresher.runNow(widgetId));
 const dashboardPages = new DashboardPagesService(dashboardPagesStore);
+let dashboardPageRefreshCalls = 0;
+dashboardPages.bindRefresh({
+  refresh: (page, source) => {
+    dashboardPageRefreshCalls += 1;
+    if (source.tool === "fail_tool") return Effect.fail(new DashboardPageRefreshFailed());
+    const last = source.arguments?.last;
+    return Effect.succeed({
+      data: {
+        pageId: page.id,
+        server: source.server,
+        tool: source.tool,
+        ...(typeof last === "number" ? { last } : {}),
+      },
+    });
+  },
+});
 const dashboardPageRoutine: DashboardPageRoutine = {
   id: "routine-ada-report",
   name: "Weekly report",
@@ -34175,6 +34193,7 @@ try {
       [summary(compatibility), summary(withoutPages), summary(noCapability)],
     );
 
+
     const markdown =
       'Signups grew this week.\n\n```stats\n1,204 | Signups | +12% | good\n```\n\n[Approve](action:approve-week "primary")';
     const written = await tool("agent-ada", {
@@ -35224,6 +35243,91 @@ try {
         withoutPageCards.status === 200 &&
         withoutPageCardsExcluded === true,
       [summary(withPageCards), withPageCardsExcluded, summary(withoutPageCards), withoutPageCardsExcluded],
+    );
+
+    const livePage = await tool(
+      "agent-ada",
+      {
+        action: "write",
+        title: "Live report",
+        html: "<p>Live report fallback</p>",
+        refresh: {
+          server: "suite-campaigns-manager",
+          tool: "smartlead_warmup_stats",
+          arguments: { last: 30 },
+        },
+      },
+      () => "page-live",
+    );
+    const markdownRefresh = await tool("agent-ada", {
+      action: "write",
+      title: "No live Markdown",
+      markdown: "No live data.",
+      refresh: { server: "suite-campaigns-manager", tool: "smartlead_warmup_stats" },
+    });
+    const oldLiveList = await listPages(bobToken);
+    const oldLiveRead = await readPage(bobToken, "page-live");
+    const newLiveList = await call("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.list), {
+      ...use,
+      token: bobToken,
+      json: {},
+    });
+    const newLiveRead = await call("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.read), {
+      ...use,
+      token: bobToken,
+      json: { pageId: "page-live" },
+    });
+    const refreshWithoutPages = await call("POST", DASHBOARD_PAGES_ROUTES.refresh, {
+      token: bobToken,
+      json: { pageId: "page-live" },
+    });
+    const refreshed = await call("POST", dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.refresh), {
+      ...use,
+      token: bobToken,
+      json: { pageId: "page-live" },
+    });
+    const refreshMissing = await call("POST", DASHBOARD_PAGES_ROUTES.refresh, {
+      ...use,
+      token: bobToken,
+      json: { pageId: "page-missing" },
+    });
+    const refreshNoSource = await call("POST", DASHBOARD_PAGES_ROUTES.refresh, {
+      ...use,
+      token: bobToken,
+      json: { pageId: "page-1" },
+    });
+    check(
+      "a page with a refresh source exposes live only on the opt-in page route and refreshes through its host runner",
+      livePage.success &&
+        markdownRefresh.success === false &&
+        field(list(field(oldLiveList.body, "pages")).find((page) => field(page, "id") === "page-live"), "live") ===
+          undefined &&
+        field(field(oldLiveRead.body, "page"), "live") === undefined &&
+        field(list(field(newLiveList.body, "pages")).find((page) => field(page, "id") === "page-live"), "live") ===
+          true &&
+        field(field(newLiveRead.body, "page"), "live") === true &&
+        errorIs(refreshWithoutPages, 400, sourceText("error.team.dashboardPagesUnsupported")) &&
+        refreshed.status === 200 &&
+        field(refreshed.body, "data", "pageId") === "page-live" &&
+        field(refreshed.body, "data", "server") === "suite-campaigns-manager" &&
+        field(refreshed.body, "data", "tool") === "smartlead_warmup_stats" &&
+        field(refreshed.body, "data", "last") === 30 &&
+        dashboardPageRefreshCalls === 1 &&
+        errorIs(refreshMissing, 404, sourceText("error.backend.dashboardPageGone")) &&
+        errorIs(refreshNoSource, 400, sourceText("error.backend.dashboardPageRefreshUnavailable")),
+      [
+        livePage,
+        markdownRefresh,
+        summary(oldLiveList),
+        summary(oldLiveRead),
+        summary(newLiveList),
+        summary(newLiveRead),
+        summary(refreshWithoutPages),
+        summary(refreshed),
+        summary(refreshMissing),
+        summary(refreshNoSource),
+        dashboardPageRefreshCalls,
+      ],
     );
   }
 

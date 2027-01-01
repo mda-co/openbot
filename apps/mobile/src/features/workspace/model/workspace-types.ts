@@ -86,6 +86,7 @@ import type {
   DashboardAction,
   DashboardPageAction,
   DashboardPageList,
+  DashboardPageRefreshResult,
   DashboardPageView,
   DashboardRefreshResult,
   DashboardSnapshot,
@@ -907,6 +908,7 @@ export interface MobileWorkspaceContextValue {
   refreshDashboardCard: (cardId: string, serverId: string) => Promise<DashboardRefreshResult>;
   loadDashboardPages: (serverId: string) => Promise<DashboardPageList>;
   loadDashboardPage: (pageId: string, serverId: string) => Promise<DashboardPageView | null>;
+  refreshDashboardPage: (pageId: string, serverId: string) => Promise<DashboardPageRefreshResult>;
   changeDashboardPages: (action: DashboardPageAction, serverId: string) => Promise<DashboardPageList>;
   loadCustomWidgets: (serverId: string) => Promise<CustomWidgetSnapshot>;
   changeCustomWidget: (action: CustomWidgetAction, serverId: string) => Promise<CustomWidgetSnapshot>;

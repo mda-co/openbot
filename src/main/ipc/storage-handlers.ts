@@ -2,6 +2,7 @@ import {
   assertStorageUsageScope,
   decodeChannelStorageUsage,
   decodeDashboardPageList,
+  decodeDashboardPageRefreshResult,
   decodeDashboardRefreshResult,
   decodeDashboardSnapshot,
   decodeLibraryFoldersSnapshot,
@@ -25,6 +26,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
+  dashboardPageLivePath,
 } from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import {
   DASHBOARD_CAPABILITY,
@@ -70,7 +72,7 @@ export interface StorageIpcDependencies extends Omit<OpenAttachmentDependencies,
   storage: Pick<StorageUsageService, "usage" | "deleteFile" | "clear" | "disk">;
   libraryFolders: Pick<LibraryFoldersService, "snapshot" | "change" | "removeFiles">;
   dashboard: Pick<DashboardService, "snapshot" | "change" | "refresh">;
-  dashboardPages: Pick<DashboardPagesService, "list" | "read" | "change">;
+  dashboardPages: Pick<DashboardPagesService, "list" | "read" | "change" | "refresh">;
   machine: Pick<MachineAlertMonitor, "metrics">;
   providerRuntimes: Pick<ProviderRuntimeManager, "removableRuntimes" | "removeRemovableRuntimes">;
   gameEngine: Pick<GameEngine, "size" | "remove"> | undefined;
@@ -274,6 +276,18 @@ export function storageIpcHandlers({
             }),
           );
         },
+      }),
+      refreshDashboardPage: scopedHandler(parseDashboardPageRead, {
+        local: ({ pageId }) => runCauseEffect(dashboardPages.refresh(pageId)),
+        remote: (read, serverId) =>
+          runCauseEffect(
+            remoteServers.request(
+              serverId,
+              dashboardPageLivePath(DASHBOARD_PAGES_ROUTES.refresh),
+              decodeDashboardPageRefreshResult,
+              { method: "POST", body: read },
+            ),
+          ),
       }),
       changeDashboardPages: scopedHandler(parseDashboardPageAction, {
         local: (action) => runCauseEffect(dashboardPages.change(action)),

@@ -47,6 +47,7 @@ Tue,20
 
 const HTML = `<!doctype html><html><head><title>Report</title></head><body>
 <button id="ask" onclick="openbotPage.sendMessage('Refresh the numbers').then(()=>{document.title='accepted'},()=>{document.title='refused'})">Ask</button>
+<button id="refresh" onclick="openbotPage.refresh().then((data)=>{document.title='live-'+(data&&data.value)},()=>{document.title='live-failed'})">Refresh</button>
 <a id="link" href="https://example.com/report">Report</a>
 <script>localStorage.setItem("seen","1");document.body.dataset.ran=localStorage.getItem("seen");</script>
 </body></html>`;
@@ -132,20 +133,23 @@ try {
   const layout = { source: HTML, appearance: "light", screen: true, top: 0, bottom: 0 };
   const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
   await page.addInitScript(NATIVE_SHIM);
-  await page.route("https://openbot.test/*", (route) =>
+  await page.route("https://openbot.test/*", (route) => {
+    const url = route.request().url();
     route.fulfill({
       contentType: "text/html",
       body: htmlPageDocument({
         ...layout,
-        scripts: route.request().url().endsWith("live"),
-        bridged: route.request().url().endsWith("live"),
+        scripts: url.endsWith("live") || url.endsWith("refresh"),
+        bridged: url.endsWith("live") || url.endsWith("refresh"),
+        refresh: url.endsWith("refresh"),
       }),
-    }),
-  );
+    });
+  });
   await page.goto("https://openbot.test/live");
 
   await check("a script of the page runs", async () => {
     assert.equal(await page.evaluate(() => document.body.dataset.ran), "1");
+    assert.equal(await page.evaluate(() => window.openbotPage !== undefined && "refresh" in window.openbotPage), false);
   });
   for (const accepted of [true, false]) {
     await check(`a page message reaches the app and is ${accepted ? "accepted" : "refused"}`, async () => {
@@ -165,6 +169,14 @@ try {
     assert.equal(page.url(), "https://openbot.test/live");
   });
   await page.screenshot({ path: join(OUT, "html-page.png") });
+  await page.goto("https://openbot.test/refresh");
+  await check("a live page asks the host for data and receives the reply", async () => {
+    await page.click("#refresh");
+    const message = parseHtmlPageMessage(await nextMessage(page));
+    assert.equal(message?.type, "refresh");
+    await page.evaluate(htmlPageReplyScript(message.id, { data: { value: 42 } }));
+    await page.waitForFunction(() => document.title === "live-42");
+  });
   await page.goto("https://openbot.test/static");
   await check("a page with remote content off runs no script", async () => {
     assert.equal(await page.evaluate(() => document.body.dataset.ran), undefined);

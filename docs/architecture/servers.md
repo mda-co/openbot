@@ -273,6 +273,14 @@ routine of its agent; `nextRefreshAt` is the next run of that routine while it i
 questions and block edits on a page are normal chat messages to its agent, so they need no route. The
 visibility and access rules, the 404 and 400 answers, the passive list and read routes, and the
 removal with the agent are the same as for cards. The `dashboard-pages-changed` event carries no data.
+A page can also store a read-only MCP refresh source (`refresh: { server, tool, arguments? }`) on an
+HTML page. The owner agent writes it with `openbot.dashboard_page`. The host runs the named tool with
+the page owner's stored MCP credentials and refuses tools without `readOnlyHint`. A new
+`POST /v1/dashboard/pages/refresh` route runs it; clients opt in to the `live: true` page view flag
+with a query parameter on the existing page routes so older clients keep the old page shape and
+older hosts keep working. The desktop, web and mobile clients give a live page
+`window.openbotPage.refresh()`, which returns the host result without a chat turn or a token in the
+page. See [dashboard-page-refresh.md](dashboard-page-refresh.md).
 The instance transfer does not carry the pages. An agent names a page in a reply with a Markdown link
 `[Title](dashboard:<pageId>)` (the tool results give it as `chatLink`). The chat shows it as a chip that
 opens the page; it is not a chat tag, so the protocol adapters do not change it, and an older client
