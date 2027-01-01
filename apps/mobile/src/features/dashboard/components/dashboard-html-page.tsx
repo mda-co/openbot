@@ -33,6 +33,7 @@ export function DashboardHtmlPage({
   onQuote,
   onMessage,
   refreshData,
+  refreshRequest,
 }: {
   page: DashboardPageView;
   html: string;
@@ -42,6 +43,7 @@ export function DashboardHtmlPage({
   onQuote: ((text: string) => void) | undefined;
   onMessage: ((text: string) => void) | undefined;
   refreshData?: (() => Promise<JsonValue>) | undefined;
+  refreshRequest?: number | undefined;
 }) {
   const { t } = useText();
   const [running, setRunning] = useState(false);
@@ -86,6 +88,7 @@ export function DashboardHtmlPage({
           mode="screen"
           scripts={scripts}
           refreshData={refreshData}
+          refreshRequest={refreshRequest}
           insets={{ top: 0, bottom: bottomInset }}
           coveredBottom={coveredBottom}
           onFailed={() => setFailed(true)}

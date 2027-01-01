@@ -278,9 +278,9 @@ HTML page. The owner agent writes it with `openbot.dashboard_page`. The host run
 the page owner's stored MCP credentials and refuses tools without `readOnlyHint`. A new
 `POST /v1/dashboard/pages/refresh` route runs it; clients opt in to the `live: true` page view flag
 with a query parameter on the existing page routes so older clients keep the old page shape and
-older hosts keep working. The desktop, web and mobile clients give a live page
-`window.openbotPage.refresh()`, which returns the host result without a chat turn or a token in the
-page. See [dashboard-page-refresh.md](dashboard-page-refresh.md).
+older hosts keep working. The desktop, web and mobile clients give a live page a native Refresh
+button and `window.openbotPage.refresh()`, which returns the host result without a chat turn or a
+token in the page. See [dashboard-page-refresh.md](dashboard-page-refresh.md).
 The instance transfer does not carry the pages. An agent names a page in a reply with a Markdown link
 `[Title](dashboard:<pageId>)` (the tool results give it as `chatLink`). The chat shows it as a chip that
 opens the page; it is not a chat tag, so the protocol adapters do not change it, and an older client

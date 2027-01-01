@@ -49,7 +49,7 @@ const HTML = `<!doctype html><html><head><title>Report</title></head><body>
 <button id="ask" onclick="openbotPage.sendMessage('Refresh the numbers').then(()=>{document.title='accepted'},()=>{document.title='refused'})">Ask</button>
 <button id="refresh" onclick="openbotPage.refresh().then((data)=>{document.title='live-'+(data&&data.value)},()=>{document.title='live-failed'})">Refresh</button>
 <a id="link" href="https://example.com/report">Report</a>
-<script>localStorage.setItem("seen","1");document.body.dataset.ran=localStorage.getItem("seen");</script>
+<script>localStorage.setItem("seen","1");document.body.dataset.ran=localStorage.getItem("seen");window.addEventListener("openbot:refresh",()=>{document.body.dataset.refreshed="1";});</script>
 </body></html>`;
 
 declare global {
@@ -76,7 +76,7 @@ async function nextMessage(page: Page): Promise<string> {
 
 const { DASHBOARD_PAGE_PARSER } = await import(join(FEATURES, "dashboard/model/dashboard-page-parser.ts"));
 const { dashboardPageRequest } = await import(join(FEATURES, "dashboard/model/dashboard-page-request.ts"));
-const { htmlPageDocument, htmlPageReplyScript, parseHtmlPageMessage } = await import(
+const { htmlPageDocument, htmlPageRefreshScript, htmlPageReplyScript, parseHtmlPageMessage } = await import(
   join(FEATURES, "chat/model/html-page-document.ts")
 );
 
@@ -176,6 +176,8 @@ try {
     assert.equal(message?.type, "refresh");
     await page.evaluate(htmlPageReplyScript(message.id, { data: { value: 42 } }));
     await page.waitForFunction(() => document.title === "live-42");
+    await page.evaluate(htmlPageRefreshScript());
+    await page.waitForFunction(() => document.body.dataset.refreshed === "1");
   });
   await page.goto("https://openbot.test/static");
   await check("a page with remote content off runs no script", async () => {

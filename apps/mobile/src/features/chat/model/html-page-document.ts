@@ -6,6 +6,7 @@ import {
   type ChatVisualReplyResult,
   chatVisualAppTheme,
   chatVisualDocument,
+  chatVisualRefreshRequestMessage,
   chatVisualReplyMessage,
   chatVisualStaticDocument,
   parseChatVisualMessage,
@@ -60,4 +61,8 @@ export function parseHtmlPageMessage(data: string): Extract<ChatVisualMessage, {
 export function htmlPageReplyScript(id: number | string, result: boolean | ChatVisualReplyResult | null): string {
   const reply = typeof result === "boolean" ? (result ? {} : null) : result;
   return `window.postMessage(${JSON.stringify(chatVisualReplyMessage(id, reply))},"*");true;`;
+}
+
+export function htmlPageRefreshScript(): string {
+  return `window.postMessage(${JSON.stringify(chatVisualRefreshRequestMessage())},"*");true;`;
 }

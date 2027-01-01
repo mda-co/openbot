@@ -918,6 +918,7 @@ export function DashboardPageDocument(props: DashboardPageDocumentProps) {
   const [highlightId, setHighlightId] = createSignal<string | null>(null);
   const [commenting, setCommenting] = createSignal(false);
   const [selected, setSelected] = createSignal<SelectedQuote | null>(null);
+  const [refreshRequest, setRefreshRequest] = createSignal(0);
   const frames = new Map<HTMLElement, () => DashboardPagePartRef>();
   let content: HTMLDivElement | undefined;
   let selecting = false;
@@ -1327,6 +1328,16 @@ export function DashboardPageDocument(props: DashboardPageDocumentProps) {
   const ownActions = () => props.actionsMount === undefined;
   const actions = () => (
     <>
+      <Show when={props.page.live === true && props.onRefreshData !== undefined}>
+        <IconButton
+          variant="ghost"
+          class="dashboard-page-refresh"
+          label={`${t("common.refresh")} · ${props.page.title}`}
+          onClick={() => setRefreshRequest((value) => value + 1)}
+        >
+          <RefreshCw aria-hidden="true" />
+        </IconButton>
+      </Show>
       <Show when={!props.readOnly}>
         <AskTrigger
           agent={agent()}
@@ -1398,6 +1409,7 @@ export function DashboardPageDocument(props: DashboardPageDocumentProps) {
                   onQuote={props.readOnly ? undefined : quoteVisual}
                   onMessage={props.readOnly ? undefined : draftVisual}
                   onRefreshData={props.onRefreshData}
+                  refreshRequest={refreshRequest()}
                   remoteContent={props.remoteContent}
                 />
               </div>

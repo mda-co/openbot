@@ -22,6 +22,8 @@ export const CHAT_VISUAL_OPEN_LINK = "ui/open-link";
 export const CHAT_VISUAL_OPEN_FILE = "openbot/open-file";
 export const CHAT_VISUAL_COPY_TEXT = "openbot/copy-text";
 export const CHAT_VISUAL_REFRESH = "openbot/refresh";
+export const CHAT_VISUAL_REFRESH_REQUEST = "openbot/notifications/refresh";
+export const CHAT_VISUAL_REFRESH_EVENT = "openbot:refresh";
 export const CHAT_VISUAL_REQUEST_DISPLAY_MODE = "ui/request-display-mode";
 export const CHAT_VISUAL_MESSAGE = "ui/message";
 export const CHAT_VISUAL_UPDATE_MODEL_CONTEXT = "ui/update-model-context";
@@ -300,6 +302,10 @@ export function chatVisualStandaloneFrame(seed: ChatVisualSeed = { saved: {} }):
 
 export function chatVisualPickMessage(x: number, y: number) {
   return { jsonrpc: "2.0", method: CHAT_VISUAL_PICK, params: { x, y } } as const;
+}
+
+export function chatVisualRefreshRequestMessage() {
+  return { jsonrpc: "2.0", method: CHAT_VISUAL_REFRESH_REQUEST, params: {} } as const;
 }
 
 export function chatVisualThemeMessage(theme: ChatVisualTheme) {
@@ -691,6 +697,7 @@ const request=(method,params)=>new Promise((resolve,reject)=>{const id=nextId++;
 addEventListener("message",(event)=>{
 const data=event.data;
 if(event.source!==parentWindow||!data||data.jsonrpc!=="2.0")return;
+${refresh ? `if(data.method==="${CHAT_VISUAL_REFRESH_REQUEST}"){window.dispatchEvent(new Event("${CHAT_VISUAL_REFRESH_EVENT}"));return;}` : ""}
 if(data.method==="${CHAT_VISUAL_HOST_CONTEXT_CHANGED}"){
 const params=data.params||{};
 apply(params.styles&&params.styles.variables);

@@ -8,6 +8,7 @@ export interface HtmlPageProps {
   mode: "screen" | "chat";
   scripts?: boolean;
   refreshData?: (() => Promise<JsonValue>) | undefined;
+  refreshRequest?: number | undefined;
   onHeight?: (height: number) => void;
   onFailed?: () => void;
   onMessage?: (text: string) => void;

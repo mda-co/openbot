@@ -1847,7 +1847,8 @@
   }
 }
 
-.dashboard-ask-trigger {
+.dashboard-ask-trigger,
+.dashboard-page-refresh {
   flex: none;
 }
 

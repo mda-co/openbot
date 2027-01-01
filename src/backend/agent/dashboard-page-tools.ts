@@ -107,7 +107,7 @@ export const dashboardPageToolSchema = z.strictObject({
 export const DASHBOARD_PAGE_TOOL_DESCRIPTION = [
   "Dashboard reports: list, read (offset for long pages), show (chat card), remove; link via chatLink (publicUrl on request).",
   `write: create with title, icon, markdown|html, <=8 sources (${DASHBOARD_PAGE_LIMITS.source}ch), optional routineId and html refresh {server, tool, arguments}; with pageId updates own page (replace for exact edits, refresh:null clears).`,
-  "An html refresh source calls a read-only MCP tool of this agent with host credentials; the page reads it with window.openbotPage.refresh() on open and Refresh. Never put a token in html.",
+  "An html refresh source calls a read-only MCP tool of this agent with host credentials; the page reads it with window.openbotPage.refresh() on open and Refresh, and handles OpenBot's openbot:refresh event. Never put a token in html.",
   'Markdown: finding first, ## cards, ```chart, ```stats (<=8: val|label|note|good/bad), [Approve](action:id "primary"). HTML: preview first.',
   "publish/unpublish: direct owner/admin request only; confirm private data; password 8-128ch/null.",
 ].join(" ");

@@ -48,19 +48,25 @@ the same service. The Team API route requires `dashboard-pages-v1` and a host re
 returns `{ "data": ... }` or an error. A hidden or missing page gives 404. A page without a source
 gives 400. A failed MCP call gives 502.
 
-## Frame bridge
+## Frame bridge and Refresh button
+
+OpenBot gives a live page its own Refresh button in the Dashboard page header on desktop and in the
+web client, and in the phone page toolbar on mobile. The button sends the frame message
+`openbot/notifications/refresh`. The frame bootstrap then dispatches the DOM event `openbot:refresh`
+in the page. A page handles this event with the same function as its own Refresh button.
 
 `window.openbotPage.refresh` exists only when the Dashboard page view has `live: true`. It sends the
-checked JSON-RPC message `openbot/refresh` with no arguments.
-The app calls the host and replies with `{ "data": ... }` or a refusal. The reply has the same
-sandbox and origin checks as the other frame requests. Refresh does not require a click because the
-page calls it on open; a user click on the page's Refresh button calls the same method.
+checked JSON-RPC message `openbot/refresh` with no arguments. The app calls the host and replies with
+`{ "data": ... }` or a refusal. The reply has the same sandbox and origin checks as the other frame
+requests. Refresh does not require a click because the page calls it on open; a user click on the
+OpenBot Refresh button or the page's Refresh button calls the same page function and the same host
+method.
 
 Desktop uses the inline document for a live page so `chatVisualDocument` can add the method only
 when the host marks the page live. Web uses the same inline document. Mobile uses its WebView
 bridge (`apps/mobile/src/features/chat/model/html-page-document.ts`), forwards the request to the
-host, and injects the reply script. A static preview or a page without the capability has no
-`refresh` method. The saved HTML fallback remains visible in both cases.
+host, and injects the reply script. A static preview or a page without `live` has no `refresh`
+method or OpenBot Refresh button. The saved HTML fallback remains visible in both cases.
 
 `docs/architecture/servers.md` covers the Dashboard pages API and storage. `docs/architecture/agents.md`
 covers the frame bridge and message checks.
@@ -79,8 +85,9 @@ Templates and `live-refresh.js` must use the frame bridge instead of an HTTP fet
 2. In `live-refresh.js`, replace `fetchSnapshot(url, token)` with a function that checks
    `window.openbotPage && typeof window.openbotPage.refresh === "function"`, calls
    `window.openbotPage.refresh()`, and passes the result to `snapshotToPayload`.
-3. Call that function on page open and from the existing Refresh button. Use no timer or polling.
-   On a rejection or missing method, keep the embedded fallback snapshot and show the error in the
+3. Call that function on page open, from the existing Refresh button, and from
+   `window.addEventListener("openbot:refresh", refreshFromHost)`. Use no timer or polling. On a
+   rejection or missing method, keep the embedded fallback snapshot and show the error in the
    existing live status line.
 4. Rebuild both pages with the same saved cohorts and latest fallback snapshot. Write each page
    with `refresh: { "server": "suite-campaigns-manager", "tool": "smartlead_warmup_stats" }`.
@@ -93,7 +100,7 @@ Templates and `live-refresh.js` must use the frame bridge instead of an HTTP fet
 Use this bridge shape in `live-refresh.js`:
 
 ```js
-function refreshSnapshot() {
+function refreshFromHost() {
   var bridge = window.openbotPage;
   if (!bridge || typeof bridge.refresh !== "function") {
     return Promise.reject(new Error("Live refresh is not available."));
@@ -102,6 +109,7 @@ function refreshSnapshot() {
     return snapshotToPayload(raw);
   });
 }
+window.addEventListener("openbot:refresh", refreshFromHost);
 ```
 
 The builder writes the same HTML except for the embedded fallback snapshot and saved cohorts. The
@@ -126,5 +134,5 @@ does not change cohorts.
 - `scripts/team-api-routes-e2e.ts` checks the opt-in page shape, the old-client page shape, the
   refresh runner call, the Team API route, and the error answers.
 - `scripts/agent-mcp-tools-e2e.ts` checks `readOnlyHint` collection and the read-only refresh runner.
-- `scripts/mobile-dashboard-pages-e2e.ts` checks the mobile frame request and reply, and the absence
-  of the method on a page without the capability.
+- `scripts/mobile-dashboard-pages-e2e.ts` checks the mobile frame refresh request, event, and reply,
+  and the absence of the method on a page without live data.

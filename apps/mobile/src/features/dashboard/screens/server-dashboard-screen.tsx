@@ -144,6 +144,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
   const unavailable = useServerUnavailableCause(serverId, (checks) => checks.canUseDashboard(serverId), "member");
   const remoteContent = useRemoteChatContent(serverId);
   const [refreshing, setRefreshing] = useState(false);
+  const [pageRefreshRequest, setPageRefreshRequest] = useState(0);
   const [commentingPage, setCommentingPage] = useState<string | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [barHeight, setBarHeight] = useState(0);
@@ -176,6 +177,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
     () => (page ? refreshPageData(page.id) : Promise.reject(new Error(t("dashboard.error.load")))),
     [page, refreshPageData, t],
   );
+  const requestPageRefresh = useCallback(() => setPageRefreshRequest((value) => value + 1), []);
   useRequestedPage(serverId, list.isFetchedAfterMount && !list.isFetching && list.isSuccess ? pages : null);
 
   const agentName = useCallback(
@@ -420,6 +422,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
           agent={agentLabel}
           ask={readOnly ? null : { on: draft.askOpen, onPress: toggleAsk }}
           comment={readOnly || page.html !== undefined ? null : { on: commenting, onPress: toggleCommenting }}
+          refresh={page.live === true ? requestPageRefresh : null}
           menu={menu.actions}
           onMenu={menu.onAction}
         />
@@ -447,6 +450,7 @@ function ServerDashboard({ serverId }: { serverId: string }) {
               onQuote={readOnly ? undefined : (text) => draft.addText(`“${text}” `)}
               onMessage={readOnly ? undefined : draft.addText}
               refreshData={page.live === true ? onRefreshPageData : undefined}
+              refreshRequest={pageRefreshRequest}
             />
           </HtmlPageFrame>
         ) : (

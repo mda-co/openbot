@@ -3863,7 +3863,9 @@ messages of `parseChatVisualMessage`: its height, its theme, its display mode, a
 context, text to copy, the selected text, an image and an app shortcut. The frame script gives the page `window.openbotPage`
 (`sendMessage`, `setContext`, `copyText`, `refresh`, `requestFullscreen`, `exitFullscreen`, `displayMode`) over the MCP Apps
 methods `ui/message`, `ui/update-model-context` and `ui/request-display-mode`, and `openbot/copy-text` and `openbot/refresh`.
-`refresh` exists only on a Dashboard page with a host live refresh source (`live: true`); see
+`refresh` exists only on a Dashboard page with a host live refresh source (`live: true`). The
+OpenBot Dashboard header or phone toolbar sends `openbot/notifications/refresh`; the frame script
+then dispatches `openbot:refresh` in the page. See
 [dashboard-page-refresh.md](dashboard-page-refresh.md). A link, a message, the
 context, a copy, an image, full screen and a shortcut need the frame to have the focus and the user's
 activation, so a page acts only after a click or a key in it. The frame gets no clipboard permission,

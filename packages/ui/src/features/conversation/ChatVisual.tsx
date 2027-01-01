@@ -11,6 +11,7 @@ import {
   chatVisualFrameUrl,
   chatVisualLiveMessage,
   chatVisualPickMessage,
+  chatVisualRefreshRequestMessage,
   chatVisualReplyMessage,
   chatVisualStandaloneFrame,
   chatVisualStandaloneUrl,
@@ -113,6 +114,7 @@ interface ChatVisualProps {
   onContext?: ((text: string) => void) | undefined;
   onCopyText?: ((text: string) => Promise<void>) | undefined;
   onRefreshData?: (() => Promise<JsonValue>) | undefined;
+  refreshRequest?: number | undefined;
   onUse?: (() => void) | undefined;
   isAppShortcut?: ((event: KeyboardEvent) => boolean) | undefined;
   onQuote?: ((text: string) => void) | undefined;
@@ -154,7 +156,26 @@ function VisualFrame(props: ChatVisualProps) {
   let box: HTMLDivElement | undefined;
   let fullscreenOpener: Element | null = null;
   let pickedAt: Omit<ChatVisualPick, "text"> | undefined;
+  let loaded = false;
+  let pendingRefresh = false;
+  let lastRefreshRequest = untrack(() => props.refreshRequest ?? 0);
   const frameName = untrack(() => (props.standalone ? chatVisualStandaloneFrame(props.seed) : undefined));
+  const requestRefresh = () => {
+    if (!frame) return;
+    if (!loaded) {
+      pendingRefresh = true;
+      return;
+    }
+    frame.contentWindow?.postMessage(chatVisualRefreshRequestMessage(), "*");
+  };
+  createEffect(
+    () => props.refreshRequest ?? 0,
+    (request) => {
+      if (request === lastRefreshRequest) return;
+      lastRefreshRequest = request;
+      requestRefresh();
+    },
+  );
   const pickAt = (event: MouseEvent) => {
     if (!frame) return;
     const area = frame.getBoundingClientRect();
@@ -203,10 +224,15 @@ function VisualFrame(props: ChatVisualProps) {
       srcdoc={pageDocument()}
       style={filled() ? undefined : `height: ${chatVisualFrameHeight(reported(), props.height)}px`}
       onLoad={() => {
+        loaded = true;
         props.onBlank?.(false);
         if (frame && untrack(theme)) {
           sendTheme();
           if (props.focusOnLoad?.()) frame.focus({ preventScroll: true });
+        }
+        if (pendingRefresh) {
+          pendingRefresh = false;
+          requestRefresh();
         }
       }}
     />

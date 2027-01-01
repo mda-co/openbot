@@ -1,10 +1,15 @@
 import * as Linking from "expo-linking";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { useUniwind } from "uniwind";
 import { openEmailLink } from "@/features/links/model/open-email-link";
-import { htmlPageDocument, htmlPageReplyScript, parseHtmlPageMessage } from "../model/html-page-document";
+import {
+  htmlPageDocument,
+  htmlPageRefreshScript,
+  htmlPageReplyScript,
+  parseHtmlPageMessage,
+} from "../model/html-page-document";
 import type { HtmlPageProps } from "./html-page";
 
 const TAP_WINDOW_MS = 1_000;
@@ -28,6 +33,7 @@ export function HtmlPageView({
   mode,
   scripts = false,
   refreshData,
+  refreshRequest,
   insets = { top: 0, bottom: 0 },
   onHeight,
   onFailed,
@@ -44,8 +50,15 @@ export function HtmlPageView({
   const webView = useRef<WebView<object>>(null);
   const canRefresh = refreshData !== undefined;
   const bridged = scripts && (onMessage !== undefined || canRefresh);
+  const lastRefreshRequest = useRef(refreshRequest ?? 0);
   const [restarts, setRestarts] = useState(0);
   const lastRestart = useRef(0);
+  useEffect(() => {
+    const request = refreshRequest ?? 0;
+    if (request === lastRefreshRequest.current) return;
+    lastRefreshRequest.current = request;
+    webView.current?.injectJavaScript(htmlPageRefreshScript());
+  }, [refreshRequest]);
   const processGone = () => {
     if (Date.now() - lastRestart.current < REPEAT_LOSS_WINDOW_MS) {
       onFailed?.();

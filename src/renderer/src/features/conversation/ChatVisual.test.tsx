@@ -35,6 +35,7 @@ describe("ChatVisual from HTML", () => {
 
     const frame = screen.getByTitle("Live chart");
     await waitFor(() => expect(frame.getAttribute("srcdoc")).toContain('refresh:()=>request("openbot/refresh"'));
+    expect(frame.getAttribute("srcdoc")).toContain('Event("openbot:refresh")');
     expect(parseChatVisualMessage({ jsonrpc: "2.0", id: 12, method: "openbot/refresh", params: {} })).toEqual({
       type: "refresh",
       id: 12,

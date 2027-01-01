@@ -8,7 +8,7 @@ import { toolbarMenuItems } from "@/shared/components/toolbar-menu-items";
 import { haptics } from "@/shared/lib/haptics";
 import { isAndroid } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
-import { EllipsisVertical, MessageCircle, MessagesSquare, type OpenBotIcon } from "@/shared/ui/icons";
+import { EllipsisVertical, MessageCircle, MessagesSquare, type OpenBotIcon, RefreshCw } from "@/shared/ui/icons";
 
 export interface HeaderToggle {
   on: boolean;
@@ -47,6 +47,7 @@ export function DashboardPageActions({
   agent,
   ask,
   comment,
+  refresh,
   menu,
   onMenu,
 }: {
@@ -54,6 +55,7 @@ export function DashboardPageActions({
   agent: string;
   ask: HeaderToggle | null;
   comment: HeaderToggle | null;
+  refresh?: (() => void) | null;
   menu: readonly MenuAction[];
   onMenu: (id: string) => void;
 }) {
@@ -67,22 +69,32 @@ export function DashboardPageActions({
   }, [navigation]);
   const askLabel = t("dashboard.doc.ask.open", { agent });
   const commentLabel = comment?.on ? t("dashboard.doc.comment.modeOn") : t("dashboard.doc.comment.mode");
+  const refreshLabel = t("common.refresh");
   const menuLabel = t("dashboard.doc.options", { title });
-  const latest = useRef({ ask, comment, onMenu });
+  const latest = useRef({ ask, comment, refresh, onMenu });
   useLayoutEffect(() => {
-    latest.current = { ask, comment, onMenu };
+    latest.current = { ask, comment, refresh, onMenu };
   });
   const press = (toggle: "ask" | "comment") => {
     void haptics.selection();
     latest.current[toggle]?.onPress();
   };
+  const pressRefresh = () => {
+    void haptics.selection();
+    latest.current.refresh?.();
+  };
   const pressRef = useRef(press);
+  const pressRefreshRef = useRef(pressRefresh);
   const askOn = ask?.on;
   const commentOn = comment?.on;
+  const hasRefresh = refresh !== null && refresh !== undefined;
   const androidOptions = useMemo(
     () => ({
       headerRight: () => (
         <View className="flex-row items-center">
+          {hasRefresh ? (
+            <AndroidToggle icon={RefreshCw} label={refreshLabel} on={false} onPress={() => pressRefreshRef.current()} />
+          ) : null}
           {askOn === undefined ? null : (
             <AndroidToggle icon={MessagesSquare} label={askLabel} on={askOn} onPress={() => pressRef.current("ask")} />
           )}
@@ -110,11 +122,17 @@ export function DashboardPageActions({
         </View>
       ),
     }),
-    [askOn, askLabel, commentOn, commentLabel, menu, menuLabel, theme, foreground],
+    [askOn, askLabel, commentOn, commentLabel, hasRefresh, refreshLabel, menu, menuLabel, theme, foreground],
   );
   if (isAndroid) return <Stack.Screen options={androidOptions} />;
   return (
     <Stack.Toolbar placement="right">
+      <Stack.Toolbar.Button
+        icon="arrow.clockwise"
+        accessibilityLabel={refreshLabel}
+        hidden={!hasRefresh}
+        onPress={pressRefresh}
+      />
       <Stack.Toolbar.Button
         icon={ask?.on ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"}
         accessibilityLabel={askLabel}
